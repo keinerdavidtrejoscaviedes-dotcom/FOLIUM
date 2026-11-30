@@ -26,10 +26,15 @@ class AccesoTH
         // Evaluadores de la convocatoria: el Gestor con el Instructor de Talento Humano (HU-026A, HU-026B)
         'evaluadores' => ['gestor', 'instructor_th'],
         'postulaciones' => ['gestor', 'instructor_th', 'lider_estrategia'],
+        // Ficha, hoja de vida y propuestas de un aspirante, solo lectura: además de los de arriba, los evaluadores, pero únicamente
+        // de los aspirantes que tienen asignados en una entrevista (HU-042B esc. 1); el controlador verifica la asignación
+        'ficha_aspirante' => ['gestor', 'instructor_th', 'lider_estrategia', 'psicologo', 'instructor', 'instructor_tecnico'],
         'pruebas' => ['psicologo', 'gestor'],
         'formato' => ['psicologo'],
         'formato_tecnico' => ['instructor', 'instructor_th', 'instructor_tecnico', 'lider_estrategia'],
-        'entrevistas' => ['gestor', 'psicologo', 'instructor_th', 'instructor_tecnico', 'lider_estrategia'],
+        // El rol Instructor entra porque los instructores de las fichas de la fase son evaluadores siempre (HU-026A) y sin esto
+        // no podían abrir «Mis entrevistas» ni calificar (HU-042B). El listado y la calificación solo muestran sus propias entrevistas
+        'entrevistas' => ['gestor', 'psicologo', 'instructor', 'instructor_th', 'instructor_tecnico', 'lider_estrategia'],
         'seleccion' => ['instructor_th', 'lider_estrategia'],
         'reubicaciones' => ['lider_estrategia'],
         'empalmes' => ['gestor', 'instructor_th'],

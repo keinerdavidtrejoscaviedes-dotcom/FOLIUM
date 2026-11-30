@@ -52,7 +52,9 @@
     @endif
 
     {{-- Formulario para registrar o actualizar el concepto de hoja de vida (HU-024). Solo con la convocatoria cerrada (esc. 2) --}}
-    @if (!($analisisHabilitado ?? true))
+    @if ($soloConsulta ?? false)
+        {{-- El evaluador consulta la ficha de su aspirante, pero no registra el concepto de la hoja de vida --}}
+    @elseif (!($analisisHabilitado ?? true))
         <p class="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
             <i class="fas fa-lock mr-1" aria-hidden="true"></i> El análisis de hojas de vida se habilita al cerrar la convocatoria.
         </p>

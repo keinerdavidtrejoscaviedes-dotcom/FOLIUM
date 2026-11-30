@@ -106,7 +106,9 @@ class InstructorLiderController extends Controller
         $validadas = (clone $selecciones)->whereIn('estado', ['validada', 'ajustada'])->count();
         $totalSelecciones = (clone $selecciones)->count();
         $reubicaciones = DB::table('th_reubicaciones')->whereIn('postulacion_id', (clone $postulaciones)->select('id'))->count();
-        $sinReubicar = (clone $postulaciones)->where('estado', 'no_seleccionado')->count();
+        // Solo los que el comité aún no resolvió: «Sin cargo asignado» también es una decisión del comité
+        $sinReubicar = (clone $postulaciones)->where('estado', 'no_seleccionado')
+            ->whereNotExists(fn ($q) => $q->from('th_reubicaciones')->whereColumn('th_reubicaciones.postulacion_id', 'th_postulaciones.id'))->count();
         $cerrados = (clone $empalmes)->where('estado', 'cerrado')->count();
         $totalEmpalmes = (clone $empalmes)->count();
         $vinculados = DB::table('th_asignaciones')->where('fase_id', $fase->id)->where('estado', 'vigente')->count();
@@ -145,7 +147,8 @@ class InstructorLiderController extends Controller
         return array_values(array_filter([
             ['icono' => 'fa-calendar-days', 'texto' => 'Cronogramas por aprobar', 'cantidad' => DB::table('th_cronogramas')->where('fase_id', $fase->id)->where('estado', 'enviado')->count()],
             ['icono' => 'fa-user-check', 'texto' => 'Propuestas de selección por validar', 'cantidad' => DB::table('th_selecciones')->whereIn('postulacion_id', (clone $postulaciones)->select('id'))->where('estado', 'propuesta')->count()],
-            ['icono' => 'fa-arrows-rotate', 'texto' => 'Aprendices por reubicar', 'cantidad' => (clone $postulaciones)->where('estado', 'no_seleccionado')->count()],
+            ['icono' => 'fa-arrows-rotate', 'texto' => 'Aprendices por reubicar', 'cantidad' => (clone $postulaciones)->where('estado', 'no_seleccionado')
+                ->whereNotExists(fn ($q) => $q->from('th_reubicaciones')->whereColumn('th_reubicaciones.postulacion_id', 'th_postulaciones.id'))->count()],
         ], fn ($a) => $a['cantidad'] > 0));
     }
 

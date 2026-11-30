@@ -155,11 +155,16 @@ Route::prefix('talento-humano')
 
             // Postulaciones y análisis de hojas de vida (HU-024 · Mockup INS-05)
             Route::prefix('postulaciones')->name('postulaciones.')->controller(PostulacionController::class)
-                ->middleware(PermisoTH::class . ':postulaciones')->group(function () {
-                    Route::get('/', 'index')->name('index');
-                    Route::get('/{id}', 'show')->name('show');
-                    Route::get('/{id}/documentos/{documento}', 'documento')->whereNumber('documento')->name('documento');
-                    Route::post('/{id}/analisis', 'guardarAnalisis')->name('analisis');
+                ->group(function () {
+                    Route::middleware(PermisoTH::class . ':postulaciones')->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/{id}/analisis', 'guardarAnalisis')->name('analisis');
+                    });
+                    // Ficha y documentos de un aspirante, solo lectura: también el evaluador asignado a ese aspirante (HU-042B)
+                    Route::middleware(PermisoTH::class . ':ficha_aspirante')->group(function () {
+                        Route::get('/{id}', 'show')->name('show');
+                        Route::get('/{id}/documentos/{documento}', 'documento')->whereNumber('documento')->name('documento');
+                    });
                 });
 
             // Entrevistas, formato y calificaciones (HU-040 a HU-043 · Mockups INS-07, INS-08)

@@ -17,6 +17,7 @@ use Modules\TalentoHumano\Entities\Fase;
  *   al de su jefe inmediato, subiendo por la jerarquía hasta encontrar uno.
  * - Los equipos entregan siempre al líder del que dependen o, si no hay líder activo o dependen de un gestor, al gestor.
  * - Varios salientes o varios entrantes del mismo empalme (equipos, los dos Gestores de TH) forman un empalme grupal.
+ * - Un equipo, con o sin saliente, hace su empalme con el gestor (o líder) de su área; los entrantes del equipo y ese gestor lo firman.
  * - Un cargo sin saliente recibe un empalme con inventario inicial, que valida el Gestor (HU-033); si su inventario lo
  *   custodia otro cargo, ese cargo se lo entrega (cargo que vuelve a activarse, RN-060).
  *
@@ -76,13 +77,30 @@ class PreparacionEmpalmes
                     $sinReceptor[] = $cargo->nombre;
                     continue;
                 }
-                $creados += self::crear($entrante, $cargoId, $receptorId, $grupo, $entrantes[$receptorId]);
+                // Si el saliente es de un equipo, los entrantes de ese mismo equipo también reciben el empalme (con el gestor o
+                // líder de su área) para que queden vinculados al cierre; sin esto su asignación se quedaba en «asignada»
+                $receptores = $cargo->nivel === 'Equipo'
+                    ? $entrantes[$receptorId]->concat($entrantes[$cargoId] ?? collect())->unique('id')->values()
+                    : $entrantes[$receptorId];
+                $creados += self::crear($entrante, $cargoId, $receptorId, $grupo, $receptores);
             }
 
             // 2. Cargos que nadie entrega: inventario custodiado por otro cargo (escenario 8) o inventario inicial (7, 10 y 11)
             foreach ($entrantes as $cargoId => $grupo) {
                 $cargo = $cargos[$cargoId] ?? null;
-                if (!$cargo || $cargo->nivel === 'Equipo' || !isset($activados[$cargoId]) || isset($salientes[$cargoId])) {
+                if (!$cargo || !isset($activados[$cargoId]) || isset($salientes[$cargoId])) {
+                    continue;
+                }
+                // Un equipo sin aprendiz saliente tiene su empalme con el gestor (o líder) de su área, que es quien lo recibe:
+                // un equipo agrícola sin saliente entrega al Gestor Agrícola. Así los entrantes del equipo también quedan
+                // vinculados (su asignación pasa a «vigente» con el visto bueno de ese empalme)
+                if ($cargo->nivel === 'Equipo') {
+                    $receptorId = $receptor($cargo->cargo_superior_id);
+                    if (!$receptorId) {
+                        $sinReceptor[] = $cargo->nombre;
+                        continue;
+                    }
+                    $creados += self::crear($entrante, $cargoId, $receptorId, collect(), $grupo->concat($entrantes[$receptorId])->unique('id')->values());
                     continue;
                 }
                 $custodio = DB::table('th_inventario_cargo')->where('cargo_id', $cargoId)->where('custodio_cargo_id', '!=', $cargoId)->value('custodio_cargo_id');

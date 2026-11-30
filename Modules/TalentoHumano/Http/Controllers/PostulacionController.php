@@ -64,6 +64,7 @@ class PostulacionController extends Controller
             'analisisHv.evaluador',
             'convocatoria.fase',
         ])->findOrFail($id);
+        $soloConsulta = $this->exigirAspiranteAsignado($postulacion);
         $this->verificarFaseDelGestor($postulacion);
 
         $user = auth()->user();
@@ -88,7 +89,34 @@ class PostulacionController extends Controller
             // HU-032 esc. 1 y HU-025B esc. 2: el Gestor ve si presentó la prueba y sus entrevistas, sin resultados
             'seguimiento' => $verResultados ? null : $this->seguimientoSinResultados($postulacion),
             'analisisHabilitado' => (bool) $postulacion->convocatoria?->estaCerrada(),
+            'soloConsulta' => $soloConsulta,
         ]);
+    }
+
+    /**
+     * Un evaluador (instructor o psicólogo) que no analiza hojas de vida solo ve la ficha y los documentos de los aspirantes
+     * que tiene asignados en una entrevista, y solo mientras el proceso no haya terminado (HU-042B esc. 1, 2 y 4).
+     * Devuelve true cuando la consulta es de solo lectura.
+     */
+    private function exigirAspiranteAsignado(Postulacion $postulacion): bool
+    {
+        $user = auth()->user();
+        if (AccesoTH::puede($user, 'postulaciones')) {
+            return false;
+        }
+
+        $asignado = DB::table('th_entrevista_evaluadores as ee')
+            ->join('th_entrevistas as e', 'e.id', '=', 'ee.entrevista_id')
+            ->join('th_entrevista_aspirantes as ea', 'ea.entrevista_id', '=', 'e.id')
+            ->where('ee.person_id', $user->person_id)->where('ea.postulacion_id', $postulacion->id)->whereNull('e.deleted_at')
+            ->exists();
+
+        if (!$asignado || $postulacion->convocatoria?->estado === 'finalizada') {
+            Auditoria::registrarIntentoDenegado(request());
+            abort(403, 'No tiene permisos para realizar esta acción');
+        }
+
+        return true;
     }
 
     /**
@@ -140,6 +168,7 @@ class PostulacionController extends Controller
      */
     public function documento(Request $request, $id, $documento)
     {
+        $this->exigirAspiranteAsignado(Postulacion::with('convocatoria')->findOrFail($id));
         $registro = $request->query('tipo') === 'propuesta'
             ? PostulacionOpcion::where('postulacion_id', $id)->findOrFail($documento)
             : PostulacionDocumento::where('postulacion_id', $id)->findOrFail($documento);

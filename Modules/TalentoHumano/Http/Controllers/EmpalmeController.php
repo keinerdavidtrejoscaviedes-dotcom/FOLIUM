@@ -147,6 +147,12 @@ class EmpalmeController extends Controller
      */
     public function vistoBueno(Request $request, $empalmeId)
     {
+        // HU-030 esc. 7: el visto bueno es solo del Gestor de Talento Humano; el Administrador y el Instructor de TH no lo dan
+        if (!in_array('gestor', AccesoTH::funciones(auth()->user()))) {
+            Auditoria::registrarIntentoDenegado($request);
+            abort(403, 'No tiene permisos para realizar esta acción');
+        }
+
         $empalme = Empalme::with(['acta', 'participantes.asignacion'])->findOrFail($empalmeId);
         $personId = auth()->user()->person_id ?? 1;
 

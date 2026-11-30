@@ -967,8 +967,18 @@ class AprendizController extends Controller
     private function inventarioVerificado(Empalme $empalme): bool
     {
         $items = $empalme->inventarios()->get();
+        if ($items->isEmpty()) {
+            return false;
+        }
 
-        return $items->isNotEmpty() && $items->every(fn ($item) => $item->verificado);
+        // Cargo nuevo, sin aprendiz saliente: no hay quien entregue ni quien verifique, así que el inventario inicial
+        // cuenta como verificado cuando el Gestor lo valida (HU-033). Sin esto la visita, la firma y el visto bueno
+        // quedaban bloqueados para siempre y la asignación no pasaba a «vigente».
+        if ($empalme->participantes()->where('papel', 'saliente')->doesntExist()) {
+            return !empty($empalme->acta?->contenido['inventario_validado']);
+        }
+
+        return $items->every(fn ($item) => $item->verificado);
     }
 
     /**
