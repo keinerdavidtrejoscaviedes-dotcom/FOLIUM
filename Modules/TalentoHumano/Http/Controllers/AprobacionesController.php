@@ -7,12 +7,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\TalentoHumano\Entities\Cronograma;
 use Modules\TalentoHumano\Services\FaseService;
+use Modules\TalentoHumano\Support\AccesoTH;
 use Modules\TalentoHumano\Support\Auditoria;
 use Modules\TalentoHumano\Support\Correo;
 
 /**
  * Aprobaciones pendientes del Instructor Líder (HU-034, HU-035, HU-036; mockups INS-01 e INS-02).
- * El acceso lo controla el submódulo: Administrador o Líder de la estrategia (HU-034, esc. 6).
+ * El acceso lo controla el submódulo: Administrador o Líder de la estrategia (HU-034, esc. 6). Aprobar o rechazar el
+ * cronograma es solo del Líder de la estrategia (HU-035A, HU-035B; SRS 2.5: Administrador = No); el Administrador consulta.
  */
 class AprobacionesController extends Controller
 {
@@ -49,14 +51,17 @@ class AprobacionesController extends Controller
             'etapas' => $this->etapas($cronograma),
             'vigentes' => $vigente && $cronograma->estado === 'enviado' ? $this->etapas($vigente) : null,
             'vigente' => $vigente,
+            'puedeDecidir' => AccesoTH::esLiderEstrategia(auth()->user()),
         ]);
     }
 
     /**
      * HU-034, esc. 1: aprueba el cronograma, avisa a los aprendices de las fichas de la fase y habilita la convocatoria.
      */
-    public function aprobar(Cronograma $cronograma)
+    public function aprobar(Request $request, Cronograma $cronograma)
     {
+        $this->exigirLider($request);
+
         if ($cronograma->estado !== 'enviado') {
             return back()->with('error', 'Ese cronograma ya no está en aprobación.');
         }
@@ -96,6 +101,8 @@ class AprobacionesController extends Controller
      */
     public function rechazar(Request $request, Cronograma $cronograma)
     {
+        $this->exigirLider($request);
+
         if ($cronograma->estado !== 'enviado') {
             return back()->with('error', 'Ese cronograma ya no está en aprobación.');
         }
@@ -147,5 +154,17 @@ class AprobacionesController extends Controller
     private function correosAprendices(int $faseId): array
     {
         return \Modules\TalentoHumano\Support\Aprendices::correosDeLaFase($faseId);
+    }
+
+    /**
+     * Solo el Líder de la estrategia decide sobre el cronograma (HU-035A, HU-035B; SRS 2.5). El Administrador sin esa
+     * designación entra al submódulo, pero no aprueba ni rechaza.
+     */
+    private function exigirLider(Request $request): void
+    {
+        if (!AccesoTH::esLiderEstrategia($request->user())) {
+            Auditoria::registrarIntentoDenegado($request);
+            abort(403, 'No tiene permisos para realizar esta acción');
+        }
     }
 }

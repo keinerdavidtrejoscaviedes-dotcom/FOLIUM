@@ -66,7 +66,11 @@
         </div>
     </section>
 
-    @if ($cronograma->estado === 'enviado')
+    @if ($cronograma->estado === 'enviado' && !$puedeDecidir)
+        <p class="mt-4 pb-4 text-right text-sm text-slate-500"><i class="fas fa-circle-info mr-1" aria-hidden="true"></i> La aprobación del cronograma le corresponde al Líder de la estrategia.</p>
+    @endif
+
+    @if ($cronograma->estado === 'enviado' && $puedeDecidir)
         <div class="mt-4 flex flex-wrap justify-end gap-2 pb-4">
             <button type="button" data-abrir="#modal-rechazo" class="rounded-full px-5 py-2.5 text-sm font-semibold text-amber-700 ring-1 ring-amber-300 hover:bg-amber-50">
                 <i class="fas fa-rotate-left mr-1" aria-hidden="true"></i> Rechazar
