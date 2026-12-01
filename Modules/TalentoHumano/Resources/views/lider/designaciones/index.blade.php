@@ -185,7 +185,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 id="titulo-designar" class="text-lg font-bold text-slate-900">Nueva designación</h2>
-                        <p class="text-sm text-slate-500">Un instructor puede tener varias designaciones a la vez.</p>
+                        <p class="text-sm text-slate-500">Marque una o varias: un instructor puede tener varias designaciones a la vez.</p>
                     </div>
                     <button type="button" data-cerrar class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Cerrar"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                 </div>
@@ -205,14 +205,22 @@
                     </div>
 
                     <fieldset>
-                        <legend class="mb-2 text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span></legend>
+                        <legend class="mb-2 text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span> <span class="font-normal text-slate-500">(una o varias)</span></legend>
+                        @php
+                            $marcadas = $errors->designar->any() ? (array) old('tipos', []) : [];
+                            $liderActual = $vigentes->firstWhere('tipo', 'lider_estrategia');
+                        @endphp
                         <div class="grid gap-2">
                             @foreach (Designacion::TIPOS as $tipo => $texto)
-                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D]">
-                                    <input type="radio" name="tipo" value="{{ $tipo }}" @checked(old('tipo', 'instructor_tecnico') === $tipo) class="mt-1 accent-[#064C3D]">
+                                @php $bloqueada = $tipo === 'lider_estrategia' && $liderActual; @endphp
+                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D] {{ $bloqueada ? 'cursor-not-allowed bg-slate-50 opacity-60' : '' }}">
+                                    <input type="checkbox" name="tipos[]" value="{{ $tipo }}" @checked(!$bloqueada && in_array($tipo, $marcadas, true)) @disabled($bloqueada) class="mt-1 accent-[#064C3D]">
                                     <span class="flex-1">
                                         <span class="block text-sm font-semibold text-slate-700">{{ $texto }}</span>
                                         <span class="text-xs text-slate-500">{{ Designacion::DESCRIPCIONES[$tipo] }}</span>
+                                        @if ($bloqueada)
+                                            <span class="mt-1 block text-xs font-semibold text-amber-700"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Ya está asignada a {{ $nombre($liderActual->persona) }}. Retírela o reasígnela para cambiar de Líder.</span>
+                                        @endif
                                         @if ($tipo === 'instructor_tecnico')
                                             <select name="program_id" aria-label="Programa de formación" class="mt-2 {{ $campo }} {{ $error('designar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
                                                 <option value="">Programa de formación…</option>
@@ -226,7 +234,7 @@
                                 </label>
                             @endforeach
                         </div>
-                        @if ($error('designar', 'tipo')) <p class="mt-2 text-xs font-semibold text-red-600">{{ $error('designar', 'tipo') }}</p> @endif
+                        @if ($e = $error('designar', 'tipos') ?: $error('designar', 'tipo')) <p class="mt-2 text-xs font-semibold text-red-600">{{ $e }}</p> @endif
                     </fieldset>
 
                     <div>

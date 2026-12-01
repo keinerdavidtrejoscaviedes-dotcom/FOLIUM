@@ -115,6 +115,26 @@ class SubmodulosSecundariosTest extends TalentoHumanoTestCase
             ->assertSessionHasErrors('tipo', null, 'designar');
     }
 
+    public function test_administrador_asigna_varias_designaciones_a_la_vez(): void
+    {
+        $programa = DB::table('th_cargo_programas')->value('program_id');
+        $persona = Instructores::designables()->pluck('id')
+            ->first(fn ($id) => !DB::table('th_designaciones')->where('person_id', $id)->whereIn('tipo', ['instructor_th', 'instructor_tecnico'])->whereNull('fecha_retiro')->exists());
+        $this->assertNotNull($persona, 'No hay instructores sin designaciones en la base de prueba');
+
+        $this->comoActor('admin')->post('/talento-humano/lider/designaciones', [
+            'person_id' => $persona, 'tipos' => ['instructor_th', 'instructor_tecnico'], 'program_id' => $programa, 'vigencia' => 'indefinida',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(2, DB::table('th_designaciones')->where('person_id', $persona)->whereNull('fecha_retiro')->whereIn('tipo', ['instructor_th', 'instructor_tecnico'])->count());
+
+        // Sin marcar ninguna: rechazada
+        $this->post('/talento-humano/lider/designaciones', ['person_id' => $persona, 'tipos' => [], 'vigencia' => 'indefinida'])
+            ->assertSessionHasErrors('tipos', null, 'designar');
+        // Con Líder vigente, marcarlo junto con otra no crea ninguna
+        $this->post('/talento-humano/lider/designaciones', ['person_id' => $persona, 'tipos' => ['lider_estrategia', 'instructor_th'], 'vigencia' => 'indefinida'])
+            ->assertSessionHasErrors('tipo', null, 'designar');
+    }
+
     public function test_designacion_tecnica_exige_programa_y_solo_instructores(): void
     {
         $this->comoActor('admin');
