@@ -48,7 +48,14 @@ class ConvocatoriaController extends Controller
         \Modules\TalentoHumano\Entities\Convocatoria::cerrarVencidas();
         $fase = $this->fases->buscar($fase);
 
-        return view('talentohumano::fases.convocatoria', ['fase' => $fase] + $this->contexto($fase));
+        $contexto = $this->contexto($fase);
+        // Quien solo acompaña la convocatoria la consulta sin poder cambiarla (SRS 2.5)
+        $soloConsulta = !\Modules\TalentoHumano\Support\AccesoTH::puedeModificar(auth()->user(), 'activacion');
+        if (isset($contexto['editable'])) {
+            $contexto['editable'] = $contexto['editable'] && !$soloConsulta;
+        }
+
+        return view('talentohumano::fases.convocatoria', ['fase' => $fase, 'soloConsulta' => $soloConsulta] + $contexto);
     }
 
     public function update(Request $request, int $fase)

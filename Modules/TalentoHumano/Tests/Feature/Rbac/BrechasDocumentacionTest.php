@@ -37,6 +37,8 @@ class BrechasDocumentacionTest extends TalentoHumanoTestCase
         foreach (['instructorTh', 'psicologo', 'tecnico'] as $integrante) {
             $codigo = $this->comoActor($integrante)->get('/talento-humano/seleccion/reubicaciones')->getStatusCode();
             $this->assertNotSame(403, $codigo, "{$integrante} (integrante del comité) no puede consultar los casos de reubicación");
+            // Solo consulta: la decisión la registra el Líder
+            $this->post('/talento-humano/seleccion/reubicaciones', [])->assertForbidden();
         }
     }
 
@@ -83,8 +85,11 @@ class BrechasDocumentacionTest extends TalentoHumanoTestCase
         $fase = $this->crearFase();
         $this->crearConvocatoria($fase);
 
-        $codigo = $this->comoActor('instructorTh')->get("/talento-humano/fases/{$fase->id}/convocatoria")->getStatusCode();
-        $this->assertNotSame(403, $codigo, 'El Instructor de TH no puede consultar la convocatoria que acompaña (SRS 2.5)');
+        $respuesta = $this->comoActor('instructorTh')->get("/talento-humano/fases/{$fase->id}/convocatoria");
+        $this->assertNotSame(403, $respuesta->getStatusCode(), 'El Instructor de TH no puede consultar la convocatoria que acompaña (SRS 2.5)');
+        // Solo consulta: sin botones para guardar o publicar, y el cambio se rechaza
+        $respuesta->assertDontSee('value="publicar"', false)->assertDontSee('value="guardar"', false);
+        $this->put("/talento-humano/fases/{$fase->id}/convocatoria", ['titulo' => 'Cambio QA'])->assertForbidden();
     }
 
     /**
@@ -96,6 +101,7 @@ class BrechasDocumentacionTest extends TalentoHumanoTestCase
 
         $codigo = $this->comoActor('instructorTh')->get("/talento-humano/fases/{$fase->id}/cronograma")->getStatusCode();
         $this->assertNotSame(403, $codigo, 'El Instructor de TH no puede ver el cronograma que acompaña');
+        $this->put("/talento-humano/fases/{$fase->id}/cronograma", [])->assertForbidden();
     }
 
     /**

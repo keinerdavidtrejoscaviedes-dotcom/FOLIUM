@@ -21,7 +21,7 @@
     $propuestaPendiente = $esModificacion && $cronograma && $cronograma->id !== $vigente->id;
 @endphp
 <x-talentohumano::layouts.master title="Cronograma · Fase {{ $fase->numero }}">
-    <x-talentohumano::encabezado titulo="Cronograma del proceso de selección · Fase {{ $fase->numero }}" :volver="route('talentohumano.fases.show', $fase->id)" hu="HU-020 · RF-003 · RN-006"
+    <x-talentohumano::encabezado titulo="Cronograma del proceso de selección · Fase {{ $fase->numero }}" :volver="(auth()->user() && \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'activacion') ? route('talentohumano.fases.show', $fase->id) : route('talentohumano.panel'))" hu="HU-020 · RF-003 · RN-006"
         subtitulo="Defina la fecha de cada etapa. Una vez aprobado por el Instructor Líder, el cronograma será visible para los aprendices de las fichas habilitadas y sus fechas marcarán los plazos de cada etapa.">
         @if ($cronograma)
             <x-talentohumano::estado :valor="$cronograma->estado" :etiqueta="CronogramaController::ESTADOS[$cronograma->estado]" class="text-sm" />

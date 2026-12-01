@@ -6,7 +6,7 @@
     $fecha = fn ($valor) => $valor ? \Illuminate\Support\Carbon::parse($valor)->format('d/m/Y') : '—';
 @endphp
 <x-talentohumano::layouts.master title="Convocatoria · Fase {{ $fase->numero }}">
-    <x-talentohumano::encabezado titulo="Convocatoria · Fase {{ $fase->numero }}" :volver="route('talentohumano.fases.show', $fase->id)" hu="HU-022 · HU-023 · RF-004 · RN-048"
+    <x-talentohumano::encabezado titulo="Convocatoria · Fase {{ $fase->numero }}" :volver="(auth()->user() && \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'activacion') ? route('talentohumano.fases.show', $fase->id) : route('talentohumano.panel'))" hu="HU-022 · HU-023 · RF-004 · RN-048"
         subtitulo="Defina los requisitos de cada cargo activado, el umbral mínimo de aprobación y la política para cuando nadie lo alcance. Al publicarla, solo la verán los aprendices de las fichas de la fase.">
         @if ($convocatoria)
             <x-talentohumano::estado :valor="$convocatoria->estado" :etiqueta="ConvocatoriaController::ESTADOS[$convocatoria->estado]" class="text-sm" />
@@ -16,12 +16,17 @@
     @if ($bloqueo)
         <div class="rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-slate-200">
             <p class="text-slate-600"><i class="fas fa-lock mr-1 text-amber-600" aria-hidden="true"></i> {{ $bloqueo }}</p>
-            <a href="{{ route('talentohumano.fases.show', $fase->id) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <a href="{{ (auth()->user() && \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'activacion') ? route('talentohumano.fases.show', $fase->id) : route('talentohumano.panel')) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
                 <i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a la fase
             </a>
         </div>
     @else
-        @if (!$editable)
+        @if ($soloConsulta ?? false)
+            <div class="mb-6 rounded-2xl bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-sky-200">
+                <i class="fas fa-eye mr-1" aria-hidden="true"></i>
+                Solo consulta: la convocatoria la elabora y la publica el Gestor de Talento Humano.
+            </div>
+        @elseif (!$editable)
             <div class="mb-6 rounded-2xl bg-[#E8F3EF] p-4 text-sm text-[#064C3D]">
                 <i class="fas fa-circle-check mr-1" aria-hidden="true"></i>
                 La convocatoria está {{ mb_strtolower(ConvocatoriaController::ESTADOS[$convocatoria->estado]) }}. Su contenido ya no se puede modificar.

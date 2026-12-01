@@ -19,6 +19,8 @@ class AccesoTH
         // Registrar, modificar y eliminar fases: el Gestor y el Administrador, que entra a todas (HU-011)
         'fases' => ['gestor'],
         'activacion' => ['gestor'],
+        // Consultar el cronograma y la convocatoria de la fase: el Gestor los elabora y el Instructor de TH los acompaña (SRS 2.5)
+        'acompanamiento' => ['gestor', 'instructor_th'],
         // Fichas y cargos de la fase: el Gestor, o el Líder de la estrategia cuando no hay Gestor (HU-017C, HU-019D)
         'fichas_cargos' => ['gestor'],
         // Habilitar la prueba, programar entrevistas y publicar el acta de seleccionados (HU-025, HU-027, HU-028)
@@ -36,7 +38,8 @@ class AccesoTH
         // no podían abrir «Mis entrevistas» ni calificar (HU-042B). El listado y la calificación solo muestran sus propias entrevistas
         'entrevistas' => ['gestor', 'psicologo', 'instructor', 'instructor_th', 'instructor_tecnico', 'lider_estrategia'],
         'seleccion' => ['instructor_th', 'lider_estrategia'],
-        'reubicaciones' => ['lider_estrategia'],
+        // Comité de reubicación: el Líder registra la decisión; el Instructor de TH, el técnico y el psicólogo consultan el caso (HU-037C)
+        'reubicaciones' => ['lider_estrategia', 'instructor_th', 'psicologo', 'instructor_tecnico'],
         'empalmes' => ['gestor', 'instructor_th'],
         'aprendiz' => ['aprendiz'],
         'catalogo' => ['gestor', 'instructor', 'psicologo', 'aprendiz', 'instructor_th', 'instructor_tecnico', 'lider_estrategia'],
@@ -44,6 +47,12 @@ class AccesoTH
 
     /** Secciones que el Administrador solo supervisa: puede consultarlas, pero no registrar ni cambiar nada. */
     public const SOLO_SUPERVISION = ['activacion', 'fichas_cargos', 'programacion', 'evaluadores'];
+
+    /** Funciones que en la sección solo consultan: entran, pero no registran ni cambian nada. */
+    public const SOLO_CONSULTA_PARA = [
+        'acompanamiento' => ['instructor_th'],
+        'reubicaciones' => ['instructor_th', 'psicologo', 'instructor_tecnico'],
+    ];
 
     /** Formatos de entrevista propios de cada evaluador (psicólogo e instructores): el Administrador no tiene uno. */
     public const PROPIAS_DEL_EVALUADOR = ['formato', 'formato_tecnico'];
@@ -154,6 +163,12 @@ class AccesoTH
 
         if (self::esAdministrador($user) && in_array($seccion, self::SOLO_SUPERVISION)) {
             return false;
+        }
+
+        if (isset(self::SOLO_CONSULTA_PARA[$seccion]) && !self::esAdministrador($user)) {
+            $modifican = array_diff(self::PERMISOS[$seccion], self::SOLO_CONSULTA_PARA[$seccion]);
+
+            return $user->person_id && array_intersect(self::funciones($user), $modifican);
         }
 
         return self::puede($user, $seccion);
