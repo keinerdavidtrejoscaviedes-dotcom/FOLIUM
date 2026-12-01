@@ -77,19 +77,42 @@ class DesignacionesController extends Controller
     }
 
     /**
-     * La función pasa a otro instructor; quien la ejercía queda en el historial (HU-010, esc. 2).
+     * La función pasa a otro instructor y/o cambia de designación; la anterior queda en el historial (HU-010, esc. 2).
      */
     public function reasignar(Request $request, Designacion $designacion)
     {
         abort_if($designacion->fecha_retiro, 404);
         $datos = $request->validateWithBag('reasignar', [
-            'person_id' => ['required', 'integer', Rule::notIn([$designacion->person_id]), function ($campo, $valor, $falla) {
+            'person_id' => ['nullable', 'integer', function ($campo, $valor, $falla) {
                 if (!Instructores::esDesignable((int) $valor)) {
                     $falla('Seleccione un instructor de la lista');
                 }
             }],
+            'tipo' => ['required', Rule::in(array_keys(Designacion::TIPOS))],
+            'program_id' => ['required_if:tipo,instructor_tecnico', 'nullable', Rule::in($this->programas()->pluck('id'))],
             'motivo' => ['required', 'string', 'max:200'],
-        ], ['required' => 'Este campo es obligatorio', 'person_id.not_in' => 'Seleccione un instructor distinto al actual']);
+        ], [
+            'required' => 'Este campo es obligatorio',
+            'tipo.in' => 'Seleccione una designación de la lista',
+            'program_id.required_if' => 'Indique el programa de formación del instructor técnico',
+            'program_id.in' => 'Seleccione un programa de formación de la lista',
+        ]);
+        $persona = (int) ($datos['person_id'] ?? $designacion->person_id);
+        $programa = $datos['tipo'] === 'instructor_tecnico' ? (int) $datos['program_id'] : null;
+
+        if ($persona === (int) $designacion->person_id && $datos['tipo'] === $designacion->tipo && $programa === ($designacion->program_id ? (int) $designacion->program_id : null)) {
+            throw ValidationException::withMessages(['person_id' => 'No hay cambios: elija otro instructor u otra designación'])->errorBag('reasignar');
+        }
+        // Solo un Líder de la estrategia vigente (HU-009, esc. 7)
+        if ($datos['tipo'] === 'lider_estrategia' && $designacion->tipo !== 'lider_estrategia'
+            && Designacion::vigentes()->where('tipo', 'lider_estrategia')->exists()) {
+            throw ValidationException::withMessages(['tipo' => 'Ya hay un Líder de la estrategia vigente. Retire o reasigne primero esa designación'])->errorBag('reasignar');
+        }
+        $repetida = Designacion::vigentes()->whereKeyNot($designacion->id)->where('person_id', $persona)
+            ->where('tipo', $datos['tipo'])->where('program_id', $programa)->exists();
+        if ($repetida) {
+            throw ValidationException::withMessages(['person_id' => 'El instructor ya tiene esta designación vigente'])->errorBag('reasignar');
+        }
 
         // HU-007D esc. 2: con pendientes en un proceso en curso no se reasigna, igual que al retirar (HU-007C esc. 2)
         if ($pendientes = $designacion->pendientes()) {
@@ -98,19 +121,23 @@ class DesignacionesController extends Controller
                 ->with('pendientes', ['designacion' => $designacion->id, 'nombre' => $this->nombre($designacion), 'lista' => $pendientes]);
         }
 
-        $nueva = DB::transaction(function () use ($designacion, $datos) {
-            $nueva = Designacion::create($designacion->only(['tipo', 'program_id', 'fase_id']) + [
-                'person_id' => $datos['person_id'],
+        $nueva = DB::transaction(function () use ($designacion, $datos, $persona, $programa) {
+            $nueva = Designacion::create([
+                'person_id' => $persona,
+                'tipo' => $datos['tipo'],
+                'program_id' => $programa,
+                'fase_id' => $designacion->fase_id,
                 'asignada_por' => auth()->user()->person_id,
             ]);
-            $this->retirarDesignacion($designacion, 'Reasignada a ' . $this->nombre($nueva) . ': ' . $datos['motivo']);
+            $cambio = $persona !== (int) $designacion->person_id ? 'Reasignada a ' . $this->nombre($nueva) : 'Cambiada a ' . $nueva->nombreTipo();
+            $this->retirarDesignacion($designacion, $cambio . ': ' . $datos['motivo']);
             Auditoria::registrar('designacion_reasignada', $nueva, $this->instantanea($designacion), $this->instantanea($nueva));
 
             return $nueva;
         });
 
         return redirect()->route('talentohumano.lider.designaciones.index')
-            ->with('success', 'Designación reasignada a ' . $this->nombre($nueva) . '.');
+            ->with('success', 'Designación reasignada: ' . $this->nombre($nueva) . ' · ' . $nueva->nombreTipo() . '.');
     }
 
     /**

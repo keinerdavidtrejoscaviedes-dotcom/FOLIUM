@@ -135,6 +135,32 @@ class SubmodulosSecundariosTest extends TalentoHumanoTestCase
             ->assertSessionHasErrors('tipo', null, 'designar');
     }
 
+    public function test_reasignar_permite_cambiar_la_designacion(): void
+    {
+        $programa = DB::table('th_cargo_programas')->value('program_id');
+        $persona = Instructores::designables()->pluck('id')
+            ->first(fn ($id) => !DB::table('th_designaciones')->where('person_id', $id)->whereNull('fecha_retiro')->exists());
+        $this->assertNotNull($persona, 'No hay instructores sin designaciones en la base de prueba');
+
+        $this->comoActor('admin')->post('/talento-humano/lider/designaciones', ['person_id' => $persona, 'tipo' => 'instructor_th', 'vigencia' => 'indefinida'])
+            ->assertSessionHasNoErrors();
+        $id = DB::table('th_designaciones')->where('person_id', $persona)->where('tipo', 'instructor_th')->whereNull('fecha_retiro')->value('id');
+
+        // Sin cambios: rechazada
+        $this->post("/talento-humano/lider/designaciones/{$id}/reasignar", ['tipo' => 'instructor_th', 'motivo' => 'QA'])
+            ->assertSessionHasErrors('person_id', null, 'reasignar');
+        // A Líder habiendo uno vigente: rechazada
+        $this->post("/talento-humano/lider/designaciones/{$id}/reasignar", ['tipo' => 'lider_estrategia', 'motivo' => 'QA'])
+            ->assertSessionHasErrors('tipo', null, 'reasignar');
+
+        // Mismo instructor, otra designación
+        $this->post("/talento-humano/lider/designaciones/{$id}/reasignar", ['tipo' => 'instructor_tecnico', 'program_id' => $programa, 'motivo' => 'Cambio de función'])
+            ->assertSessionHasNoErrors();
+        $this->assertNotNull(DB::table('th_designaciones')->where('id', $id)->value('fecha_retiro'), 'La designación anterior no quedó en el historial');
+        $this->assertTrue(DB::table('th_designaciones')->where('person_id', $persona)->where('tipo', 'instructor_tecnico')
+            ->where('program_id', $programa)->whereNull('fecha_retiro')->exists(), 'No se creó la nueva designación');
+    }
+
     public function test_designacion_tecnica_exige_programa_y_solo_instructores(): void
     {
         $this->comoActor('admin');
