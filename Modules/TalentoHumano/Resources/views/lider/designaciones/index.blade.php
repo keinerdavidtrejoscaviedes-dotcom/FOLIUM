@@ -185,7 +185,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 id="titulo-designar" class="text-lg font-bold text-slate-900">Nueva designación</h2>
-                        <p class="text-sm text-slate-500">Marque una o varias: un instructor puede tener varias designaciones a la vez.</p>
+                        <p class="text-sm text-slate-500">Un instructor puede tener varias designaciones a la vez.</p>
                     </div>
                     <button type="button" data-cerrar class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Cerrar"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                 </div>
