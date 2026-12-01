@@ -2,7 +2,7 @@
     {{-- Regresar y Título --}}
     <div>
         <a href="{{ route('talentohumano.postulaciones.index') }}" class="text-sm font-semibold text-emerald-700 hover:underline flex items-center gap-1.5">
-            <i class="fas fa-arrow-left"></i> Volver a Postulantes
+            <i class="fas fa-arrow-left"></i> Volver a Hojas de vida
         </a>
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
