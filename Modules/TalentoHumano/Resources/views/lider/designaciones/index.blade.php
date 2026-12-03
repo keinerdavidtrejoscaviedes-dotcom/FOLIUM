@@ -100,6 +100,18 @@
                                     <td class="px-4 py-3">
                                         <span class="whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $chip[$designacion->tipo] }}">{{ Designacion::TIPOS[$designacion->tipo] }}</span>
                                         @if ($designacion->programa) <p class="mt-1 text-xs text-slate-500">{{ $designacion->programa->name }}</p> @endif
+                                        @if ($designacion->tipo === 'instructor_tecnico' && $fase)
+                                            @php $cargosVinculados = $designacion->cargosDeFase($fase); @endphp
+                                            <div class="mt-1.5 flex flex-wrap gap-1">
+                                                @forelse ($cargosVinculados as $cargoActivado)
+                                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                                                        <i class="fas fa-briefcase mr-0.5 text-[9px]" aria-hidden="true"></i>{{ $cargoActivado->cargo?->nombre }}
+                                                    </span>
+                                                @empty
+                                                    <span class="text-[11px] italic text-slate-400">Sin cargos vinculados en la {{ $fase->nombre() }}</span>
+                                                @endforelse
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="hidden px-4 py-3 text-slate-600 lg:table-cell">{{ $designacion->fase ? 'Solo la ' . $designacion->fase->nombre() : 'Indefinida' }}</td>
                                     <td class="hidden px-4 py-3 text-xs text-slate-500 xl:table-cell">
@@ -110,6 +122,7 @@
                                             <div class="flex justify-end gap-1">
                                                 <button type="button" data-abrir="#modal-modificar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
                                                         data-tipo="{{ $designacion->tipo }}" data-vigencia="{{ $designacion->fase_id ? 'fase' : 'indefinida' }}" data-programa="{{ $designacion->program_id }}"
+                                                        data-cargos="{{ $designacion->tipo === 'instructor_tecnico' ? $designacion->cargosDeFase($fase)->pluck('id')->implode(',') : '' }}"
                                                         class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#001A29]" title="Modificar" aria-label="Modificar la designación de {{ $persona }}">
                                                     <i class="fas fa-pen" aria-hidden="true"></i></button>
                                                 <button type="button" data-abrir="#modal-reasignar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
@@ -230,6 +243,7 @@
                                                 @endforeach
                                             </select>
                                             @if ($error('designar', 'program_id')) <span class="mt-1 block text-xs font-semibold text-red-600">{{ $error('designar', 'program_id') }}</span> @endif
+                                            @include('talentohumano::lider.designaciones.partials.cargos-fase', ['marcados' => $errors->designar->any() ? (array) old('cargos', []) : [], 'bolsa' => 'designar'])
                                         @endif
                                     </span>
                                 </label>
@@ -285,6 +299,7 @@
                             @endforeach
                         </select>
                         @if ($error('modificar', 'program_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('modificar', 'program_id') }}</p> @endif
+                        @include('talentohumano::lider.designaciones.partials.cargos-fase', ['marcados' => $errors->modificar->any() ? (array) old('cargos', []) : [], 'bolsa' => 'modificar'])
                     </div>
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
@@ -428,6 +443,14 @@
                             reasignar.dispatchEvent(new CustomEvent('ajustar', { detail: { id, tipo: fila?.dataset.tipo } }));
                         }).observe(reasignar, { attributes: true, attributeFilter: ['open'] });
                     }
+
+                    // Modificar: marca los cargos de la fase que ya tiene vinculados el instructor técnico
+                    document.addEventListener('click', (e) => {
+                        const boton = e.target.closest('[data-abrir="#modal-modificar"]');
+                        if (!boton) return;
+                        const vinculados = (boton.dataset.cargos || '').split(',').filter(Boolean);
+                        document.querySelectorAll('#modal-modificar input[name="cargos[]"]').forEach((c) => { c.checked = vinculados.includes(c.value); });
+                    });
 
                     // El texto elegido en la lista se convierte en el id de la persona
                     document.querySelectorAll('input[data-persona]').forEach((entrada) => {

@@ -39,7 +39,8 @@
 
         <a href="{{ \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'seleccion') ? route('talentohumano.seleccion.index') : route('talentohumano.panel') }}"
            class="rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition flex items-center gap-2">
-            <i class="fas fa-arrow-left"></i> Volver a propuestas
+            <i class="fas fa-arrow-left"></i>
+            {{ \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'seleccion') ? 'Volver a propuestas' : 'Volver al panel' }}
         </a>
     </div>
 
