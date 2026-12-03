@@ -43,10 +43,15 @@ class PruebaPsicotecnicaController extends Controller
 
     public function create()
     {
+        // 'Usar plantilla de personalidad': carga las afirmaciones en el editor, sin guardar todavía
+        $plantilla = request('plantilla') === 'personalidad';
+
         return view('talentohumano::pruebas.form', [
             'prueba' => null,
-            'preguntas' => [],
+            'preguntas' => $plantilla ? $this->cuestionarios->plantillaPersonalidad() : [],
             'enUso' => false,
+            'plantilla' => $plantilla,
+            'tituloSugerido' => $plantilla ? CuestionarioService::TITULO_PERSONALIDAD : '',
         ]);
     }
 
