@@ -1,7 +1,7 @@
 @props(['title' => null, 'fullWidth' => false])
 @php
-    // El Instructor ve el menú lateral del dashboard en todas las páginas de sus secciones, no solo en su panel
-    $conMenu = !$fullWidth && auth()->check() && \Modules\TalentoHumano\Support\AccesoTH::usaMenuInstructor(auth()->user());
+    // El Gestor, el Psicólogo y el Instructor ven el menú lateral del dashboard en todas las páginas de sus secciones, no solo en su panel
+    $conMenu = !$fullWidth && auth()->check() && \Modules\TalentoHumano\Support\AccesoTH::usaMenuLateral(auth()->user());
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -72,9 +72,9 @@
 
     <main @class(['mx-auto max-w-6xl px-4 py-8' => !$fullWidth && !$conMenu])>
         @if ($conMenu)
-            <x-talentohumano::instructor-menu>
+            <x-talentohumano::menu-lateral>
                 {{ $slot }}
-            </x-talentohumano::instructor-menu>
+            </x-talentohumano::menu-lateral>
         @else
             {{ $slot }}
         @endif
