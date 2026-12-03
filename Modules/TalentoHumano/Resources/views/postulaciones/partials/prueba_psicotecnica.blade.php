@@ -35,6 +35,27 @@
                 @endforeach
             </div>
         </div>
+    @if (!empty($pruebaPsicotecnica['perfil']))
+        @php $perfil = $pruebaPsicotecnica['perfil']; @endphp
+        <div class="mt-5 rounded-2xl bg-[#E8F3EF] p-5">
+            <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#064C3D]">Perfil de personalidad</p>
+            <p class="mt-1 text-2xl font-extrabold text-[#064C3D]">{{ $perfil['codigo'] }}</p>
+            <p class="text-sm font-semibold text-slate-700">{{ $perfil['resumen'] }}</p>
+            <div class="mt-4 space-y-4">
+                @foreach ($perfil['dimensiones'] as $d)
+                    <div>
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                            <p class="font-bold text-slate-800">{{ $d['titulo'] }} <span class="text-xs font-normal text-slate-500">· {{ $d['pregunta'] }}</span></p>
+                            <p class="font-bold text-[#064C3D]">{{ $d['porcentaje'] }}% {{ $d['polo'] }}</p>
+                        </div>
+                        <div class="mt-1 h-2 overflow-hidden rounded-full bg-white"><div class="h-2 rounded-full bg-[#064C3D]" style="width: {{ $d['porcentaje'] }}%"></div></div>
+                        <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ $d['texto'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+            <p class="mt-4 text-[11px] text-slate-500">Es un apoyo para la psicóloga, no un diagnóstico. El puntaje de la prueba sigue sumándose como se configuró.</p>
+        </div>
+    @endif
     @else
         <p class="mt-3 text-sm text-slate-500">El aspirante aún no ha presentado la prueba.</p>
     @endif

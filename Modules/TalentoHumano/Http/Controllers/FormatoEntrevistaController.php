@@ -22,7 +22,7 @@ class FormatoEntrevistaController extends Controller
     {
         $tipo = $this->tipoDelEvaluador();
 
-        // La entrevista psicológica se califica con una sola nota de 0 a 10: no hay formato que armar
+        // La entrevista psicológica la deja el Psicólogo como visto bueno y comentario: no hay formato que armar
         if ($tipo === 'entrevista_psicologica') {
             $formato = $this->cuestionarios->formatoNotaUnica($this->personaId(), auth()->user()->full_name);
 
@@ -60,7 +60,7 @@ class FormatoEntrevistaController extends Controller
 
         if ($tipo === 'entrevista_psicologica') {
             return redirect()->route('talentohumano.formato.edit')
-                ->with('info', 'La entrevista psicológica se califica con una sola nota de 0 a 10; no tiene preguntas que modificar.');
+                ->with('info', 'La entrevista psicológica se registra con un visto bueno y un comentario; no tiene preguntas que modificar.');
         }
 
         $formato = $this->formatoActual($tipo);

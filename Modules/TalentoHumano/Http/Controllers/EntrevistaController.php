@@ -131,7 +131,7 @@ class EntrevistaController extends Controller
         if (!$cuestionario) {
             // Cada evaluador califica con su propio formato del tipo de la entrevista (HU-040, RN-018)
             return $entrevista->tipo === 'psicologica'
-                ? redirect()->route('talentohumano.formato.edit')->with('warning', 'Primero arme su formato de entrevista psicológica para poder calificar.')
+                ? redirect()->route('talentohumano.formato.edit')->with('warning', 'No se pudo preparar su formato de la entrevista psicológica.')
                 : redirect()->route('talentohumano.entrevistas.formato')->with('warning', 'Primero arme su formato de entrevista técnica para poder calificar.');
         }
         $calificacion = Calificacion::where('entrevista_id', $entrevista->id)
@@ -200,11 +200,13 @@ class EntrevistaController extends Controller
             foreach ($cuestionario->preguntas as $pregunta) {
                 $valor = $puntajes($id)[$pregunta->id] ?? null;
                 if (!is_numeric($valor) || $valor < 0 || $valor > $pregunta->puntaje_maximo) {
-                    $errores[$campo($id, ['puntajes', $pregunta->id])] = "Califique la pregunta «{$pregunta->enunciado}»{$quien} con un puntaje entre 0 y " . (float) $pregunta->puntaje_maximo . '.';
+                    $errores[$campo($id, ['puntajes', $pregunta->id])] = $entrevista->tipo === 'psicologica'
+                        ? "Marque si da o no su visto bueno{$quien}."
+                        : "Califique la pregunta «{$pregunta->enunciado}»{$quien} con un puntaje entre 0 y " . (float) $pregunta->puntaje_maximo . '.';
                 }
             }
             if ($observaciones($id) === '') {
-                $errores[$campo($id, ['observaciones'])] = 'Escriba sus observaciones de la entrevista' . $quien . '.';
+                $errores[$campo($id, ['observaciones'])] = ($entrevista->tipo === 'psicologica' ? 'Escriba su comentario de la entrevista' : 'Escriba sus observaciones de la entrevista') . $quien . '.';
             }
         }
         if ($errores) {
@@ -226,9 +228,14 @@ class EntrevistaController extends Controller
 
         if ($grupal) {
             return redirect()->route('talentohumano.entrevistas.index')
-                ->with('success', 'Calificaciones del grupo guardadas (' . count($ids) . ' aprendices).');
+                ->with('success', (($entrevista->tipo === 'psicologica') ? 'Vistos buenos y comentarios del grupo guardados (' : 'Calificaciones del grupo guardadas (') . count($ids) . ' aprendices).');
         }
         $total = $resultados[(int) $postulacionId];
+
+        if ($entrevista->tipo === 'psicologica') {
+            return redirect()->route('talentohumano.entrevistas.index')
+                ->with('success', 'Visto bueno y comentario guardados (' . ($total >= 100 ? 'con visto bueno' : 'sin visto bueno') . ').');
+        }
 
         return redirect()->route('talentohumano.entrevistas.index')
             ->with('success', "Calificación guardada exitosamente ({$total} de 100 · " . ($total >= (float) ($entrevista->convocatoria?->umbral ?? 0) ? 'Apto' : 'No apto') . ').');

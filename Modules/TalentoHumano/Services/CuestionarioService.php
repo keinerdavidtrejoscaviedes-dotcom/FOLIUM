@@ -317,13 +317,35 @@ class CuestionarioService
         ], $afirmaciones);
     }
 
-    public const NOTA_PSICOLOGICA = 'Nota de la entrevista psicológica';
-    public const NOTA_PSICOLOGICA_MAXIMO = 10.0;
+    /**
+     * Deja lista la prueba «Test de personalidad» para el Psicólogo: si todavía no existe ninguna, la crea con las 40 afirmaciones
+     * y la publica (vigente) para que pueda habilitarse a los postulantes. Si ya existe (de cualquier autor), no hace nada.
+     */
+    public function asegurarPruebaPersonalidad(int $personaId): void
+    {
+        if (DB::table('th_cuestionarios')->where('tipo', 'prueba_psicotecnica')->where('titulo', self::TITULO_PERSONALIDAD)->whereNull('deleted_at')->exists()) {
+            return;
+        }
+
+        $preguntas = [];
+        foreach ($this->plantillaPersonalidad() as $i => $p) {
+            $preguntas[] = [
+                'orden' => $i + 1, 'enunciado' => $p['enunciado'], 'tipo' => 'escala',
+                'opciones' => ['min' => $p['escala_min'], 'max' => $p['escala_max']],
+                'puntaje_maximo' => $p['puntaje_maximo'], 'imagen' => null,
+            ];
+        }
+        $resultado = $this->guardar('prueba_psicotecnica', self::TITULO_PERSONALIDAD, $preguntas, null, $personaId);
+        DB::table('th_cuestionarios')->where('id', $resultado['id'])->update(['estado' => 'vigente', 'updated_at' => now()]);
+    }
+
+    public const NOTA_PSICOLOGICA = 'Visto bueno de la entrevista psicológica';
+    public const NOTA_PSICOLOGICA_MAXIMO = 1.0;
 
     /**
-     * La entrevista psicológica se califica con una sola nota de 0 a 10 (la psicóloga evalúa en conjunto lo conversado:
-     * su idea de mejora, cómo reaccionaría ante situaciones y los aspectos personales). El formato del Psicólogo es siempre
-     * esa nota única: si no existe se crea, y si tenía otras preguntas se reemplaza (con versión nueva si ya tenía calificaciones).
+     * En la entrevista psicológica el Psicólogo es mediador: deja un visto bueno (sí = 1, no = 0) y un comentario; no suma
+     * puntos al puntaje total. El formato del Psicólogo es siempre esa única pregunta: si no existe se crea, y si tenía otras
+     * preguntas o una nota de 0 a 10 se reemplaza (con versión nueva si ya tenía calificaciones).
      */
     public function formatoNotaUnica(int $personaId, string $nombre): object
     {

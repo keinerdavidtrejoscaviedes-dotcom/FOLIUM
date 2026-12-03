@@ -354,7 +354,15 @@ class PostulacionController extends Controller
             ->where('p.cuestionario_id', $aplicacion->cuestionario_id)->orderBy('p.orden')
             ->get(['p.enunciado', 'p.tipo', 'p.puntaje_maximo', 'r.puntaje', 'r.respuesta']);
 
+        // Si es el test de personalidad (40 afirmaciones de escala) presentado, se arma el perfil
+        $esPersonalidad = DB::table('th_cuestionarios')->where('id', $aplicacion->cuestionario_id)->value('titulo') === \Modules\TalentoHumano\Services\CuestionarioService::TITULO_PERSONALIDAD
+            && $preguntas->count() === \Modules\TalentoHumano\Support\PerfilPersonalidad::PREGUNTAS && $preguntas->every(fn ($p) => $p->tipo === 'escala');
+        $perfil = $esPersonalidad && $aplicacion->estado === 'presentada'
+            ? \Modules\TalentoHumano\Support\PerfilPersonalidad::calcular($preguntas->pluck('respuesta')->all())
+            : null;
+
         return [
+            'perfil' => $perfil,
             'estado' => $aplicacion->estado,
             'puntaje' => $aplicacion->puntaje !== null ? (float) $aplicacion->puntaje : null,
             'maximo' => (float) $preguntas->where('tipo', '!=', 'abierta')->sum('puntaje_maximo'),
@@ -377,12 +385,12 @@ class PostulacionController extends Controller
             ->get();
 
         return [
-            'puntaje' => $evaluaciones->isNotEmpty() ? round($evaluaciones->avg('puntaje'), 2) : null,
+            'puntaje' => $evaluaciones->where('tipo', 'tecnica')->isNotEmpty() ? round($evaluaciones->where('tipo', 'tecnica')->avg('puntaje'), 2) : null,
             'evaluaciones' => $evaluaciones->map(fn ($e) => [
                 'evaluador' => $e->evaluador ?: 'Evaluador',
                 'rol' => ($e->tipo === 'psicologica' ? 'psicológica' : 'técnica') . ' ' . $e->modalidad,
-                'puntaje' => (float) $e->puntaje,
-                'concepto' => $e->concepto === 'apto' ? 'Apto' : 'No apto',
+                'puntaje' => $e->tipo === 'psicologica' ? null : (float) $e->puntaje,
+                'concepto' => $e->tipo === 'psicologica' ? ($e->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno') : ($e->concepto === 'apto' ? 'Apto' : 'No apto'),
                 'comentarios' => $e->observaciones,
             ])->all(),
         ];
