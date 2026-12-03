@@ -9,6 +9,7 @@
 | A | Entrevista psicológica: el Psicólogo (mediador) deja **visto bueno (con / sin) y un comentario**; **no suma puntos** | Entrevistas / Formatos | No |
 | B | Test de personalidad **ya hecho** (40 afirmaciones, escala 1 a 7) y **perfil** de personalidad en la postulación | Pruebas psicotécnicas | No |
 | C | Menú lateral: «Mi trabajo» arriba, fase como acordeón abajo, **ancho ajustable** (200 a 420 px) y contenido a todo el ancho | Menú | No |
+| E | Fusión con `main` (paleta SIGE `#001A29`/`#62E31D`, mensajes según HU v4, postulación de 1 a 3 cargos) | Varios | No |
 | D | Fusión con la rama `Maicol` (vínculo instructor técnico ↔ cargos, suma de 100 en el formato técnico) | Varios | Sí, solo la de Maicol |
 
 ## 2. Qué hacer después del pull
@@ -38,6 +39,11 @@
 - Un conflicto en `TalentoHumanoController::index`: se conservó el bloque de «Cronograma / Convocatoria de la fase» del Instructor de TH de Maicol y el panel con menú lateral de esta rama (`AccesoTH::usaMenuLateral`).
 - Con la fusión, `calificar.blade.php` conserva el tope por pregunta de Maicol (técnica) y el visto bueno (psicológica).
 
+### E. Fusión con `main`
+- Conflictos en menú lateral, calificar, formato, panel del instructor, designaciones y la lista de entrevistas de la postulación. Se conservó la lógica de cada rama y se aplicó a todo lo nuestro la **paleta nueva de `main`** (`#064C3D`→`#001A29`, `#34D399`→`#62E31D`, `#E8F3EF`→`#E9F5E1`, `#043A2F`→`#00131E`).
+- `instructor-menu.blade.php` se **restauró** (lo usa `menu-lateral` para el rol instructor), a diferencia de lo anotado en D.
+- Verificado: las vistas compilan y, con las cuentas de prueba, Psicólogo, Gestor, Instructor, Administrador y Líder abren panel, entrevistas y formatos con 200/403 esperados; el visto bueno se guarda y no suma.
+
 ## 4. Cómo probar
 1. `php artisan migrate`.
 2. Psicólogo: «Pruebas psicotécnicas» muestra «Test de personalidad» vigente (40 preguntas, 10 puntos).
@@ -49,7 +55,6 @@
 - Mostrar «visto bueno» (en vez de 100/0) en `SeleccionActasController::evaluacionDe`.
 - Pruebas automatizadas de lo nuevo (no se ejecutaron: no existe la base `testing` en este equipo).
 - Decidir con el cliente si el test de personalidad suma puntos o es informativo, y cuánto pesa el visto bueno en la selección.
-- La rama `origin/main` trae commits nuevos (p. ej. «mensajes de Gestor y Psicólogo según HU v4») que aún **no** están fusionados aquí.
 
 ## 6. Archivos
 Ver `git show --stat` de los commits `51ee0fc` y `00e9e79` y el de la fusión.

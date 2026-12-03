@@ -1,6 +1,6 @@
 @use('Modules\TalentoHumano\Http\Controllers\CronogramaController')
 @php
-    $claseCampo = 'w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#064C3D] disabled:bg-slate-50 disabled:text-slate-500';
+    $claseCampo = 'w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#001A29] disabled:bg-slate-50 disabled:text-slate-500';
     $fecha = fn ($etapa, $campo) => old("etapas.$etapa.$campo", $etapas[$etapa]->{$campo === 'inicio' ? 'fecha_inicio' : 'fecha_fin'} ?? '');
     // Fecha mínima: hoy. Una etapa ya aprobada que empezó antes de hoy puede conservar su fecha.
     $minimo = function ($etapa, $campo) use ($etapas) {
@@ -46,7 +46,7 @@
             @endif
         </div>
     @elseif ($cronograma?->estado === 'aprobado')
-        <div class="mb-6 rounded-2xl bg-[#E8F3EF] p-4 text-sm text-[#064C3D]">
+        <div class="mb-6 rounded-2xl bg-[#E9F5E1] p-4 text-sm text-[#001A29]">
             <i class="fas fa-circle-check mr-1" aria-hidden="true"></i>
             Cronograma aprobado{{ $cronograma->fecha_aprobacion ? ' el ' . \Illuminate\Support\Carbon::parse($cronograma->fecha_aprobacion)->format('d/m/Y') : '' }}.
             Ya se puede preparar la convocatoria.
@@ -109,7 +109,7 @@
         @if ($editable && $esModificacion)
             <div class="mt-6 flex flex-wrap justify-end gap-3">
                 <button type="submit" name="accion" value="enviar"
-                        class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                        class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                     <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar modificación a aprobación
                 </button>
             </div>
@@ -120,7 +120,7 @@
                     <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar borrador
                 </button>
                 <button type="submit" name="accion" value="enviar"
-                        class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                        class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                     <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar a aprobación
                 </button>
             </div>

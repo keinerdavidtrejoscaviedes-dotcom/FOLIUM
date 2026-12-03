@@ -5,6 +5,7 @@ namespace Modules\TalentoHumano\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -77,9 +78,14 @@ class AprendizController extends Controller
     {
         $p = $this->portal();
 
+        $cargos = $p->fichaHabilitada ? $this->conRequisitos($p->cargosCompatibles()) : collect();
+        // Tarjetas de 4 en 4 por página
+        $pagina = LengthAwarePaginator::resolveCurrentPage();
+        $paginados = new LengthAwarePaginator($cargos->forPage($pagina, 4)->values(), $cargos->count(), 4, $pagina, ['path' => request()->url()]);
+
         return view('talentohumano::aprendiz.convocatoria', [
             'p' => $p,
-            'cargos' => $p->fichaHabilitada ? $this->conRequisitos($p->cargosCompatibles()) : collect(),
+            'cargos' => $paginados,
             'incompatibles' => $p->fichaHabilitada ? $p->cargosIncompatibles() : collect(),
             'estadoPostulacion' => $p->estadoPostulacion(),
             'fechas' => $p->fechasPostulacion(),
@@ -111,7 +117,7 @@ class AprendizController extends Controller
     }
 
     /**
-     * Registra la postulación con sus 3 opciones, la propuesta de cada cargo y los documentos (HU-045, HU-046).
+     * Registra la postulación con sus opciones (de 1 a 3), la propuesta de cada cargo y los documentos (HU-045, HU-046).
      */
     public function guardarPostulacion(Request $request)
     {
@@ -132,7 +138,6 @@ class AprendizController extends Controller
             'vereda_ruta' => ['nullable', 'string', 'max:150'],
             'opciones' => ['array'],
             'opciones.*' => ['nullable', 'integer'],
-            'confirmar_alterno' => ['array'],
             'documentos' => ['array'],
             'documentos.*' => self::ARCHIVO,
             'propuestas' => ['array'],
@@ -145,13 +150,17 @@ class AprendizController extends Controller
             'file' => self::MENSAJE_ARCHIVO,
         ]);
 
-        // Exactamente 3 cargos distintos, en orden de preferencia, entre los compatibles (RN-009, RN-048)
-        $opciones = collect([1, 2, 3])->mapWithKeys(fn ($i) => [$i => (int) ($datos['opciones'][$i] ?? 0)]);
-        $elegidas = $opciones->filter();
+        // De 1 a 3 cargos distintos, en orden de preferencia, entre los compatibles (RN-009, RN-048).
+        // La primera opción es obligatoria; las otras dos son opcionales y se renumeran sin dejar huecos.
+        $enviadas = collect([1, 2, 3])->map(fn ($i) => (int) ($datos['opciones'][$i] ?? 0))->filter()->values();
+        $opciones = $enviadas->mapWithKeys(fn ($id, $k) => [$k + 1 => $id]);
+        $elegidas = $opciones;
+        // Posición original en el formulario de cada opción (para ubicar su propuesta si se dejó una opción intermedia vacía)
+        $origen = collect([1, 2, 3])->filter(fn ($i) => (int) ($datos['opciones'][$i] ?? 0))->values()->mapWithKeys(fn ($i, $k) => [$k + 1 => $i]);
         $errores = [];
-        if ($elegidas->count() !== 3 || count(array_filter($datos['opciones'] ?? [])) !== 3) {
-            $errores['opciones'] = 'Debe seleccionar exactamente 3 cargos en orden de preferencia';
-        } elseif ($elegidas->unique()->count() !== 3) {
+        if ($elegidas->isEmpty()) {
+            $errores['opciones'] = 'Debe seleccionar al menos 1 cargo (máximo 3) en orden de preferencia';
+        } elseif ($elegidas->unique()->count() !== $elegidas->count()) {
             $errores['opciones'] = 'No puede seleccionar el mismo cargo en más de una opción';
         } elseif (($incompatibles = $p->cargosIncompatibles()->keyBy('id'))->keys()->intersect($elegidas)->isNotEmpty()) {
             // HU-044 esc. 6: un cargo incompatible con su perfil no se puede elegir
@@ -159,12 +168,6 @@ class AprendizController extends Controller
                 ->map(fn ($id) => '«' . $incompatibles[$id]->nombre . '»')->implode(', ') . '; no puede postularse a ese cargo';
         } elseif ($elegidas->contains(fn ($id) => !$cargos->has($id))) {
             $errores['opciones'] = 'Seleccione cargos de la lista de cargos disponibles para su ficha';
-        } else {
-            // Perfil alterno: el Aprendiz debe confirmarlo de forma explícita (HU-044, esc. 3)
-            $sinConfirmar = $elegidas->filter(fn ($id) => $cargos[$id]->alterno && empty($datos['confirmar_alterno'][$id]));
-            if ($sinConfirmar->isNotEmpty()) {
-                $errores['opciones'] = 'Confirme que desea postularse a: ' . $sinConfirmar->map(fn ($id) => $cargos[$id]->nombre)->implode(', ') . ' (su programa es alterno para ese cargo)';
-            }
         }
         if ($errores) {
             throw ValidationException::withMessages($errores);
@@ -173,7 +176,7 @@ class AprendizController extends Controller
         // Documentos obligatorios de los cargos elegidos y propuesta de trabajo por cargo (RN-010, RN-011)
         $exigidos = $this->documentosExigidos($elegidas->map(fn ($id) => $cargos[$id]));
         $faltantes = collect($exigidos)->reject(fn ($doc, $tipo) => $request->file("documentos.{$tipo}"))->map(fn ($doc) => $doc['nombre']);
-        $sinPropuesta = $opciones->reject(fn ($id, $i) => $request->file("propuestas.{$i}"))->map(fn ($id) => $cargos[$id]->nombre);
+        $sinPropuesta = $opciones->reject(fn ($id, $i) => $request->file("propuestas.{$origen[$i]}"))->map(fn ($id) => $cargos[$id]->nombre);
         if ($faltantes->isNotEmpty() || $sinPropuesta->isNotEmpty()) {
             throw ValidationException::withMessages(array_filter([
                 'documentos' => $faltantes->isNotEmpty() ? 'Faltan documentos obligatorios: ' . $faltantes->implode('; ') : null,
@@ -183,7 +186,7 @@ class AprendizController extends Controller
 
         $rutas = [];
         try {
-            $postulacion = DB::transaction(function () use ($p, $datos, $opciones, $exigidos, $request, &$rutas) {
+            $postulacion = DB::transaction(function () use ($p, $datos, $opciones, $origen, $exigidos, $request, &$rutas) {
                 $postulacion = Postulacion::create([
                     'convocatoria_id' => $p->convocatoria->id,
                     'person_id' => $p->user->person_id,
@@ -196,7 +199,7 @@ class AprendizController extends Controller
                 $carpeta = "talentohumano/postulaciones/{$postulacion->id}";
 
                 foreach ($opciones as $preferencia => $cargoId) {
-                    $rutas[] = $ruta = $this->guardarArchivo($request->file("propuestas.{$preferencia}"), $carpeta, "propuesta-{$preferencia}");
+                    $rutas[] = $ruta = $this->guardarArchivo($request->file("propuestas.{$origen[$preferencia]}"), $carpeta, "propuesta-{$preferencia}");
                     PostulacionOpcion::create([
                         'postulacion_id' => $postulacion->id,
                         'convocatoria_cargo_id' => $cargoId,
@@ -743,7 +746,7 @@ class AprendizController extends Controller
             [$apertura, $cierre] = $p->fechasPostulacion();
 
             return match ($p->estadoPostulacion()) {
-                'abierta' => ['Postúlate' . ($cierre ? ' antes del ' . $cierre->format('d/m/Y') : ''), 'Elige 3 cargos en orden de preferencia y carga tu hoja de vida y tus propuestas de trabajo.', 'talentohumano.aprendiz.postularme', 'fa-file-signature'],
+                'abierta' => ['Postúlate' . ($cierre ? ' antes del ' . $cierre->format('d/m/Y') : ''), 'Elige de 1 a 3 cargos en orden de preferencia y carga tu hoja de vida y tus propuestas de trabajo.', 'talentohumano.aprendiz.postularme', 'fa-file-signature'],
                 'por_abrir' => ['La postulación abre el ' . $apertura?->format('d/m/Y'), 'Mientras tanto, revisa los cargos disponibles para tu ficha.', 'talentohumano.aprendiz.convocatoria', 'fa-bullhorn'],
                 default => $p->cronograma ? null : ['Pendiente el cronograma', 'El cronograma del proceso de selección aún no ha sido publicado.', 'talentohumano.aprendiz.cronograma', 'fa-calendar-days'],
             };

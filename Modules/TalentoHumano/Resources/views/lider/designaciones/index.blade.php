@@ -1,8 +1,8 @@
 @use('Modules\TalentoHumano\Entities\Designacion')
 @php
     $esAdministrador = \Modules\TalentoHumano\Support\AccesoTH::esAdministrador(auth()->user());
-    $campo = 'w-full rounded-xl border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
-    $chip = ['lider_estrategia' => 'bg-[#064C3D] text-white', 'instructor_th' => 'bg-emerald-100 text-emerald-800', 'instructor_tecnico' => 'bg-slate-100 text-slate-600'];
+    $campo = 'w-full rounded-xl border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
+    $chip = ['lider_estrategia' => 'bg-[#001A29] text-white', 'instructor_th' => 'bg-emerald-100 text-emerald-800', 'instructor_tecnico' => 'bg-slate-100 text-slate-600'];
     $nombre = fn ($persona) => trim($persona->first_name . ' ' . $persona->first_last_name . ' ' . $persona->second_last_name);
     $iniciales = fn (string $texto) => collect(explode(' ', $texto))->take(2)->map(fn ($p) => mb_substr($p, 0, 1))->implode('');
     $opcionInstructor = fn ($i) => $i->nombre . ' · CC ' . number_format((float) $i->documento, 0, ',', '.');
@@ -14,11 +14,11 @@
 <x-talentohumano::layouts.lider title="Designaciones" activo="designaciones">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Designaciones</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Designaciones</h1>
             <p class="mt-1 text-sm text-slate-600">Las funciones de los instructores en el proceso. Se asignan a la función, no a la persona.</p>
         </div>
         @if ($esAdministrador)
-            <button type="button" data-abrir="#modal-designar" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 transition hover:bg-[#043A2F]">
+            <button type="button" data-abrir="#modal-designar" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 transition hover:bg-[#00131E]">
                 <i class="fas fa-plus" aria-hidden="true"></i> Nueva designación
             </button>
         @endif
@@ -44,15 +44,15 @@
     {{-- Resumen por función --}}
     <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
-            ['Líder de la estrategia', $conteo['lider_estrategia'] ?? 0, 'fa-user-tie', 'bg-[#064C3D] text-[#34D399]', $sinLider],
-            ['Instructor de Talento Humano', $conteo['instructor_th'] ?? 0, 'fa-chalkboard-user', 'bg-[#E8F3EF] text-[#064C3D]', false],
-            ['Instructores técnicos', $conteo['instructor_tecnico'] ?? 0, 'fa-screwdriver-wrench', 'bg-[#E8F3EF] text-[#064C3D]', false],
+            ['Líder de la estrategia', $conteo['lider_estrategia'] ?? 0, 'fa-user-tie', 'bg-[#001A29] text-[#62E31D]', $sinLider],
+            ['Instructor de Talento Humano', $conteo['instructor_th'] ?? 0, 'fa-chalkboard-user', 'bg-[#E9F5E1] text-[#001A29]', false],
+            ['Instructores técnicos', $conteo['instructor_tecnico'] ?? 0, 'fa-screwdriver-wrench', 'bg-[#E9F5E1] text-[#001A29]', false],
             ['Psicólogos activos', $psicologos->count(), 'fa-brain', 'bg-sky-50 text-sky-700', $psicologos->isEmpty()],
         ] as [$texto, $valor, $icono, $color, $alerta])
             <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
                 <div class="flex items-center gap-3">
                     <span class="grid h-10 w-10 place-items-center rounded-xl {{ $color }}"><i class="fas {{ $icono }}" aria-hidden="true"></i></span>
-                    <div><p class="text-xs text-slate-500">{{ $texto }}</p><p @class(['text-xl font-extrabold', 'text-amber-600' => $alerta, 'text-[#064C3D]' => !$alerta])>{{ $valor }}</p></div>
+                    <div><p class="text-xs text-slate-500">{{ $texto }}</p><p @class(['text-xl font-extrabold', 'text-amber-600' => $alerta, 'text-[#001A29]' => !$alerta])>{{ $valor }}</p></div>
                 </div>
             </div>
         @endforeach
@@ -62,7 +62,7 @@
     <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Designaciones">
         @foreach ($pestanas as $clave => [$etiqueta, $cantidad])
             <a href="{{ route('talentohumano.lider.designaciones.index', ['vista' => $clave]) }}" role="tab" aria-selected="{{ $vista === $clave ? 'true' : 'false' }}"
-               class="rounded-full px-4 py-1.5 text-sm font-semibold transition {{ $vista === $clave ? 'bg-[#064C3D] text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-[#064C3D]' }}">
+               class="rounded-full px-4 py-1.5 text-sm font-semibold transition {{ $vista === $clave ? 'bg-[#001A29] text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-[#001A29]' }}">
                 {{ $etiqueta }} <span class="ml-1 text-xs opacity-70">{{ $cantidad }}</span>
             </a>
         @endforeach
@@ -90,10 +90,10 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($vigentes as $designacion)
                                 @php $persona = $nombre($designacion->persona); @endphp
-                                <tr class="transition hover:bg-[#E8F3EF]/40">
+                                <tr class="transition hover:bg-[#E9F5E1]/40">
                                     <td class="px-4 py-3">
                                         <div class="flex items-center gap-3">
-                                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#E8F3EF] text-xs font-bold text-[#064C3D]">{{ $iniciales($persona) }}</span>
+                                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#E9F5E1] text-xs font-bold text-[#001A29]">{{ $iniciales($persona) }}</span>
                                             <div class="min-w-0"><p class="font-semibold text-slate-800">{{ $persona }}</p><p class="truncate text-xs text-slate-500">{{ $correos[$designacion->person_id] ?? '' }}</p></div>
                                         </div>
                                     </td>
@@ -123,11 +123,11 @@
                                                 <button type="button" data-abrir="#modal-modificar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
                                                         data-tipo="{{ $designacion->tipo }}" data-vigencia="{{ $designacion->fase_id ? 'fase' : 'indefinida' }}" data-programa="{{ $designacion->program_id }}"
                                                         data-cargos="{{ $designacion->tipo === 'instructor_tecnico' ? $designacion->cargosDeFase($fase)->pluck('id')->implode(',') : '' }}"
-                                                        class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Modificar" aria-label="Modificar la designación de {{ $persona }}">
+                                                        class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#001A29]" title="Modificar" aria-label="Modificar la designación de {{ $persona }}">
                                                     <i class="fas fa-pen" aria-hidden="true"></i></button>
                                                 <button type="button" data-abrir="#modal-reasignar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
                                                         data-tipo="{{ $designacion->tipo }}" data-programa="{{ $designacion->program_id }}"
-                                                        class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Reasignar" aria-label="Reasignar la designación de {{ $persona }}">
+                                                        class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#001A29]" title="Reasignar" aria-label="Reasignar la designación de {{ $persona }}">
                                                     <i class="fas fa-right-left" aria-hidden="true"></i></button>
                                                 <button type="button" data-abrir="#modal-retirar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
                                                         class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600" title="Retirar" aria-label="Retirar la designación de {{ $persona }}">
@@ -211,7 +211,7 @@
                             <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400" aria-hidden="true"></i>
                             <input id="instructor" list="lista-instructores" data-persona="#designar-persona" autocomplete="off" placeholder="Busca por nombre o documento…"
                                    value="{{ ($i = $instructores->firstWhere('id', (int) old('person_id'))) && $errors->designar->any() ? $opcionInstructor($i) : '' }}"
-                                   class="{{ $campo }} pl-8 {{ $error('designar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                                   class="{{ $campo }} pl-8 {{ $error('designar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                             <input type="hidden" name="person_id" id="designar-persona" value="{{ $errors->designar->any() ? old('person_id') : '' }}">
                         </div>
                         @if ($error('designar', 'person_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('designar', 'person_id') }}</p>
@@ -227,8 +227,8 @@
                         <div class="grid gap-2">
                             @foreach (Designacion::TIPOS as $tipo => $texto)
                                 @php $bloqueada = $tipo === 'lider_estrategia' && $liderActual; @endphp
-                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D] {{ $bloqueada ? 'cursor-not-allowed bg-slate-50 opacity-60' : '' }}">
-                                    <input type="checkbox" name="tipos[]" value="{{ $tipo }}" @checked(!$bloqueada && in_array($tipo, $marcadas, true)) @disabled($bloqueada) class="mt-1 accent-[#064C3D]">
+                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E9F5E1]/50 has-[:checked]:ring-[#001A29] {{ $bloqueada ? 'cursor-not-allowed bg-slate-50 opacity-60' : '' }}">
+                                    <input type="checkbox" name="tipos[]" value="{{ $tipo }}" @checked(!$bloqueada && in_array($tipo, $marcadas, true)) @disabled($bloqueada) class="mt-1 accent-[#001A29]">
                                     <span class="flex-1">
                                         <span class="block text-sm font-semibold text-slate-700">{{ $texto }}</span>
                                         <span class="text-xs text-slate-500">{{ Designacion::DESCRIPCIONES[$tipo] }}</span>
@@ -236,7 +236,7 @@
                                             <span class="mt-1 block text-xs font-semibold text-amber-700"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Ya está asignada a {{ $nombre($liderActual->persona) }}. Retírela o reasígnela para cambiar de Líder.</span>
                                         @endif
                                         @if ($tipo === 'instructor_tecnico')
-                                            <select name="program_id" aria-label="Programa de formación" class="mt-2 {{ $campo }} {{ $error('designar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                                            <select name="program_id" aria-label="Programa de formación" class="mt-2 {{ $campo }} {{ $error('designar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                                                 <option value="">Programa de formación…</option>
                                                 @foreach ($programas as $programa)
                                                     <option value="{{ $programa->id }}" @selected((string) old('program_id') === (string) $programa->id)>{{ $programa->name }} · SOFIA {{ $programa->sofia_code }}</option>
@@ -254,7 +254,7 @@
 
                     <div>
                         <label for="vigencia" class="mb-1 block text-sm font-semibold text-slate-700">Vigencia <span class="text-red-500">*</span></label>
-                        <select id="vigencia" name="vigencia" class="{{ $campo }} border-slate-200 focus:border-[#064C3D]">
+                        <select id="vigencia" name="vigencia" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
                             <option value="indefinida">Indefinida</option>
                             @if ($fase) <option value="fase" @selected(old('vigencia') === 'fase')>Solo la {{ $fase->nombre() }}</option> @endif
                         </select>
@@ -265,7 +265,7 @@
 
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" data-cerrar class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-                    <button class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]"><i class="fas fa-check mr-1" aria-hidden="true"></i> Asignar</button>
+                    <button class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-semibold text-white hover:bg-[#00131E]"><i class="fas fa-check mr-1" aria-hidden="true"></i> Asignar</button>
                 </div>
             </form>
         </dialog>
@@ -277,14 +277,14 @@
                 @csrf @method('PATCH')
                 <input type="hidden" name="designacion_id" data-campo-id value="{{ old('designacion_id') }}">
                 <h2 id="titulo-modificar" class="text-lg font-bold text-slate-900">Modificar designación</h2>
-                <div class="mt-4 rounded-2xl bg-[#E8F3EF]/60 px-4 py-3 text-sm">
+                <div class="mt-4 rounded-2xl bg-[#E9F5E1]/60 px-4 py-3 text-sm">
                     <p class="font-semibold text-slate-800" data-campo-nombre></p>
                     <p class="text-xs text-slate-500" data-campo-funcion></p>
                 </div>
                 <div class="mt-4 space-y-4">
                     <div>
                         <label for="modificar-vigencia" class="mb-1 block text-sm font-semibold text-slate-700">Vigencia <span class="text-red-500">*</span></label>
-                        <select id="modificar-vigencia" name="vigencia" data-valor-vigencia class="{{ $campo }} {{ $error('modificar', 'vigencia') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                        <select id="modificar-vigencia" name="vigencia" data-valor-vigencia class="{{ $campo }} {{ $error('modificar', 'vigencia') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                             <option value="indefinida">Indefinida</option>
                             @if ($fase) <option value="fase">Solo la {{ $fase->nombre() }}</option> @endif
                         </select>
@@ -292,7 +292,7 @@
                     </div>
                     <div data-solo-tipo="instructor_tecnico" @unless ($errors->modificar->has('program_id')) hidden @endunless>
                         <label for="modificar-programa" class="mb-1 block text-sm font-semibold text-slate-700">Programa de formación <span class="text-red-500">*</span></label>
-                        <select id="modificar-programa" name="program_id" data-valor-programa class="{{ $campo }} {{ $error('modificar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                        <select id="modificar-programa" name="program_id" data-valor-programa class="{{ $campo }} {{ $error('modificar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                             <option value="">Seleccione…</option>
                             @foreach ($programas as $programa)
                                 <option value="{{ $programa->id }}">{{ $programa->name }} · SOFIA {{ $programa->sofia_code }}</option>
@@ -304,7 +304,7 @@
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" data-cerrar class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-                    <button class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Guardar cambios</button>
+                    <button class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Guardar cambios</button>
                 </div>
             </form>
         </dialog>
@@ -317,7 +317,7 @@
                 <input type="hidden" name="designacion_id" data-campo-id value="{{ old('designacion_id') }}">
                 <h2 id="titulo-reasignar" class="text-lg font-bold text-slate-900">Reasignar designación</h2>
                 <p class="text-sm text-slate-500">Cambie el instructor, la designación o ambos. La designación anterior queda en el historial.</p>
-                <div class="mt-4 rounded-2xl bg-[#E8F3EF]/60 px-4 py-3 text-sm">
+                <div class="mt-4 rounded-2xl bg-[#E9F5E1]/60 px-4 py-3 text-sm">
                     <p class="font-semibold text-slate-800" data-campo-nombre></p>
                     <p class="text-xs text-slate-500" data-campo-funcion></p>
                 </div>
@@ -326,13 +326,13 @@
                         <label for="reasignar-instructor" class="mb-1 block text-sm font-semibold text-slate-700">Nuevo instructor</label>
                         <input id="reasignar-instructor" list="lista-instructores" data-persona="#reasignar-persona" autocomplete="off" placeholder="Déjelo vacío para mantener al mismo instructor"
                                value="{{ ($i = $instructores->firstWhere('id', (int) old('person_id'))) && $errors->reasignar->any() ? $opcionInstructor($i) : '' }}"
-                               class="{{ $campo }} {{ $error('reasignar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                               class="{{ $campo }} {{ $error('reasignar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                         <input type="hidden" name="person_id" id="reasignar-persona" value="{{ $errors->reasignar->any() ? old('person_id') : '' }}">
                         @if ($error('reasignar', 'person_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'person_id') }}</p> @endif
                     </div>
                     <div>
                         <label for="reasignar-tipo" class="mb-1 block text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span></label>
-                        <select id="reasignar-tipo" name="tipo" data-valor-tipo class="{{ $campo }} {{ $error('reasignar', 'tipo') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                        <select id="reasignar-tipo" name="tipo" data-valor-tipo class="{{ $campo }} {{ $error('reasignar', 'tipo') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                             @foreach (Designacion::TIPOS as $tipo => $texto)
                                 <option value="{{ $tipo }}">{{ $texto }}</option>
                             @endforeach
@@ -342,7 +342,7 @@
                     </div>
                     <div data-programa-reasignar>
                         <label for="reasignar-programa" class="mb-1 block text-sm font-semibold text-slate-700">Programa de formación <span class="text-red-500">*</span></label>
-                        <select id="reasignar-programa" name="program_id" data-valor-programa class="{{ $campo }} {{ $error('reasignar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                        <select id="reasignar-programa" name="program_id" data-valor-programa class="{{ $campo }} {{ $error('reasignar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                             <option value="">Seleccione…</option>
                             @foreach ($programas as $programa)
                                 <option value="{{ $programa->id }}">{{ $programa->name }} · SOFIA {{ $programa->sofia_code }}</option>
@@ -353,13 +353,13 @@
                     <div>
                         <label for="reasignar-motivo" class="mb-1 block text-sm font-semibold text-slate-700">Motivo <span class="text-red-500">*</span></label>
                         <input id="reasignar-motivo" name="motivo" maxlength="200" value="{{ $errors->reasignar->any() ? old('motivo') : '' }}" placeholder="Por ejemplo: traslado a otro centro"
-                               class="{{ $campo }} {{ $error('reasignar', 'motivo') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                               class="{{ $campo }} {{ $error('reasignar', 'motivo') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                         @if ($error('reasignar', 'motivo')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'motivo') }}</p> @endif
                     </div>
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" data-cerrar class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-                    <button class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Reasignar</button>
+                    <button class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Reasignar</button>
                 </div>
             </form>
         </dialog>
@@ -374,7 +374,7 @@
                 <p class="mt-1 text-sm text-slate-600"><span data-campo-nombre class="font-semibold"></span> dejará de ser <span data-campo-funcion></span>. Se conserva el historial.</p>
                 <label for="retirar-motivo" class="mb-1 mt-4 block text-sm font-semibold text-slate-700">Motivo del retiro <span class="text-red-500">*</span></label>
                 <input id="retirar-motivo" name="motivo" maxlength="200" value="{{ $errors->retirar->any() ? old('motivo') : '' }}" placeholder="Por ejemplo: fin de contrato"
-                       class="{{ $campo }} {{ $error('retirar', 'motivo') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                       class="{{ $campo }} {{ $error('retirar', 'motivo') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                 @if ($error('retirar', 'motivo')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('retirar', 'motivo') }}</p> @endif
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" data-cerrar class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>

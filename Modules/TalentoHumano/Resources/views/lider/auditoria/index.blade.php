@@ -2,18 +2,18 @@
 @use('Modules\TalentoHumano\Support\DescripcionAuditoria')
 @use('Modules\TalentoHumano\Http\Controllers\AuditoriaController')
 @php
-    $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
-    $chipOrigen = ['Rol' => 'bg-[#064C3D] text-white', 'Designación' => 'bg-emerald-100 text-emerald-800', 'Asignación' => 'bg-sky-100 text-sky-800', 'Sistema' => 'bg-slate-100 text-slate-600'];
+    $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
+    $chipOrigen = ['Rol' => 'bg-[#001A29] text-white', 'Designación' => 'bg-emerald-100 text-emerald-800', 'Asignación' => 'bg-sky-100 text-sky-800', 'Sistema' => 'bg-slate-100 text-slate-600'];
     $filtrando = request()->hasAny(['q', 'seccion', 'origen', 'desde', 'hasta']);
 @endphp
 
 <x-talentohumano::layouts.lider title="Auditoría" activo="auditoria">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Auditoría</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Auditoría</h1>
             <p class="mt-1 text-sm text-slate-600">Quién hizo qué, cuándo y con qué permiso. Nadie puede modificar ni borrar este registro.</p>
         </div>
-        <a href="{{ route('talentohumano.lider.auditoria.exportar', request()->query()) }}" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-[#064C3D]/30 hover:bg-[#E8F3EF]">
+        <a href="{{ route('talentohumano.lider.auditoria.exportar', request()->query()) }}" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-[#001A29]/30 hover:bg-[#E9F5E1]">
             <i class="fas fa-file-excel" aria-hidden="true"></i> Exportar
         </a>
     </div>
@@ -35,7 +35,7 @@
         <label><span class="sr-only">Desde</span><input type="date" name="desde" id="auditoria-desde" value="{{ request('desde', old('desde')) }}" max="{{ today()->format('Y-m-d') }}" title="Desde" class="{{ $campo }} {{ $errors->has('desde') ? 'ring-2 ring-red-400' : '' }}"></label>
         <label><span class="sr-only">Hasta</span><input type="date" name="hasta" id="auditoria-hasta" value="{{ request('hasta', old('hasta')) }}" max="{{ today()->format('Y-m-d') }}" data-desde="#auditoria-desde" title="Hasta" class="{{ $campo }} {{ $errors->has('hasta') ? 'ring-2 ring-red-400' : '' }}"></label>
         <div class="flex gap-2">
-            <button class="rounded-xl bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Filtrar</button>
+            <button class="rounded-xl bg-[#001A29] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Filtrar</button>
             @if ($filtrando) <a href="{{ route('talentohumano.lider.auditoria.index') }}" class="rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-100">Limpiar</a> @endif
         </div>
     </form>
@@ -68,7 +68,7 @@
                                 $cambios = $descripcion->cambios($registro);
                                 $fecha = \Illuminate\Support\Carbon::parse($registro->created_at);
                             @endphp
-                            <tr @class(['transition hover:bg-[#E8F3EF]/30', 'bg-red-50/40' => $registro->event === 'acceso_denegado'])>
+                            <tr @class(['transition hover:bg-[#E9F5E1]/30', 'bg-red-50/40' => $registro->event === 'acceso_denegado'])>
                                 <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ $fecha->format('d/m/Y') }}<span class="block text-xs text-slate-400">{{ $fecha->format('g:i a') }}</span></td>
                                 <td class="px-4 py-3 font-semibold text-slate-800">{{ $registro->usuario ?? $registro->nickname ?? 'Sistema' }}</td>
                                 <td class="px-4 py-3">
@@ -110,8 +110,8 @@
                 <span>{{ $registros->firstItem() }}–{{ $registros->lastItem() }} de {{ $registros->total() }} registros</span>
                 @if ($registros->hasPages())
                     <div class="flex gap-1">
-                        <a href="{{ $registros->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $registros->onFirstPage(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => !$registros->onFirstPage()])><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior</a>
-                        <a href="{{ $registros->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$registros->hasMorePages(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => $registros->hasMorePages()])>Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>
+                        <a href="{{ $registros->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $registros->onFirstPage(), 'text-[#001A29] hover:bg-[#E9F5E1]' => !$registros->onFirstPage()])><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior</a>
+                        <a href="{{ $registros->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$registros->hasMorePages(), 'text-[#001A29] hover:bg-[#E9F5E1]' => $registros->hasMorePages()])>Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>
                     </div>
                 @endif
             </div>

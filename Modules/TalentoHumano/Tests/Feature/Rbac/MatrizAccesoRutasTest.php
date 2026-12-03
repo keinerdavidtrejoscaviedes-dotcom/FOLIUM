@@ -36,7 +36,9 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
     private const SELECCION = ['admin', 'superLider', 'instructorTh', 'lider'];
     private const REUBICACIONES = ['admin', 'superLider', 'lider', 'instructorTh', 'psicologo', 'tecnico'];
     private const REUBICACIONES_MOD = ['admin', 'superLider', 'lider'];
-    private const ACOMPANAMIENTO = ['admin', 'superLider', 'gestor', 'instructorTh'];
+    // Consulta (solo lectura) de cronograma y convocatoria: el instructor técnico y el rol Instructor entran desde la fusión con Maicol; el Líder
+    // también, por tener el rol Instructor. Guardar sigue siendo solo del Gestor (SOLO_GESTOR).
+    private const ACOMPANAMIENTO = ['admin', 'superLider', 'gestor', 'instructorTh', 'lider', 'tecnico', 'instructor'];
     private const EMPALMES = ['admin', 'superLider', 'gestor', 'instructorTh'];
     private const APRENDIZ = ['aprendiz'];
     private const CATALOGO = ['admin', 'superLider', 'lider', 'instructorTh', 'tecnico', 'instructor', 'psicologo', 'gestor', 'aprendiz'];

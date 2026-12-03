@@ -2,7 +2,7 @@
 <section class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-200/70 overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-3 p-6 pb-4 border-b border-slate-100">
         <div>
-            <h2 class="font-bold text-[#064C3D] text-base flex items-center gap-2">
+            <h2 class="font-bold text-[#001A29] text-base flex items-center gap-2">
                 <i class="fas fa-clipboard-check text-emerald-600"></i>
                 <span>Inventario del cargo a entregar</span>
             </h2>
@@ -53,7 +53,7 @@
                     Cancelar
                 </button>
                 <button type="submit"
-                        class="rounded-full bg-[#064C3D] px-4 py-1 text-xs font-bold text-white shadow-xs">
+                        class="rounded-full bg-[#001A29] px-4 py-1 text-xs font-bold text-white shadow-xs">
                     Guardar elemento
                 </button>
             </div>
@@ -79,7 +79,7 @@
                             <form action="{{ route('talentohumano.empalmes.items.toggle', [$empalme->id, $inv->id]) }}" method="POST">
                                 @csrf
                                 <button type="submit"
-                                        class="inline-grid h-6 w-6 place-items-center rounded-lg border transition {{ $inv->verificado ? 'bg-[#064C3D] border-[#064C3D] text-white shadow-xs' : 'border-slate-300 hover:border-[#064C3D]' }}"
+                                        class="inline-grid h-6 w-6 place-items-center rounded-lg border transition {{ $inv->verificado ? 'bg-[#001A29] border-[#001A29] text-white shadow-xs' : 'border-slate-300 hover:border-[#001A29]' }}"
                                         title="Alternar verificación">
                                     @if ($inv->verificado)
                                         <i class="fas fa-check text-xs"></i>

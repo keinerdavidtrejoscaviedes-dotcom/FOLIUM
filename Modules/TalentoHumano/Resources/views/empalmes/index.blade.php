@@ -3,18 +3,18 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#064C3D] hover:underline flex items-center gap-1">
+                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <span class="text-[#064C3D]">Empalmes</span>
+                <span class="text-[#001A29]">Empalmes</span>
             </nav>
             <div class="flex items-center gap-3">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#064C3D] text-lg text-[#34D399] shadow-md shadow-[#064C3D]/20">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#001A29] text-lg text-[#62E31D] shadow-md shadow-[#001A29]/20">
                     <i class="fas fa-handshake"></i>
                 </span>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                         Gestión de Empalmes
                     </h1>
                     <p class="text-xs text-slate-500 sm:text-sm">
@@ -81,7 +81,7 @@
 
     {{-- Notificaciones de éxito --}}
     @if (session('success'))
-        <div class="mb-6 rounded-2xl border border-emerald-200 bg-[#E8F3EF] p-4 text-[#064C3D] flex items-center gap-3 shadow-sm">
+        <div class="mb-6 rounded-2xl border border-emerald-200 bg-[#E9F5E1] p-4 text-[#001A29] flex items-center gap-3 shadow-sm">
             <i class="fas fa-circle-check text-xl text-emerald-600"></i>
             <div>
                 <strong class="font-bold">¡Operación exitosa!</strong>
@@ -97,12 +97,12 @@
                 <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
                 <input type="text" name="buscar" value="{{ request('buscar') }}"
                        placeholder="Buscar por cargo o aprendiz..."
-                       class="rounded-full border border-slate-200 bg-white pl-9 pr-4 py-2 text-xs focus:border-[#064C3D] focus:ring-2 focus:ring-[#34D399]/40 w-64 shadow-sm">
+                       class="rounded-full border border-slate-200 bg-white pl-9 pr-4 py-2 text-xs focus:border-[#001A29] focus:ring-2 focus:ring-[#62E31D]/40 w-64 shadow-sm">
             </div>
 
             <div class="flex gap-1.5 bg-slate-100 p-1 rounded-full text-xs font-semibold">
                 <a href="{{ route('talentohumano.empalmes.index', ['estado' => 'todos']) }}"
-                   class="rounded-full px-3 py-1 transition {{ !request('estado') || request('estado') === 'todos' ? 'bg-white text-[#064C3D] font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                   class="rounded-full px-3 py-1 transition {{ !request('estado') || request('estado') === 'todos' ? 'bg-white text-[#001A29] font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
                     Todos
                 </a>
                 <a href="{{ route('talentohumano.empalmes.index', ['estado' => 'en_curso']) }}"
@@ -151,7 +151,7 @@
 
                             $firmasCount = $emp->acta ? $emp->acta->firmas->count() : 0;
                         @endphp
-                        <tr class="hover:bg-[#E8F3EF]/30 transition">
+                        <tr class="hover:bg-[#E9F5E1]/30 transition">
                             <td class="px-5 py-4">
                                 <div class="font-bold text-slate-800 text-sm flex items-center gap-2">
                                     <span class="h-2 w-2 rounded-full {{ $emp->estado === 'firmado' ? 'bg-emerald-500' : ($emp->estado === 'en_curso' ? 'bg-amber-500' : 'bg-slate-300') }}"></span>

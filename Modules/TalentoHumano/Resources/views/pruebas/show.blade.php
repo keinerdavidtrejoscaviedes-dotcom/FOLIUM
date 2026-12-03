@@ -5,7 +5,7 @@
 <x-talentohumano::layouts.master :title="$prueba->titulo">
     <x-talentohumano::encabezado :titulo="$prueba->titulo" :volver="route('talentohumano.pruebas.index')" hu="HU-039 · RF-007">
         @if ($esUltima)
-            <a href="{{ route('talentohumano.pruebas.edit', $prueba->id) }}" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-slate-300 hover:bg-slate-50">
+            <a href="{{ route('talentohumano.pruebas.edit', $prueba->id) }}" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-slate-300 hover:bg-slate-50">
                 <i class="fas fa-pen" aria-hidden="true"></i> Editar
             </a>
             <form method="POST" action="{{ route('talentohumano.pruebas.estado', $prueba->id) }}">
@@ -19,7 +19,7 @@
                     </button>
                 @else
                     <input type="hidden" name="estado" value="vigente">
-                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                         <i class="fas fa-circle-check" aria-hidden="true"></i> Publicar
                     </button>
                 @endif
@@ -41,7 +41,7 @@
                 <article class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                     <div class="flex items-start justify-between gap-4">
                         <h2 class="font-semibold text-slate-900">{{ $loop->iteration }}. {{ $pregunta['enunciado'] }}</h2>
-                        <span class="shrink-0 rounded-full bg-[#E8F3EF] px-2.5 py-0.5 text-xs font-semibold text-[#064C3D]">
+                        <span class="shrink-0 rounded-full bg-[#E9F5E1] px-2.5 py-0.5 text-xs font-semibold text-[#001A29]">
                             {{ $formatoPuntaje($pregunta['puntaje_maximo']) }} pts
                         </span>
                     </div>
@@ -94,14 +94,14 @@
             </div>
 
             <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <h2 class="text-sm font-bold text-[#064C3D]">Versiones</h2>
+                <h2 class="text-sm font-bold text-[#001A29]">Versiones</h2>
                 <ol class="mt-3 space-y-2 text-sm">
                     @foreach ($versiones as $version)
                         <li class="flex items-center justify-between gap-2">
                             @if ($version->id == $prueba->id)
                                 <span class="font-semibold">v{{ $version->version }} (esta)</span>
                             @else
-                                <a href="{{ route('talentohumano.pruebas.show', $version->id) }}" class="font-semibold text-[#064C3D] hover:underline">v{{ $version->version }}</a>
+                                <a href="{{ route('talentohumano.pruebas.show', $version->id) }}" class="font-semibold text-[#001A29] hover:underline">v{{ $version->version }}</a>
                             @endif
                             <span class="text-xs text-slate-500">{{ \Illuminate\Support\Carbon::parse($version->created_at)->format('d/m/Y H:i') }}</span>
                         </li>

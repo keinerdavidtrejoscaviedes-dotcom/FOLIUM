@@ -6,8 +6,8 @@
     $nombreMenu = \Modules\TalentoHumano\Support\AccesoTH::ROLES_MENU_LATERAL[$rol] ?? 'Talento Humano';
     $etiquetas = \Modules\TalentoHumano\Http\Controllers\TalentoHumanoController::etiquetasDe($usuario);
     $enlace = fn (bool $actual) => $actual
-        ? 'bg-[#064C3D] text-white shadow-md shadow-[#064C3D]/20'
-        : 'text-slate-600 hover:bg-[#E8F3EF] hover:text-[#064C3D]';
+        ? 'bg-[#001A29] text-white shadow-md shadow-[#001A29]/20'
+        : 'text-slate-600 hover:bg-[#E9F5E1] hover:text-[#001A29]';
     $enPanel = request()->routeIs('talentohumano.panel');
 
     // Gestor de TH: pasos de la fase que está consultando o, fuera de una fase, de la fase actual (RF-002)
@@ -32,6 +32,12 @@
         && request()->routeIs(\Illuminate\Support\Str::beforeLast($seccion['ruta'], '.') . '.*');
 @endphp
 
+{{-- El instructor técnico tiene su propio menú, con las secciones de su rol (ver instructor-menu) --}}
+@if ($rol === 'instructor')
+    <x-talentohumano::instructor-menu>
+        {{ $slot }}
+    </x-talentohumano::instructor-menu>
+@else
 <style>
     /* Menú lateral ajustable (solo escritorio): se estira o se encoge arrastrando su borde, sin llegar a ocultarse. */
     .th-asa { display: none; }
@@ -41,7 +47,7 @@
         #th-shell > aside { position: relative; }
         .th-asa { display: block; position: absolute; top: 0; bottom: 0; right: -20px; width: 14px; cursor: col-resize; z-index: 5; touch-action: none; }
         .th-asa::after { content: ''; position: absolute; top: 160px; left: 5px; width: 4px; height: 56px; border-radius: 4px; background: #CBD5E1; transition: background .15s, height .15s; }
-        .th-asa:hover::after, .th-asa:focus-visible::after, .th-arrastrando .th-asa::after { background: #064C3D; height: 80px; }
+        .th-asa:hover::after, .th-asa:focus-visible::after, .th-arrastrando .th-asa::after { background: #001A29; height: 80px; }
         .th-arrastrando, .th-arrastrando * { cursor: col-resize !important; user-select: none !important; }
     }
 </style>
@@ -52,8 +58,8 @@
         <div class="th-asa" id="th-asa" role="separator" aria-orientation="vertical" tabindex="0"
              aria-label="Cambiar el ancho del menú lateral (flechas izquierda y derecha; doble clic para restablecer)"></div>
         <div class="lg:sticky lg:top-6">
-            <div class="rounded-3xl bg-[#064C3D] p-5 text-white">
-                <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#34D399]">Mi espacio</p>
+            <div class="rounded-3xl bg-[#001A29] p-5 text-white">
+                <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#62E31D]">Mi espacio</p>
                 <p class="mt-1 text-lg font-extrabold leading-tight">{{ $nombreMenu }}</p>
                 <div class="mt-3 flex flex-wrap gap-1.5">
                     @foreach ($etiquetas as $etiqueta)
@@ -95,8 +101,8 @@
                     @php $faseAbierta = $enResumenFase || $pasoActivo !== false; @endphp
                     <details id="menu-fase-{{ $fase->id }}" data-menu-fase @if ($faseAbierta) open data-en-fase @endif
                              class="group shrink-0 rounded-2xl lg:border-t lg:border-slate-200 lg:pt-4">
-                        <summary class="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-[#E8F3EF] hover:text-[#064C3D] [&::-webkit-details-marker]:hidden">
-                            <i class="fas fa-layer-group w-4 text-center text-[#064C3D]" aria-hidden="true"></i>
+                        <summary class="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-[#E9F5E1] hover:text-[#001A29] [&::-webkit-details-marker]:hidden">
+                            <i class="fas fa-layer-group w-4 text-center text-[#001A29]" aria-hidden="true"></i>
                             <span class="flex-1 whitespace-nowrap lg:whitespace-normal">Fase {{ $fase->numero }}</span>
                             <i class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true"></i>
                         </summary>
@@ -120,7 +126,7 @@
                                         <i class="fas {{ $paso['icono'] }} w-4 text-center" aria-hidden="true"></i>
                                         <span class="min-w-0 flex-1 lg:whitespace-normal">{{ $paso['titulo'] }}</span>
                                         @if ($paso['completo'])
-                                            <i @class(['fas fa-circle-check text-[13px]', 'text-[#34D399]' => $pasoActivo === $i, 'text-emerald-500' => $pasoActivo !== $i]) aria-hidden="true"></i>
+                                            <i @class(['fas fa-circle-check text-[13px]', 'text-[#62E31D]' => $pasoActivo === $i, 'text-emerald-500' => $pasoActivo !== $i]) aria-hidden="true"></i>
                                             <span class="sr-only">(completo)</span>
                                         @endif
                                     </a>
@@ -169,3 +175,4 @@
         }
     })();
 </script>
+@endif

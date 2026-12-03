@@ -1,6 +1,6 @@
 @php
     $estilo = [
-        'hecho' => ['bg-[#064C3D] text-[#34D399]', 'fa-check', 'text-slate-500', 'Terminada'],
+        'hecho' => ['bg-[#001A29] text-[#62E31D]', 'fa-check', 'text-slate-500', 'Terminada'],
         'actual' => ['bg-amber-400 text-amber-950 ring-4 ring-amber-100', 'fa-location-dot', 'text-slate-900 font-bold', 'En curso'],
         'pendiente' => ['bg-slate-100 text-slate-400', 'fa-clock', 'text-slate-600', 'Próxima'],
     ];
@@ -8,7 +8,7 @@
 
 <x-talentohumano::layouts.aprendiz title="Cronograma" activo="cronograma" :p="$p">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Cronograma del proceso de selección</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Cronograma del proceso de selección</h1>
         <p class="mt-1 text-sm text-slate-600">Fechas aprobadas por el Instructor Líder para cada etapa{{ $p->fase ? ' de la ' . $p->fase->nombre_completo : '' }}.</p>
     </div>
 

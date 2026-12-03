@@ -3,10 +3,10 @@
     <x-talentohumano::encabezado titulo="Entrevistas · Fase {{ $fase->numero }}" :volver="route('talentohumano.fases.show', $fase->id)" hu="HU-027A · HU-027B · HU-027C · RN-015"
         subtitulo="Programe las entrevistas técnica y psicológica de los postulantes que presentaron la prueba. Cada citación llega por correo al aspirante y a sus evaluadores.">
         @if (!$bloqueo && !$soloConsulta)
-            <a href="{{ route('talentohumano.fases.entrevistas.create', [$fase->id, 'tipo' => 'tecnica']) }}" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <a href="{{ route('talentohumano.fases.entrevistas.create', [$fase->id, 'tipo' => 'tecnica']) }}" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-plus" aria-hidden="true"></i> Entrevista técnica
             </a>
-            <a href="{{ route('talentohumano.fases.entrevistas.create', [$fase->id, 'tipo' => 'psicologica']) }}" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-slate-300 hover:bg-slate-50">
+            <a href="{{ route('talentohumano.fases.entrevistas.create', [$fase->id, 'tipo' => 'psicologica']) }}" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-slate-300 hover:bg-slate-50">
                 <i class="fas fa-plus" aria-hidden="true"></i> Entrevista psicológica
             </a>
         @endif
@@ -27,7 +27,7 @@
 
         @if ($porCitar->isNotEmpty())
             <div class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <h2 class="font-bold text-[#064C3D]">Por citar ({{ $porCitar->count() }})</h2>
+                <h2 class="font-bold text-[#001A29]">Por citar ({{ $porCitar->count() }})</h2>
                 <ul class="mt-3 flex flex-wrap gap-2 text-sm">
                     @foreach ($porCitar as $postulante)
                         <li class="rounded-full bg-slate-100 px-3 py-1 text-slate-700">

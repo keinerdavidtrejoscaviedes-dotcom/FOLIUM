@@ -2,7 +2,7 @@
 @use('Modules\TalentoHumano\Http\Requests\PlantillaActaRequest')
 @php
     $editando = $plantilla->exists;
-    $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+    $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
     $tarjeta = 'rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70';
     $estado = [
         'secciones' => old('secciones', $plantilla->secciones),
@@ -21,7 +21,7 @@
     <a href="{{ $volver }}" data-confirmar-salida="#form-plantilla" class="text-sm font-semibold text-emerald-700 hover:underline">
         <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i> {{ $editando ? $plantilla->nombre : 'Plantillas de acta' }}
     </a>
-    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">{{ $editando ? 'Editar ' . $plantilla->nombre : 'Nueva plantilla de acta' }}</h1>
+    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">{{ $editando ? 'Editar ' . $plantilla->nombre : 'Nueva plantilla de acta' }}</h1>
     <p class="mt-1 text-sm text-slate-600">Define cómo será el acta de recibimiento del cargo del área. Los campos marcados con <span class="text-red-500">*</span> son obligatorios.</p>
 
     @if ($editando && $actas)
@@ -30,7 +30,7 @@
             <span>Esta plantilla ya se usó en <strong>{{ $actas }} actas</strong>. Al guardar se creará la <strong>versión {{ $siguienteVersion }}</strong> y quedará vigente; las actas existentes conservan la versión {{ $plantilla->version }} con la que se generaron.</span>
         </div>
     @elseif ($editando)
-        <div class="mt-4 flex items-start gap-3 rounded-2xl bg-[#E8F3EF] px-4 py-3 text-sm text-[#064C3D]">
+        <div class="mt-4 flex items-start gap-3 rounded-2xl bg-[#E9F5E1] px-4 py-3 text-sm text-[#001A29]">
             <i class="fas fa-circle-info mt-0.5" aria-hidden="true"></i>
             <span>Esta versión todavía no se ha usado en ningún acta: los cambios se guardan sobre la misma versión.</span>
         </div>
@@ -54,7 +54,7 @@
 
         {{-- Datos de la plantilla --}}
         <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#064C3D]">Datos de la plantilla</h2>
+            <h2 class="font-bold text-[#001A29]">Datos de la plantilla</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="area_id" class="mb-1 block text-sm font-semibold text-slate-700">Área <span class="text-red-500">*</span></label>
@@ -86,38 +86,38 @@
         <section class="{{ $tarjeta }}">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="font-bold text-[#064C3D]">Secciones y campos del acta</h2>
+                    <h2 class="font-bold text-[#001A29]">Secciones y campos del acta</h2>
                     <p class="mt-1 text-sm text-slate-600">Agrega o quita secciones y campos. Los campos «Precargado» los llena el sistema con los datos del cargo, de los aprendices y de la unidad productiva.</p>
                 </div>
-                <button type="button" data-accion="agregar-seccion" class="rounded-xl bg-[#E8F3EF] px-4 py-2 text-sm font-semibold text-[#064C3D] hover:bg-emerald-100"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar sección</button>
+                <button type="button" data-accion="agregar-seccion" class="rounded-xl bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-emerald-100"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar sección</button>
             </div>
             <div id="editor-secciones" class="mt-4 space-y-3"></div>
         </section>
 
         {{-- Columnas del inventario --}}
         <section id="bloque-columnas" @class([$tarjeta, 'ring-2 ring-red-300' => $sinColumnas])>
-            <h2 class="font-bold text-[#064C3D]">Columnas del inventario <span class="text-red-500">*</span></h2>
+            <h2 class="font-bold text-[#001A29]">Columnas del inventario <span class="text-red-500">*</span></h2>
             <p class="mt-1 text-sm text-slate-600">El aprendiz saliente diligencia estas columnas por cada implemento y el receptor verifica cada uno. La columna «Implemento» siempre está.</p>
             <div id="editor-columnas" class="mt-4 space-y-2"></div>
-            <button type="button" data-accion="agregar-columna" class="mt-3 rounded-xl bg-[#E8F3EF] px-4 py-2 text-sm font-semibold text-[#064C3D] hover:bg-emerald-100"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar columna</button>
+            <button type="button" data-accion="agregar-columna" class="mt-3 rounded-xl bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-emerald-100"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar columna</button>
         </section>
 
         {{-- Lista base de implementos --}}
         <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#064C3D]">Lista base de implementos</h2>
+            <h2 class="font-bold text-[#001A29]">Lista base de implementos</h2>
             <p class="mt-1 text-sm text-slate-600">Solo se usa la primera vez que un cargo del área hace un empalme; después se precarga el inventario vigente del cargo.</p>
             <div id="editor-items" class="mt-4 space-y-2"></div>
-            <button type="button" data-accion="agregar-item" class="mt-3 rounded-xl bg-[#E8F3EF] px-4 py-2 text-sm font-semibold text-[#064C3D] hover:bg-emerald-100"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar implemento</button>
+            <button type="button" data-accion="agregar-item" class="mt-3 rounded-xl bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-emerald-100"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar implemento</button>
         </section>
 
         {{-- Firmas --}}
         <section id="bloque-firmantes" @class([$tarjeta, 'ring-2 ring-red-300' => $sinFirmantes])>
-            <h2 class="font-bold text-[#064C3D]">Firmas requeridas <span class="text-red-500">*</span></h2>
+            <h2 class="font-bold text-[#001A29]">Firmas requeridas <span class="text-red-500">*</span></h2>
             <p class="mt-1 text-sm text-slate-600">El acta solo queda válida cuando firman todas las partes marcadas. El visto bueno del Gestor de Talento Humano se registra aparte.</p>
             <div class="mt-4 grid gap-2 sm:grid-cols-2">
                 @foreach (PlantillaActa::FIRMANTES as $clave => [$texto, $ayuda])
-                    <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D]">
-                        <input type="checkbox" data-firmante value="{{ $clave }}" @checked(in_array($clave, $firmantes)) class="mt-1 accent-[#064C3D]">
+                    <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E9F5E1]/50 has-[:checked]:ring-[#001A29]">
+                        <input type="checkbox" data-firmante value="{{ $clave }}" @checked(in_array($clave, $firmantes)) class="mt-1 accent-[#001A29]">
                         <span><span class="block text-sm font-semibold text-slate-700">{{ $texto }}</span><span class="text-xs text-slate-500">{{ $ayuda }}</span></span>
                     </label>
                 @endforeach
@@ -126,7 +126,7 @@
 
         <div class="flex flex-wrap justify-end gap-2 pb-4">
             <a href="{{ $volver }}" data-confirmar-salida="#form-plantilla" class="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Cancelar</a>
-            <button class="rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F]">
+            <button class="rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]">
                 <i class="fas fa-floppy-disk mr-1" aria-hidden="true"></i> {{ $editando && $actas ? 'Guardar como versión ' . $siguienteVersion : 'Guardar' }}
             </button>
         </div>
@@ -145,7 +145,7 @@
                 estado.items = estado.items || [];
 
                 const form = document.getElementById('form-plantilla');
-                const campo = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+                const campo = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
                 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                 const opciones = (lista, actual) => Object.entries(lista).map(([v, t]) => `<option value="${v}" ${v === actual ? 'selected' : ''}>${esc(t)}</option>`).join('');
                 const quitar = (accion, datos, etiqueta) => `<button type="button" data-accion="${accion}" ${datos} class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="${etiqueta}"><i class="fas fa-xmark" aria-hidden="true"></i></button>`;
@@ -154,7 +154,7 @@
                     document.getElementById('editor-secciones').innerHTML = estado.secciones.map((s, i) => `
                         <div class="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
                             <div class="flex items-center gap-2">
-                                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#064C3D] text-xs font-bold text-white">${i + 1}</span>
+                                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#001A29] text-xs font-bold text-white">${i + 1}</span>
                                 <input value="${esc(s.titulo)}" data-s="${i}" data-k="titulo" data-validar="sin_numeros" maxlength="120" aria-label="Título de la sección" placeholder="Título de la sección" class="${campo} min-w-0 flex-1 font-semibold" ${s.fija ? 'readonly' : ''}>
                                 ${s.fija ? '<span class="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200">Fija</span>' : quitar('quitar-seccion', `data-s="${i}"`, 'Quitar sección')}
                             </div>

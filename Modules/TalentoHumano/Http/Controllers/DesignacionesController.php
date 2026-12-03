@@ -51,13 +51,16 @@ class DesignacionesController extends Controller
 
         // Solo un Líder de la estrategia vigente (HU-009, esc. 7)
         if (in_array('lider_estrategia', $tipos, true) && Designacion::vigentes()->where('tipo', 'lider_estrategia')->exists()) {
-            throw ValidationException::withMessages(['tipo' => 'Ya hay un Líder de la estrategia vigente. Retire o reasigne primero esa designación'])->errorBag('designar');
+            throw ValidationException::withMessages(['tipo' => 'Solo puede haber un Líder de la estrategia por fase. Retire primero la designación actual'])->errorBag('designar');
         }
         $repetidas = collect($tipos)->filter(fn ($tipo) => Designacion::vigentes()->where('person_id', $datos['person_id'])->where('tipo', $tipo)
             ->where('program_id', $tipo === 'instructor_tecnico' ? $datos['program_id'] : null)->exists());
         if ($repetidas->isNotEmpty()) {
-            $texto = $repetidas->map(fn ($tipo) => Designacion::TIPOS[$tipo])->implode(', ');
-            throw ValidationException::withMessages(['person_id' => 'El instructor ya tiene vigente: ' . $texto])->errorBag('designar');
+            // HU-007A, esc. 5: una sola repetida usa el texto de la historia; con varias se nombran cuáles
+            $mensaje = $repetidas->count() === 1
+                ? 'El instructor ya tiene esta designación vigente'
+                : 'El instructor ya tiene vigentes estas designaciones: ' . $repetidas->map(fn ($tipo) => Designacion::TIPOS[$tipo])->implode(', ');
+            throw ValidationException::withMessages(['person_id' => $mensaje])->errorBag('designar');
         }
 
         DB::transaction(function () use ($tipos, $datos, $fase) {
@@ -111,7 +114,7 @@ class DesignacionesController extends Controller
         // Solo un Líder de la estrategia vigente (HU-009, esc. 7)
         if ($datos['tipo'] === 'lider_estrategia' && $designacion->tipo !== 'lider_estrategia'
             && Designacion::vigentes()->where('tipo', 'lider_estrategia')->exists()) {
-            throw ValidationException::withMessages(['tipo' => 'Ya hay un Líder de la estrategia vigente. Retire o reasigne primero esa designación'])->errorBag('reasignar');
+            throw ValidationException::withMessages(['tipo' => 'Solo puede haber un Líder de la estrategia por fase. Retire primero la designación actual'])->errorBag('reasignar');
         }
         $repetida = Designacion::vigentes()->whereKeyNot($designacion->id)->where('person_id', $persona)
             ->where('tipo', $datos['tipo'])->where('program_id', $programa)->exists();

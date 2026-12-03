@@ -15,7 +15,9 @@ use Modules\TalentoHumano\Entities\Fase;
  * Panel y menú del Instructor técnico (instructor de un programa de formación, incluidos los que lideran cada ficha).
  *
  * Según el SRS v1.5 (2.2 y matriz 2.5), el instructor técnico realiza la entrevista técnica, registra su calificación de forma
- * independiente y participa en el comité de reubicación. Las funciones del Instructor de Talento Humano no van en este panel.
+ * independiente y participa en el comité de reubicación. Un instructor puede tener además la designación de Instructor de
+ * Talento Humano (SRS 2.2): en ese caso el menú suma sus secciones (hojas de vida, evaluadores, validación de la selección y
+ * empalmes), que la matriz AccesoTH solo habilita a quien tiene esa designación.
  */
 class PanelInstructor
 {
@@ -34,6 +36,17 @@ class PanelInstructor
                 // HU-040A, HU-040B
                 ['icono' => 'fa-list-check', 'titulo' => 'Mi formato de entrevista', 'texto' => 'Tus preguntas de la entrevista técnica con su puntaje.',
                     'seccion' => 'formato_tecnico', 'ruta' => 'talentohumano.entrevistas.formato'],
+            ],
+            // Solo con la designación de Instructor de Talento Humano (matriz 2.5): el técnico no ve estas secciones
+            'Instructor de Talento Humano' => [
+                ['icono' => 'fa-file-signature', 'titulo' => 'Postulaciones', 'texto' => 'Revisa a los aspirantes y analiza sus hojas de vida.',
+                    'seccion' => 'postulaciones', 'ruta' => 'talentohumano.postulaciones.index'],
+                ['icono' => 'fa-user-tie', 'titulo' => 'Evaluadores de la convocatoria', 'texto' => 'Instructores y psicólogos que apoyarán las entrevistas de la fase.',
+                    'seccion' => 'evaluadores', 'ruta' => 'talentohumano.evaluadores.actual'],
+                ['icono' => 'fa-user-check', 'titulo' => 'Aprobaciones pendientes', 'texto' => 'Valida la selección de cada cargo y consulta el acta de seleccionados.',
+                    'seccion' => 'seleccion', 'ruta' => 'talentohumano.seleccion.index'],
+                ['icono' => 'fa-handshake', 'titulo' => 'Empalmes', 'texto' => 'Acta de recibimiento, inventario del cargo y firmas digitales.',
+                    'seccion' => 'empalmes', 'ruta' => 'talentohumano.empalmes.index'],
             ],
             'Proceso de selección' => [
                 // HU-037C: el integrante del comité consulta el caso, sin registrar la decisión
@@ -70,16 +83,36 @@ class PanelInstructor
     }
 
     /**
-     * Etiquetas de la tarjeta del menú: las designaciones de Instructor técnico con su programa.
+     * Título de la tarjeta del menú según las designaciones vigentes: Instructor técnico, Instructor de Talento Humano o ambas.
+     */
+    public static function titulo(User $user): string
+    {
+        $tipos = $user->person_id ? Designacion::where('person_id', $user->person_id)->whereNull('fecha_retiro')->pluck('tipo')->all() : [];
+        $tecnico = in_array('instructor_tecnico', $tipos);
+        $th = in_array('instructor_th', $tipos);
+
+        return match (true) {
+            $tecnico && $th => 'Instructor técnico y de TH',
+            $th => 'Instructor de TH',
+            $tecnico => 'Instructor técnico',
+            default => 'Instructor',
+        };
+    }
+
+    /**
+     * Etiquetas de la tarjeta del menú: los programas de las designaciones de Instructor técnico y, si la tiene, la de
+     * Instructor de Talento Humano.
      */
     public static function etiquetas(User $user): Collection
     {
-        $tecnicas = $user->person_id
-            ? Designacion::where('person_id', $user->person_id)->where('tipo', 'instructor_tecnico')->whereNull('fecha_retiro')
-                ->with('program')->get()->map(fn ($d) => $d->program->name ?? 'Instructor técnico')
+        $designaciones = $user->person_id
+            ? Designacion::where('person_id', $user->person_id)->whereIn('tipo', ['instructor_tecnico', 'instructor_th'])->whereNull('fecha_retiro')
+                ->with('program')->get()
             : collect();
 
-        return $tecnicas->isEmpty() ? collect(['Instructor']) : $tecnicas->unique()->values();
+        $etiquetas = $designaciones->map(fn ($d) => $d->tipo === 'instructor_th' ? 'Instructor de Talento Humano' : ($d->program->name ?? 'Instructor técnico'));
+
+        return $etiquetas->isEmpty() ? collect(['Instructor']) : $etiquetas->unique()->values();
     }
 
     /**

@@ -1,6 +1,6 @@
 @use('Modules\TalentoHumano\Http\Controllers\ConvocatoriaController')
 @php
-    $claseCampo = 'w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#064C3D] disabled:bg-slate-50 disabled:text-slate-500';
+    $claseCampo = 'w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#001A29] disabled:bg-slate-50 disabled:text-slate-500';
     $anillo = fn ($campo) => $errors->has($campo) ? 'ring-red-400' : 'ring-slate-300';
     $hayOld = old('cargos') !== null;
     $fecha = fn ($valor) => $valor ? \Illuminate\Support\Carbon::parse($valor)->format('d/m/Y') : '—';
@@ -16,7 +16,7 @@
     @if ($bloqueo)
         <div class="rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-slate-200">
             <p class="text-slate-600"><i class="fas fa-lock mr-1 text-amber-600" aria-hidden="true"></i> {{ $bloqueo }}</p>
-            <a href="{{ (auth()->user() && \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'activacion') ? route('talentohumano.fases.show', $fase->id) : route('talentohumano.panel')) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <a href="{{ (auth()->user() && \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'activacion') ? route('talentohumano.fases.show', $fase->id) : route('talentohumano.panel')) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a la fase
             </a>
         </div>
@@ -27,7 +27,7 @@
                 Solo consulta: la convocatoria la elabora y la publica el Gestor de Talento Humano.
             </div>
         @elseif (!$editable)
-            <div class="mb-6 rounded-2xl bg-[#E8F3EF] p-4 text-sm text-[#064C3D]">
+            <div class="mb-6 rounded-2xl bg-[#E9F5E1] p-4 text-sm text-[#001A29]">
                 <i class="fas fa-circle-check mr-1" aria-hidden="true"></i>
                 La convocatoria está {{ mb_strtolower(ConvocatoriaController::ESTADOS[$convocatoria->estado]) }}. Su contenido ya no se puede modificar.
             </div>
@@ -86,7 +86,7 @@
             </div>
 
             {{-- Requisitos de cada cargo --}}
-            <h2 class="mb-3 mt-8 font-bold text-[#064C3D]">Cargos ofrecidos ({{ $cargos->count() }})</h2>
+            <h2 class="mb-3 mt-8 font-bold text-[#001A29]">Cargos ofrecidos ({{ $cargos->count() }})</h2>
             <div class="space-y-4">
                 @foreach ($cargos as $cargo)
                     @php
@@ -102,7 +102,7 @@
                                 <h3 class="font-bold text-slate-900">{{ $cargo->nombre }}</h3>
                                 <p class="text-xs text-slate-500">{{ $cargo->area ?? 'Sin área' }} · {{ $cargo->nivel === 'Lider' ? 'Líder' : $cargo->nivel }}</p>
                             </div>
-                            <span class="rounded-full bg-[#E8F3EF] px-3 py-1 text-xs font-semibold text-[#064C3D]">{{ $cargo->numero_aprendices }} {{ $cargo->numero_aprendices == 1 ? 'cupo' : 'cupos' }}</span>
+                            <span class="rounded-full bg-[#E9F5E1] px-3 py-1 text-xs font-semibold text-[#001A29]">{{ $cargo->numero_aprendices }} {{ $cargo->numero_aprendices == 1 ? 'cupo' : 'cupos' }}</span>
                         </div>
 
                         {{-- Perfil compatible (RN-007) --}}
@@ -132,11 +132,11 @@
                                     @foreach (ConvocatoriaController::DOCUMENTOS as $tipo => $nombre)
                                         <label class="flex items-center gap-2">
                                             @if ($tipo === 'hoja_vida')
-                                                <input type="checkbox" checked disabled class="rounded border-slate-300 text-[#064C3D]">
+                                                <input type="checkbox" checked disabled class="rounded border-slate-300 text-[#001A29]">
                                                 <input type="hidden" name="cargos[{{ $cargo->id }}][documentos][]" value="hoja_vida">
                                             @else
                                                 <input type="checkbox" name="cargos[{{ $cargo->id }}][documentos][]" value="{{ $tipo }}" @disabled(!$editable)
-                                                       class="rounded border-slate-300 text-[#064C3D] focus:ring-[#064C3D]" @checked(in_array($tipo, $documentos))>
+                                                       class="rounded border-slate-300 text-[#001A29] focus:ring-[#001A29]" @checked(in_array($tipo, $documentos))>
                                             @endif
                                             {{ $nombre }}
                                         </label>
@@ -151,7 +151,7 @@
                         {{-- HU-023: excepción con otros programas de la fase --}}
                         @if ($cargo->otros_programas)
                             <details class="mt-4 rounded-xl bg-slate-50 p-4" @if ($extra || $errors->has("$base.justificacion") || $errors->has("$base.programas_extra")) open @endif>
-                                <summary class="cursor-pointer text-sm font-semibold text-[#064C3D]">
+                                <summary class="cursor-pointer text-sm font-semibold text-[#001A29]">
                                     Habilitar otros programas de la fase{{ $extra ? ' (' . count($extra) . ' habilitados)' : '' }}
                                 </summary>
                                 @if ($cargo->aprendices_compatibles >= $cargo->numero_aprendices)
@@ -163,7 +163,7 @@
                                     @foreach ($cargo->otros_programas as $programaId => $programa)
                                         <label class="flex items-center gap-2">
                                             <input type="checkbox" name="cargos[{{ $cargo->id }}][programas_extra][]" value="{{ $programaId }}" @disabled(!$editable)
-                                                   class="rounded border-slate-300 text-[#064C3D] focus:ring-[#064C3D]" @checked(in_array($programaId, $extra))>
+                                                   class="rounded border-slate-300 text-[#001A29] focus:ring-[#001A29]" @checked(in_array($programaId, $extra))>
                                             {{ $programa }}
                                         </label>
                                     @endforeach
@@ -192,7 +192,7 @@
                     </button>
                     <button type="submit" name="accion" value="publicar"
                             onclick="return confirm('Al publicar, la convocatoria queda visible para los aprendices y ya no se podrán cambiar sus datos, las fichas ni los cargos de la fase. ¿Publicar?')"
-                            class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                            class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                         <i class="fas fa-bullhorn" aria-hidden="true"></i> Publicar
                     </button>
                 </div>

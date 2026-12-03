@@ -22,7 +22,7 @@ class TalentoHumanoController extends Controller
         ['icono' => 'fa-list-check', 'titulo' => 'Mi formato de entrevista psicológica', 'texto' => 'Tus preguntas de la entrevista psicológica con su puntaje, para calificar a los aspirantes.', 'roles' => ['psicologo'], 'ruta' => 'talentohumano.formato.edit', 'seccion' => 'formato'],
         ['icono' => 'fa-user-tie', 'titulo' => 'Evaluadores de la convocatoria', 'texto' => 'Instructores y psicólogos que apoyarán las entrevistas de la fase.', 'roles' => ['instructor', 'gestor'], 'ruta' => 'talentohumano.evaluadores.actual', 'seccion' => 'evaluadores'],
         ['icono' => 'fa-comments', 'titulo' => 'Entrevistas', 'texto' => 'Programa entrevistas, asigna evaluadores y registra calificaciones.', 'roles' => ['instructor', 'psicologo', 'gestor'], 'ruta' => 'talentohumano.entrevistas.index', 'seccion' => 'entrevistas'],
-        ['icono' => 'fa-user-check', 'titulo' => 'Selección y actas', 'texto' => 'Valida a los seleccionados, haz reubicaciones y genera el acta.', 'roles' => ['instructor'], 'ruta' => 'talentohumano.seleccion.index', 'seccion' => 'seleccion'],
+        ['icono' => 'fa-user-check', 'titulo' => 'Aprobaciones pendientes', 'texto' => 'Valida la selección de cada cargo, consulta las reubicaciones y el acta de seleccionados.', 'roles' => ['instructor'], 'ruta' => 'talentohumano.seleccion.index', 'seccion' => 'seleccion'],
         ['icono' => 'fa-arrows-rotate', 'titulo' => 'Comité de reubicación', 'texto' => 'Consulta los casos de los aprendices que no quedaron en ninguna de sus opciones.', 'roles' => ['instructor', 'psicologo'], 'ruta' => 'talentohumano.seleccion.reubicaciones', 'seccion' => 'reubicaciones'],
         ['icono' => 'fa-handshake', 'titulo' => 'Empalmes', 'texto' => 'Acta de recibimiento, inventario del cargo y firmas digitales.', 'roles' => ['instructor', 'gestor'], 'ruta' => 'talentohumano.empalmes.index', 'seccion' => 'empalmes'],
         ['icono' => 'fa-book-open', 'titulo' => 'Catálogo de cargos', 'texto' => 'Rol, actividades, responsabilidades y requisitos de cada cargo.', 'roles' => ['instructor', 'psicologo', 'gestor', 'aprendiz'], 'ruta' => 'talentohumano.catalogo.index', 'seccion' => 'catalogo'],
@@ -60,8 +60,9 @@ class TalentoHumanoController extends Controller
         $esInstructor = in_array('instructor', $tipos);
 
         // Instructor técnico: su propio panel con sus entrevistas, su formato y el comité (SRS v1.5, 2.2 y 2.5)
-        if ($esInstructor) {
-            return view('talentohumano::panel-instructor', [
+        // (el menú lateral lo trata igual: solo cuando el rol que lo nombra es Instructor, no si además es Gestor o Psicólogo)
+        if (AccesoTH::rolMenuLateral($user) === 'instructor') {
+            return view('talentohumano::panel-instructor-tecnico', [
                 'user' => $user,
                 'secciones' => \Modules\TalentoHumano\Support\PanelInstructor::secciones($user),
             ] + \Modules\TalentoHumano\Support\PanelInstructor::datos($user));

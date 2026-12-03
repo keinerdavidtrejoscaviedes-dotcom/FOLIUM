@@ -3,7 +3,7 @@
 @php
     $esAdministrador = \Modules\TalentoHumano\Support\AccesoTH::esAdministrador(auth()->user());
     $cerrada = $fase?->estado === 'cerrada';
-    $campo = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+    $campo = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
     $chipEstado = ['asignada' => 'bg-sky-100 text-sky-800', 'vigente' => 'bg-emerald-100 text-emerald-800', 'suspendida' => 'bg-amber-100 text-amber-800', 'finalizada' => 'bg-slate-100 text-slate-500'];
     $estadosFase = ['planeacion' => 'Planeación', 'seleccion' => 'Selección', 'empalme' => 'Empalme', 'en_curso' => 'En curso', 'cerrada' => 'Cerrada'];
     $fechas = fn ($f) => $f->fecha_inicio ? ' (' . \Illuminate\Support\Carbon::parse($f->fecha_inicio)->format('d/m/Y') . ($f->fecha_fin ? ' – ' . \Illuminate\Support\Carbon::parse($f->fecha_fin)->format('d/m/Y') : '') . ')' : '';
@@ -14,25 +14,25 @@
 <x-talentohumano::layouts.lider title="Asignaciones" activo="asignaciones">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Asignaciones</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Asignaciones</h1>
             <p class="mt-1 text-sm text-slate-600">Quién ocupa cada cargo en cada fase, con su estado y su origen.</p>
         </div>
         @if ($esAdministrador)
             <div class="flex flex-wrap gap-2">
-                <button type="button" data-abrir="#modal-fase" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-[#064C3D]/30 hover:bg-[#E8F3EF]">
+                <button type="button" data-abrir="#modal-fase" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-[#001A29]/30 hover:bg-[#E9F5E1]">
                     <i class="fas fa-flag" aria-hidden="true"></i> Registrar fase
                 </button>
-                <a href="{{ route('talentohumano.fases.index') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-[#064C3D]/30 hover:bg-[#E8F3EF]">
+                <a href="{{ route('talentohumano.fases.index') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-[#001A29]/30 hover:bg-[#E9F5E1]">
                     <i class="fas fa-pen" aria-hidden="true"></i> Editar o eliminar fases
                 </a>
             </div>
         @endif
         @if ($esAdministrador && $fase && !$cerrada)
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('talentohumano.lider.asignaciones.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F]">
+                <a href="{{ route('talentohumano.lider.asignaciones.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]">
                     <i class="fas fa-user-plus" aria-hidden="true"></i> Asignación inicial
                 </a>
-                <a href="{{ route('talentohumano.lider.asignaciones.carga-masiva') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-[#064C3D]/30 hover:bg-[#E8F3EF]">
+                <a href="{{ route('talentohumano.lider.asignaciones.carga-masiva') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-[#001A29]/30 hover:bg-[#E9F5E1]">
                     <i class="fas fa-file-excel" aria-hidden="true"></i> Carga masiva
                 </a>
             </div>
@@ -41,9 +41,9 @@
 
     @if (!$fase)
         {{-- Puesta en marcha: todavía no hay fases --}}
-        <div class="relative isolate mt-6 overflow-hidden rounded-3xl bg-[#064C3D] p-8 text-white sm:p-10">
+        <div class="relative isolate mt-6 overflow-hidden rounded-3xl bg-[#001A29] p-8 text-white sm:p-10">
             <div class="absolute inset-0 -z-10" style="background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 22px 22px" aria-hidden="true"></div>
-            <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 text-2xl text-[#34D399] ring-1 ring-white/20"><i class="fas fa-flag-checkered" aria-hidden="true"></i></span>
+            <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 text-2xl text-[#62E31D] ring-1 ring-white/20"><i class="fas fa-flag-checkered" aria-hidden="true"></i></span>
             <h2 class="mt-5 text-xl font-extrabold sm:text-2xl">Puesta en marcha de FOLIUM</h2>
             <p class="mt-2 max-w-2xl text-emerald-50/85">
                 Aún no hay fases registradas. Registra la fase en curso con «Registrar fase»; después podrás cargar las asignaciones
@@ -54,7 +54,7 @@
         {{-- Fase --}}
         <form method="GET" class="mt-6 flex flex-wrap items-center gap-3">
             <label for="fase" class="text-sm font-semibold text-slate-700">Fase</label>
-            <select id="fase" name="fase" onchange="this.form.submit()" class="{{ $campo }} max-w-full font-semibold text-[#064C3D]">
+            <select id="fase" name="fase" onchange="this.form.submit()" class="{{ $campo }} max-w-full font-semibold text-[#001A29]">
                 @foreach ($fases as $f)
                     <option value="{{ $f->id }}" @selected($f->id === $fase->id)>{{ $f->nombre() }} · {{ $estadosFase[$f->estado] }}{{ $fechas($f) }}</option>
                 @endforeach
@@ -62,14 +62,14 @@
             @if ($cerrada)
                 <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Fase cerrada · solo consulta</span>
             @endif
-            <noscript><button class="rounded-xl bg-[#064C3D] px-3 py-2 text-sm font-semibold text-white">Ver</button></noscript>
+            <noscript><button class="rounded-xl bg-[#001A29] px-3 py-2 text-sm font-semibold text-white">Ver</button></noscript>
         </form>
 
         {{-- Resumen por estado --}}
         <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach (['vigente' => ['Vigentes', 'text-[#064C3D]'], 'asignada' => ['Asignadas (en empalme)', 'text-[#064C3D]'], 'suspendida' => ['Suspendidas', 'text-amber-600'], 'finalizada' => ['Finalizadas', 'text-slate-500']] as $clave => [$texto, $color])
+            @foreach (['vigente' => ['Vigentes', 'text-[#001A29]'], 'asignada' => ['Asignadas (en empalme)', 'text-[#001A29]'], 'suspendida' => ['Suspendidas', 'text-amber-600'], 'finalizada' => ['Finalizadas', 'text-slate-500']] as $clave => [$texto, $color])
                 <a href="{{ request()->fullUrlWithQuery(['estado' => request('estado') === $clave ? null : $clave, 'page' => null]) }}"
-                   @class(['rounded-2xl bg-white p-4 shadow-sm ring-1 transition hover:ring-[#34D399]', 'ring-2 ring-[#064C3D]' => request('estado') === $clave, 'ring-slate-200/70' => request('estado') !== $clave])>
+                   @class(['rounded-2xl bg-white p-4 shadow-sm ring-1 transition hover:ring-[#62E31D]', 'ring-2 ring-[#001A29]' => request('estado') === $clave, 'ring-slate-200/70' => request('estado') !== $clave])>
                     <p class="text-xs text-slate-500">{{ $texto }}</p><p class="text-2xl font-extrabold {{ $color }}">{{ $conteo[$clave] ?? 0 }}</p>
                 </a>
             @endforeach
@@ -95,7 +95,7 @@
                 @foreach ($areas as $id => $texto) <option value="{{ $id }}" @selected((string) request('area') === (string) $id)>{{ $texto }}</option> @endforeach
             </select>
             <div class="flex gap-2">
-                <button class="rounded-xl bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Filtrar</button>
+                <button class="rounded-xl bg-[#001A29] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Filtrar</button>
                 @if (request()->hasAny(['q', 'estado', 'origen', 'area']))
                     <a href="{{ route('talentohumano.lider.asignaciones.index', ['fase' => $fase->id]) }}" class="rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-100">Limpiar</a>
                 @endif
@@ -133,9 +133,9 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($asignaciones as $asignacion)
                                 @php $persona = $nombre($asignacion->persona); @endphp
-                                <tr class="transition hover:bg-[#E8F3EF]/40">
+                                <tr class="transition hover:bg-[#E9F5E1]/40">
                                     <td class="px-4 py-3">
-                                        <a href="{{ route('talentohumano.lider.asignaciones.show', $asignacion) }}" class="font-semibold text-slate-800 hover:text-[#064C3D] hover:underline">{{ $persona }}</a>
+                                        <a href="{{ route('talentohumano.lider.asignaciones.show', $asignacion) }}" class="font-semibold text-slate-800 hover:text-[#001A29] hover:underline">{{ $persona }}</a>
                                         <p class="text-xs text-slate-500">{{ $documento($asignacion->persona) }}</p>
                                     </td>
                                     <td class="px-4 py-3">
@@ -148,7 +148,7 @@
                                     <td class="hidden px-4 py-3 text-xs text-slate-500 lg:table-cell">{{ Asignacion::ORIGENES[$asignacion->origen] }}</td>
                                     <td class="px-4 py-3 text-right">
                                         <div class="flex justify-end gap-1">
-                                            <a href="{{ route('talentohumano.lider.asignaciones.show', $asignacion) }}" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Ver detalle" aria-label="Ver el detalle de {{ $persona }}"><i class="fas fa-eye" aria-hidden="true"></i></a>
+                                            <a href="{{ route('talentohumano.lider.asignaciones.show', $asignacion) }}" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#001A29]" title="Ver detalle" aria-label="Ver el detalle de {{ $persona }}"><i class="fas fa-eye" aria-hidden="true"></i></a>
                                             @if ($asignacion->estado === 'vigente')
                                                 <button type="button" data-abrir="#modal-suspender" data-id="{{ $asignacion->id }}" data-nombre="{{ $persona }} · {{ $documento($asignacion->persona) }}"
                                                         data-cargo="{{ $asignacion->cargo->nombre }} · {{ $fase->nombre() }} · Vigente desde {{ $asignacion->fecha_inicio?->format('d/m/Y') }}"                                                        class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-amber-50 hover:text-amber-600" title="Suspender" aria-label="Suspender la asignación de {{ $persona }}"><i class="fas fa-pause" aria-hidden="true"></i></button>
@@ -168,8 +168,8 @@
                     <span>{{ $asignaciones->firstItem() }}–{{ $asignaciones->lastItem() }} de {{ $asignaciones->total() }} asignaciones</span>
                     @if ($asignaciones->hasPages())
                         <div class="flex gap-1">
-                            <a href="{{ $asignaciones->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $asignaciones->onFirstPage(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => !$asignaciones->onFirstPage()])><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior</a>
-                            <a href="{{ $asignaciones->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$asignaciones->hasMorePages(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => $asignaciones->hasMorePages()])>Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>
+                            <a href="{{ $asignaciones->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $asignaciones->onFirstPage(), 'text-[#001A29] hover:bg-[#E9F5E1]' => !$asignaciones->onFirstPage()])><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior</a>
+                            <a href="{{ $asignaciones->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$asignaciones->hasMorePages(), 'text-[#001A29] hover:bg-[#E9F5E1]' => $asignaciones->hasMorePages()])>Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>
                         </div>
                     @endif
                 </div>
@@ -185,7 +185,7 @@
     {{-- Suspender (HU-012) --}}
     {{-- Registrar fase (HU-011) --}}
     @if ($esAdministrador)
-        @php $errorFase = fn ($campo) => $errors->fase->has($campo) ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200 focus:border-[#064C3D]'; @endphp
+        @php $errorFase = fn ($campo) => $errors->fase->has($campo) ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200 focus:border-[#001A29]'; @endphp
         <dialog id="modal-fase" aria-labelledby="titulo-fase" class="m-auto w-[min(94vw,30rem)] rounded-3xl p-0 shadow-2xl backdrop:bg-slate-900/50" @if ($errors->fase->any()) data-abrir-al-cargar @endif>
             <form method="POST" action="{{ route('talentohumano.lider.asignaciones.fase') }}" class="p-6" novalidate>
                 @csrf
@@ -210,7 +210,7 @@
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" data-cerrar class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-                    <button class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Registrar</button>
+                    <button class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Registrar</button>
                 </div>
             </form>
         </dialog>
@@ -248,7 +248,7 @@
             @csrf @method('PATCH')
             <input type="hidden" name="asignacion_id" data-campo-id>
             <h2 id="titulo-reactivar" class="text-lg font-bold text-slate-900">Reactivar asignación</h2>
-            <div class="mt-4 rounded-2xl bg-[#E8F3EF]/60 px-4 py-3 text-sm">
+            <div class="mt-4 rounded-2xl bg-[#E9F5E1]/60 px-4 py-3 text-sm">
                 <p class="font-semibold text-slate-800" data-campo-nombre></p>
                 <p class="text-xs text-slate-500" data-campo-cargo></p>
             </div>
@@ -258,7 +258,7 @@
             @if ($errors->reactivar->has('justificacion')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $errors->reactivar->first('justificacion') }}</p> @endif
             <div class="mt-6 flex justify-end gap-2">
                 <button type="button" data-cerrar class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-                <button class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Reactivar</button>
+                <button class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Reactivar</button>
             </div>
         </form>
     </dialog>

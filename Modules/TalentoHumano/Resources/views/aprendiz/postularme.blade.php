@@ -1,15 +1,15 @@
 @php
     [$apertura, $cierre] = $fechas;
     $persona = $p->persona;
-    $campo = 'w-full rounded-xl border bg-white px-3 py-2.5 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+    $campo = 'w-full rounded-xl border bg-white px-3 py-2.5 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
     $borde = fn ($clave) => $errors->has($clave) ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200';
-    $alternos = $cargos->where('alterno', true);
-    $preferencias = [1 => 'Primera opción', 2 => 'Segunda opción', 3 => 'Tercera opción'];
+    $etiquetaCargo = fn ($c) => $c->nombre . ' · ' . ($c->area ?? 'Sin área');
+    $preferencias = [1 => 'Primera opción *', 2 => 'Segunda opción (opcional)', 3 => 'Tercera opción (opcional)'];
 @endphp
 
 <x-talentohumano::layouts.aprendiz title="Postularme" activo="postulacion" :p="$p">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Postulación a la convocatoria</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Postulación a la convocatoria</h1>
         <p class="mt-1 text-sm text-slate-600">El orden de preferencia es vinculante. Revisa bien antes de confirmar: la postulación no se puede cambiar después.</p>
     </div>
 
@@ -21,8 +21,8 @@
         @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-door-closed', 'titulo' => 'La postulación abre el ' . $apertura?->format('d/m/Y'), 'enlace' => [route('talentohumano.aprendiz.convocatoria'), 'Ver los cargos disponibles']])
     @elseif ($estadoPostulacion === 'cerrada')
         @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-lock', 'titulo' => 'La convocatoria está cerrada', 'texto' => $cierre ? 'La postulación cerró el ' . $cierre->format('d/m/Y') . '.' : null])
-    @elseif ($cargos->count() < 3)
-        @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-briefcase', 'titulo' => 'No hay suficientes cargos compatibles con tu programa', 'texto' => 'Para postularte debes elegir 3 cargos y la convocatoria solo tiene ' . $cargos->count() . ' compatibles con tu programa.'])
+    @elseif ($cargos->isEmpty())
+        @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-briefcase', 'titulo' => 'No hay cargos compatibles con tu programa', 'texto' => 'Ningún cargo de esta convocatoria admite tu programa de formación.'])
     @else
         @if ($errors->any())
             <div class="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900" role="alert">
@@ -36,7 +36,7 @@
             @csrf
 
             <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                <h2 class="font-bold text-[#064C3D]">1. Tus datos</h2>
+                <h2 class="font-bold text-[#001A29]">1. Tus datos</h2>
                 <p class="text-xs text-slate-500">Vienen de SICEFA y no se pueden editar aquí.</p>
                 <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                     @foreach (['Nombre completo' => $persona->nombre, 'Documento' => trim(($persona->document_type ?? '') . ' ' . $persona->documento), 'Correo' => $persona->correo, 'Programa de formación' => $persona->programa, 'Ficha' => $persona->ficha] as $etiqueta => $valor)
@@ -67,57 +67,45 @@
             </section>
 
             <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                <h2 class="font-bold text-[#064C3D]">2. Tus 3 cargos en orden de preferencia</h2>
-                <p class="text-xs text-slate-500">Debes elegir exactamente 3 cargos distintos y cargar una propuesta de trabajo para cada uno.</p>
+                <h2 class="font-bold text-[#001A29]">2. Tus cargos en orden de preferencia</h2>
+                <p class="text-xs text-slate-500">Elige mínimo 1 y máximo 3 cargos distintos y carga una propuesta de trabajo para cada uno. Escribe una letra o palabra para buscar el cargo.</p>
                 @if ($incompatibles->isNotEmpty())
                     <p class="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">
                         <i class="fas fa-triangle-exclamation mr-1" aria-hidden="true"></i>
-                        Su perfil de formación no es compatible con {{ $incompatibles->count() }} {{ $incompatibles->count() === 1 ? 'cargo' : 'cargos' }} de la convocatoria; aparecen al final de la lista, bloqueados, y no puede postularse a ellos.
+                        Su perfil de formación no es compatible con {{ $incompatibles->count() }} {{ $incompatibles->count() === 1 ? 'cargo' : 'cargos' }} de la convocatoria; no aparecen en el buscador y no puede postularse a ellos.
                     </p>
                 @endif
                 @error('opciones')<p class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
                 @error('propuestas')<p class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
                 <div class="mt-4 space-y-4">
                     @foreach ($preferencias as $i => $etiqueta)
+                        @php $previo = $cargos->firstWhere('id', (int) old("opciones.$i")); @endphp
                         <div class="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-2">
                             <div>
-                                <label for="opcion-{{ $i }}" class="text-sm font-semibold text-slate-700">{{ $etiqueta }} *</label>
-                                <select id="opcion-{{ $i }}" name="opciones[{{ $i }}]" class="mt-1 {{ $campo }} {{ $borde('opciones') }}" data-opcion>
-                                    <option value="">Seleccione un cargo…</option>
-                                    @foreach ($cargos as $cargo)
-                                        <option value="{{ $cargo->id }}" @selected(old("opciones.$i") == $cargo->id)>{{ $cargo->nombre }} · {{ $cargo->area ?? 'Sin área' }}{{ $cargo->alterno ? ' (programa alterno)' : '' }}</option>
-                                    @endforeach
-                                    @if ($incompatibles->isNotEmpty())
-                                        <optgroup label="No compatibles con tu perfil (no puedes postularte)">
-                                            @foreach ($incompatibles as $cargo)
-                                                <option value="{{ $cargo->id }}" disabled>{{ $cargo->nombre }} · {{ $cargo->area ?? 'Sin área' }}</option>
-                                            @endforeach
-                                        </optgroup>
-                                    @endif
-                                </select>
+                                <label for="opcion-{{ $i }}" class="text-sm font-semibold text-slate-700">{{ $etiqueta }}</label>
+                                <div class="relative mt-1">
+                                    <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400" aria-hidden="true"></i>
+                                    <input id="opcion-{{ $i }}" type="text" list="lista-cargos" data-opcion="#opcion-id-{{ $i }}" autocomplete="off" placeholder="Busca el cargo por nombre o área…" value="{{ $previo ? $etiquetaCargo($previo) : '' }}" class="{{ $campo }} pl-8 {{ $borde('opciones') }}">
+                                    <input type="hidden" name="opciones[{{ $i }}]" id="opcion-id-{{ $i }}" value="{{ $previo?->id }}">
+                                </div>
                             </div>
                             <div>
-                                <label for="propuesta-{{ $i }}" class="text-sm font-semibold text-slate-700">Propuesta de trabajo *</label>
-                                <input id="propuesta-{{ $i }}" name="propuestas[{{ $i }}]" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#E8F3EF] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#064C3D]">
+                                <label for="propuesta-{{ $i }}" class="text-sm font-semibold text-slate-700">Propuesta de trabajo{{ $i === 1 ? ' *' : '' }}</label>
+                                <input id="propuesta-{{ $i }}" name="propuestas[{{ $i }}]" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#E9F5E1] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#001A29]">
                                 @error("propuestas.$i")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                             </div>
                         </div>
                     @endforeach
-                </div>
-
-                @if ($alternos->isNotEmpty())
-                    <fieldset class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                        <legend class="px-1 font-bold">Cargos con perfil alterno</legend>
-                        <p class="text-xs">Tu programa no es el principal de estos cargos. Si eliges alguno, confirma que deseas postularte.</p>
-                        @foreach ($alternos as $cargo)
-                            <label class="mt-2 flex items-center gap-2"><input type="checkbox" name="confirmar_alterno[{{ $cargo->id }}]" value="1" @checked(old("confirmar_alterno.{$cargo->id}")) class="h-4 w-4 accent-[#064C3D]"> Confirmo mi postulación a {{ $cargo->nombre }}</label>
+                    <datalist id="lista-cargos">
+                        @foreach ($cargos as $cargo)
+                            <option value="{{ $etiquetaCargo($cargo) }}" data-id="{{ $cargo->id }}"></option>
                         @endforeach
-                    </fieldset>
-                @endif
+                    </datalist>
+                </div>
             </section>
 
             <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                <h2 class="font-bold text-[#064C3D]">3. Documentos</h2>
+                <h2 class="font-bold text-[#001A29]">3. Documentos</h2>
                 <p class="text-xs text-slate-500">PDF o imagen de hasta 5 MB. Se guardan sin acceso público. Si te equivocas, selecciona otro archivo antes de confirmar y el anterior se reemplaza.</p>
                 @error('documentos')<p class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -125,7 +113,7 @@
                         <div class="rounded-2xl bg-slate-50 p-4">
                             <label for="doc-{{ $tipo }}" class="text-sm font-semibold text-slate-700">{{ $doc['nombre'] }}{{ $tipo === 'hoja_vida' ? ' *' : '' }}</label>
                             <p class="text-xs text-slate-500">{{ $tipo === 'hoja_vida' ? 'Obligatoria para todos los cargos, en el modelo oficial.' : 'Obligatorio si eliges: ' . implode(', ', array_unique($doc['cargos'])) }}</p>
-                            <input id="doc-{{ $tipo }}" name="documentos[{{ $tipo }}]" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" class="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#E8F3EF] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#064C3D]">
+                            <input id="doc-{{ $tipo }}" name="documentos[{{ $tipo }}]" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" class="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#E9F5E1] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#001A29]">
                             @error("documentos.$tipo")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                     @endforeach
@@ -134,12 +122,30 @@
 
             <div class="flex flex-wrap items-center justify-end gap-3">
                 <a href="{{ route('talentohumano.aprendiz.convocatoria') }}" class="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</a>
-                <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F]"><i class="fas fa-paper-plane" aria-hidden="true"></i> Confirmar postulación</button>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]"><i class="fas fa-paper-plane" aria-hidden="true"></i> Confirmar postulación</button>
             </div>
         </form>
 
         @push('scripts')
             <script>
+                // El texto elegido en el buscador se convierte en el id del cargo; no se repite un cargo en dos opciones
+                (() => {
+                    const cargos = new Map([...document.querySelectorAll('#lista-cargos option')].map((o) => [o.value, o.dataset.id]));
+                    const entradas = [...document.querySelectorAll('input[data-opcion]')];
+                    const oculto = (entrada) => document.querySelector(entrada.dataset.opcion);
+                    const validar = () => entradas.forEach((entrada) => {
+                        const id = oculto(entrada).value;
+                        const repetido = id && entradas.some((o) => o !== entrada && oculto(o).value === id);
+                        entrada.setCustomValidity((entrada.value && !id) ? 'Elige un cargo de la lista' : (repetido ? 'No puedes elegir el mismo cargo dos veces' : ''));
+                    });
+                    entradas.forEach((entrada) => entrada.addEventListener('input', () => {
+                        oculto(entrada).value = cargos.get(entrada.value) || '';
+                        validar();
+                    }));
+                    document.querySelector('#opcion-1').required = true;
+                    validar();
+                })();
+
                 // Archivos de más de 5 MB o de otro tipo se rechazan antes de enviar (HU-046, esc. 4)
                 document.querySelectorAll('input[type=file]').forEach((input) => input.addEventListener('change', () => {
                     const archivo = input.files[0];

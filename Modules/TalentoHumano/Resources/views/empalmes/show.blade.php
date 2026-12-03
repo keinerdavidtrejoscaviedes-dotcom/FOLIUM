@@ -3,22 +3,22 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#064C3D] hover:underline flex items-center gap-1">
+                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <a href="{{ route('talentohumano.empalmes.index') }}" class="hover:text-[#064C3D] hover:underline">
+                <a href="{{ route('talentohumano.empalmes.index') }}" class="hover:text-[#001A29] hover:underline">
                     Empalmes
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <span class="text-[#064C3D]">{{ $empalme->cargo->nombre ?? 'Detalle' }}</span>
+                <span class="text-[#001A29]">{{ $empalme->cargo->nombre ?? 'Detalle' }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#064C3D] text-lg text-[#34D399] shadow-md shadow-[#064C3D]/20">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#001A29] text-lg text-[#62E31D] shadow-md shadow-[#001A29]/20">
                     <i class="fas fa-handshake"></i>
                 </span>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                         {{ $empalme->cargo->nombre ?? 'Empalme de Cargo' }}
                     </h1>
                     <p class="text-xs text-slate-500 sm:text-sm">
@@ -48,7 +48,7 @@
 
     {{-- Notificaciones de éxito / alerta --}}
     @if (session('success'))
-        <div class="mb-6 rounded-2xl border border-emerald-200 bg-[#E8F3EF] p-4 text-[#064C3D] flex items-center gap-3 shadow-sm">
+        <div class="mb-6 rounded-2xl border border-emerald-200 bg-[#E9F5E1] p-4 text-[#001A29] flex items-center gap-3 shadow-sm">
             <i class="fas fa-circle-check text-xl text-emerald-600"></i>
             <div>
                 <strong class="font-bold">¡Operación registrada!</strong>

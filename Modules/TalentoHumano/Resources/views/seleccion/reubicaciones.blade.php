@@ -1,8 +1,8 @@
 <x-talentohumano::layouts.master title="Reubicaciones · Comité">
     @php
-        $campo = 'w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
-        $borde = fn (string $nombre) => $errors->has($nombre) ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]';
-        $opcion = 'flex items-center gap-3 rounded-2xl p-3.5 ring-1 ring-slate-200 hover:bg-[#E8F3EF]/40 has-[:checked]:bg-[#E8F3EF] has-[:checked]:ring-2 has-[:checked]:ring-[#064C3D] cursor-pointer transition';
+        $campo = 'w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
+        $borde = fn (string $nombre) => $errors->has($nombre) ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]';
+        $opcion = 'flex items-center gap-3 rounded-2xl p-3.5 ring-1 ring-slate-200 hover:bg-[#E9F5E1]/40 has-[:checked]:bg-[#E9F5E1] has-[:checked]:ring-2 has-[:checked]:ring-[#001A29] cursor-pointer transition';
         $puntos = fn ($valor) => $valor === null ? '—' : rtrim(rtrim(number_format((float) $valor, 2, ',', '.'), '0'), ',');
     @endphp
 
@@ -10,24 +10,24 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#064C3D] hover:underline flex items-center gap-1">
+                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
                 @if (\Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'seleccion'))
-                <a href="{{ route('talentohumano.seleccion.index') }}" class="hover:text-[#064C3D] hover:underline">
-                    Selección y actas
+                <a href="{{ route('talentohumano.seleccion.index') }}" class="hover:text-[#001A29] hover:underline">
+                    Aprobaciones pendientes
                 </a>
                 @else <span>Comité de reubicación</span> @endif
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <span class="text-[#064C3D]">Reubicaciones</span>
+                <span class="text-[#001A29]">Reubicaciones</span>
             </nav>
             <div class="flex items-center gap-3">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#064C3D] text-lg text-[#34D399] shadow-md shadow-[#064C3D]/20">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#001A29] text-lg text-[#62E31D] shadow-md shadow-[#001A29]/20">
                     <i class="fas fa-arrows-rotate"></i>
                 </span>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                         Reubicaciones
                     </h1>
                     <p class="text-xs text-slate-500 sm:text-sm">
@@ -62,8 +62,8 @@
                     @php $activo = $caso && $pendiente->id === $caso->id; @endphp
                     <a href="{{ route('talentohumano.seleccion.reubicaciones', ['postulacion' => $pendiente->id]) }}"
                        @class(['block w-full rounded-2xl p-4 text-left transition',
-                               'bg-[#064C3D] text-white shadow-md shadow-[#064C3D]/20 ring-2 ring-[#34D399]' => $activo,
-                               'bg-white shadow-sm ring-1 ring-slate-200/70 hover:ring-[#34D399]' => !$activo])>
+                               'bg-[#001A29] text-white shadow-md shadow-[#001A29]/20 ring-2 ring-[#62E31D]' => $activo,
+                               'bg-white shadow-sm ring-1 ring-slate-200/70 hover:ring-[#62E31D]' => !$activo])>
                         <p @class(['font-bold', 'text-base' => $activo, 'text-slate-800' => !$activo])>{{ $pendiente->nombre_completo }}</p>
                         <p @class(['text-xs mt-0.5', 'text-emerald-100' => $activo, 'text-slate-500' => !$activo])>
                             Ficha {{ $pendiente->course?->code }} · {{ $pendiente->course?->program?->name }} · {{ $puntos($pendiente->puntaje_total) }} pts
@@ -86,7 +86,7 @@
                     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <h2 class="text-xl font-extrabold text-[#064C3D]">{{ $caso->nombre_completo }}</h2>
+                                <h2 class="text-xl font-extrabold text-[#001A29]">{{ $caso->nombre_completo }}</h2>
                                 <p class="text-sm text-slate-500 mt-0.5">
                                     Ficha {{ $caso->course?->code }} · {{ $caso->course?->program?->name }} ·
                                     <a href="{{ route('talentohumano.postulaciones.show', $caso->id) }}" class="font-semibold text-emerald-700 hover:underline">
@@ -96,7 +96,7 @@
                             </div>
                             <div class="text-right">
                                 <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Puntaje total</p>
-                                <p class="text-3xl font-extrabold text-[#064C3D]">{{ $puntos($caso->puntaje_total) }}</p>
+                                <p class="text-3xl font-extrabold text-[#001A29]">{{ $puntos($caso->puntaje_total) }}</p>
                             </div>
                         </div>
 
@@ -105,7 +105,7 @@
                             <div class="rounded-2xl bg-slate-50 p-3.5 border border-slate-100">
                                 <p class="text-xs text-slate-500 font-semibold">Prueba psicotécnica</p>
                                 @if ($evaluacion['prueba']?->puntaje !== null)
-                                    <p class="text-lg font-extrabold text-[#064C3D] mt-0.5">{{ $puntos($evaluacion['prueba']->puntaje) }} <span class="text-xs font-semibold text-slate-400">/ 100</span></p>
+                                    <p class="text-lg font-extrabold text-[#001A29] mt-0.5">{{ $puntos($evaluacion['prueba']->puntaje) }} <span class="text-xs font-semibold text-slate-400">/ 100</span></p>
                                 @else
                                     <p class="text-sm font-semibold text-slate-500 mt-1">{{ $evaluacion['prueba'] ? ucfirst(str_replace('_', ' ', $evaluacion['prueba']->estado)) : 'Sin aplicar' }}</p>
                                 @endif
@@ -115,7 +115,7 @@
                                 <div class="rounded-2xl bg-slate-50 p-3.5 border border-slate-100">
                                     <p class="text-xs text-slate-500 font-semibold">{{ $titulo }}</p>
                                     @if ($entrevista)
-                                        <p class="text-lg font-extrabold text-[#064C3D] mt-0.5">
+                                        <p class="text-lg font-extrabold text-[#001A29] mt-0.5">
                                             {{ $puntos($entrevista['puntaje']) }}
                                             <span @class(['text-xs font-semibold', 'text-emerald-700' => $entrevista['concepto'] === 'Apto', 'text-amber-700' => $entrevista['concepto'] !== 'Apto'])>· {{ $entrevista['concepto'] }}</span>
                                         </p>
@@ -152,7 +152,7 @@
                         <input type="hidden" name="postulacion_id" value="{{ $caso->id }}">
 
                         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <h2 class="font-bold text-[#064C3D] text-lg">Decisión del comité</h2>
+                            <h2 class="font-bold text-[#001A29] text-lg">Decisión del comité</h2>
                             <span class="text-xs text-slate-400 font-medium">HU-036 · RF-011</span>
                         </div>
 
@@ -165,7 +165,7 @@
                                     <i class="fas fa-triangle-exclamation mr-1 text-amber-500"></i> No hay cargos con cupos vacantes
                                 </div>
                                 <label class="{{ $opcion }}">
-                                    <input type="radio" name="cargo_activado_id" value="sin_cargo" checked class="accent-[#064C3D] h-4 w-4">
+                                    <input type="radio" name="cargo_activado_id" value="sin_cargo" checked class="accent-[#001A29] h-4 w-4">
                                     <span class="flex-1 text-sm font-semibold text-slate-700">Sin cargo asignado</span>
                                     <span class="text-xs text-slate-500 font-medium">Requiere justificación</span>
                                 </label>
@@ -179,7 +179,7 @@
                                             @foreach ($lista as $vacante)
                                                 <label class="{{ $opcion }}">
                                                     <input type="radio" name="cargo_activado_id" value="{{ $vacante['cargo_activado']->id }}"
-                                                           @checked((string) old('cargo_activado_id') === (string) $vacante['cargo_activado']->id) class="accent-[#064C3D] h-4 w-4">
+                                                           @checked((string) old('cargo_activado_id') === (string) $vacante['cargo_activado']->id) class="accent-[#001A29] h-4 w-4">
                                                     <span class="flex-1 text-sm font-semibold text-slate-700">
                                                         {{ $vacante['cargo_activado']->cargo->nombre }}
                                                         @unless ($vacante['compatible'])
@@ -207,7 +207,7 @@
                                     @forelse ($integrantes as $integrante)
                                         <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
                                             <input type="checkbox" name="participantes[]" value="{{ $integrante->id }}"
-                                                   @checked(in_array($integrante->id, array_map('intval', old('participantes', $integrantes->pluck('id')->all())))) class="accent-[#064C3D] rounded h-4 w-4">
+                                                   @checked(in_array($integrante->id, array_map('intval', old('participantes', $integrantes->pluck('id')->all())))) class="accent-[#001A29] rounded h-4 w-4">
                                             <span>{{ $integrante->nombre }} · <span class="text-slate-500">{{ $integrante->funcion }}</span></span>
                                         </label>
                                     @empty
@@ -234,7 +234,7 @@
                         </div>
 
                         <div class="mt-6 flex justify-end">
-                            <button type="submit" class="rounded-full bg-[#064C3D] px-7 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F] transition flex items-center gap-2">
+                            <button type="submit" class="rounded-full bg-[#001A29] px-7 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E] transition flex items-center gap-2">
                                 <i class="fas fa-floppy-disk"></i> Guardar reubicación
                             </button>
                         </div>
@@ -245,7 +245,7 @@
                 {{-- Decisiones ya registradas --}}
                 @if ($decididas->isNotEmpty())
                     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                        <h2 class="font-bold text-[#064C3D]">Decisiones registradas · {{ $decididas->count() }}</h2>
+                        <h2 class="font-bold text-[#001A29]">Decisiones registradas · {{ $decididas->count() }}</h2>
                         <ul class="mt-3 divide-y divide-slate-100">
                             @foreach ($decididas as $decision)
                                 <li class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">

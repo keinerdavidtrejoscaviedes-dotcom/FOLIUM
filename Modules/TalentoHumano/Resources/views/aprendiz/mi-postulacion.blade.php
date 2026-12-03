@@ -12,7 +12,7 @@
 
 <x-talentohumano::layouts.aprendiz title="Mi postulación" activo="postulacion" :p="$p">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Mi postulación</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Mi postulación</h1>
         <p class="mt-1 text-sm text-slate-600">Solo tú ves esta información.</p>
     </div>
 
@@ -28,7 +28,7 @@
         @if ($resultado)
             @php
                 [$titulo, $texto, $color, $icono] = match ($resultado->tipo) {
-                    'seleccionado' => ['Fuiste seleccionado como ' . $resultado->cargo, $resultado->preferencia ? "Cargo de tu opción {$resultado->preferencia}." : '', 'from-[#064C3D] to-[#043A2F] text-white', 'fa-award'],
+                    'seleccionado' => ['Fuiste seleccionado como ' . $resultado->cargo, $resultado->preferencia ? "Cargo de tu opción {$resultado->preferencia}." : '', 'from-[#001A29] to-[#00131E] text-white', 'fa-award'],
                     'reubicado' => ['Fuiste reubicado como ' . $resultado->cargo, 'El comité de reubicación te asignó un cargo diferente a tus opciones.', 'from-sky-700 to-sky-900 text-white', 'fa-arrows-rotate'],
                     'sin_cargo' => ['Sin cargo asignado', 'El comité de reubicación no te asignó ningún cargo en esta fase.', 'from-slate-600 to-slate-800 text-white', 'fa-circle-minus'],
                     default => ['No fuiste seleccionado', 'No quedaste en ninguna de tus 3 opciones.', 'from-slate-600 to-slate-800 text-white', 'fa-circle-minus'],
@@ -52,15 +52,15 @@
         <div class="grid gap-5 lg:grid-cols-2">
             <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="font-bold text-[#064C3D]">Mis opciones</h2>
-                    <span class="rounded-full bg-[#E8F3EF] px-2.5 py-0.5 text-xs font-bold text-[#064C3D]">{{ ['postulado' => 'Postulado', 'no_evaluado' => 'No evaluado', 'seleccionado' => 'Seleccionado', 'reubicado' => 'Reubicado', 'no_seleccionado' => 'No seleccionado'][$resultado ? $postulacion->estado : ($postulacion->estado === 'no_evaluado' ? 'no_evaluado' : 'postulado')] ?? $postulacion->estado }}</span>
+                    <h2 class="font-bold text-[#001A29]">Mis opciones</h2>
+                    <span class="rounded-full bg-[#E9F5E1] px-2.5 py-0.5 text-xs font-bold text-[#001A29]">{{ ['postulado' => 'Postulado', 'no_evaluado' => 'No evaluado', 'seleccionado' => 'Seleccionado', 'reubicado' => 'Reubicado', 'no_seleccionado' => 'No seleccionado'][$resultado ? $postulacion->estado : ($postulacion->estado === 'no_evaluado' ? 'no_evaluado' : 'postulado')] ?? $postulacion->estado }}</span>
                 </div>
                 <p class="text-xs text-slate-500">Registrada el {{ $postulacion->created_at->format('d/m/Y \a \l\a\s h:i a') }}</p>
                 <ol class="mt-4 space-y-2">
                     @foreach ($postulacion->opciones->sortBy('preferencia') as $opcion)
                         @php $cargo = $opcion->convocatoriaCargo?->cargoActivado?->cargo; @endphp
                         <li class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
-                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#064C3D] text-sm font-bold text-[#34D399]">{{ $opcion->preferencia }}</span>
+                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#001A29] text-sm font-bold text-[#62E31D]">{{ $opcion->preferencia }}</span>
                             <span class="min-w-0 flex-1"><span class="block font-semibold text-slate-800">{{ $cargo?->nombre }}</span><span class="text-xs text-slate-500">{{ $cargo?->area?->nombre }}</span></span>
                             <a href="{{ route('talentohumano.aprendiz.documento', [$opcion->id, 'tipo' => 'propuesta']) }}" class="text-xs font-semibold text-emerald-700 hover:underline">Propuesta</a>
                         </li>
@@ -88,7 +88,7 @@
 
             <div class="space-y-5">
                 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                    <h2 class="font-bold text-[#064C3D]">Prueba psicotécnica</h2>
+                    <h2 class="font-bold text-[#001A29]">Prueba psicotécnica</h2>
                     @php [$texto, $color, $icono] = $estadoPrueba[$aplicacion?->estado ?? ''] ?? ['Sin presentar', 'bg-slate-100 text-slate-600', 'fa-clipboard']; @endphp
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
                         <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold {{ $color }}"><i class="fas {{ $icono }}" aria-hidden="true"></i> {{ $texto }}</span>
@@ -102,11 +102,11 @@
                 </section>
 
                 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                    <h2 class="font-bold text-[#064C3D]">Mis entrevistas</h2>
+                    <h2 class="font-bold text-[#001A29]">Mis entrevistas</h2>
                     @forelse ($entrevistas as $entrevista)
                         @php [$tipo, $icono] = $tiposEntrevista[$entrevista->tipo] ?? [$entrevista->tipo, 'fa-comments']; $fecha = \Illuminate\Support\Carbon::parse($entrevista->fecha_hora); @endphp
                         <div class="mt-3 flex items-start gap-3 rounded-2xl bg-slate-50 p-3">
-                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#E8F3EF] text-[#064C3D]"><i class="fas {{ $icono }}" aria-hidden="true"></i></span>
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#E9F5E1] text-[#001A29]"><i class="fas {{ $icono }}" aria-hidden="true"></i></span>
                             <div class="text-sm">
                                 <p class="font-semibold text-slate-800">Entrevista {{ $tipo }} · {{ ucfirst($entrevista->modalidad) }}</p>
                                 <p class="text-slate-600">{{ $fecha->locale('es')->translatedFormat('l j \d\e F \d\e Y') }}, {{ $fecha->format('h:i a') }}</p>

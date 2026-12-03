@@ -8,7 +8,7 @@
         </div>
     @else
         @if ($publicada)
-            <div class="mb-6 rounded-2xl bg-[#E8F3EF] p-4 text-sm text-[#064C3D]">
+            <div class="mb-6 rounded-2xl bg-[#E9F5E1] p-4 text-sm text-[#001A29]">
                 <i class="fas fa-circle-check mr-1" aria-hidden="true"></i>
                 Acta publicada el {{ $publicada->fecha_publicacion->format('d/m/Y \a \l\a\s g:i a') }}. Ya está disponible para los postulantes y se habilitó el empalme.
             </div>
@@ -27,7 +27,7 @@
         @if ($porReubicar->isNotEmpty())
             <div class="mb-6 grid gap-4 lg:grid-cols-2">
                 <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                    <h2 class="font-bold text-[#064C3D]">Aprendices por reubicar ({{ $porReubicar->count() }})</h2>
+                    <h2 class="font-bold text-[#001A29]">Aprendices por reubicar ({{ $porReubicar->count() }})</h2>
                     <p class="text-xs text-slate-500">No quedaron seleccionados en ninguna de sus 3 opciones. Los decide el comité de reubicación.</p>
                     <ul class="mt-3 space-y-1 text-sm">
                         @foreach ($porReubicar as $postulacion)
@@ -36,7 +36,7 @@
                     </ul>
                 </div>
                 <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                    <h2 class="font-bold text-[#064C3D]">Cargos con cupos vacantes ({{ $cuposVacantes->count() }})</h2>
+                    <h2 class="font-bold text-[#001A29]">Cargos con cupos vacantes ({{ $cuposVacantes->count() }})</h2>
                     <ul class="mt-3 space-y-1 text-sm">
                         @forelse ($cuposVacantes as $vacante)
                             <li>{{ $vacante['cargo_activado']->cargo->nombre }} <span class="text-xs text-slate-500">· {{ $vacante['vacantes'] }} {{ $vacante['vacantes'] == 1 ? 'cupo' : 'cupos' }}</span></li>
@@ -52,7 +52,7 @@
         <article class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
             <header class="border-b border-slate-200 pb-4 text-center">
                 <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">SENA · Centro de Formación Agroindustrial La Angostura · SENA Empresa</p>
-                <h2 class="mt-2 text-xl font-extrabold text-[#064C3D]">Acta de seleccionados · Fase {{ $fase->numero }}</h2>
+                <h2 class="mt-2 text-xl font-extrabold text-[#001A29]">Acta de seleccionados · Fase {{ $fase->numero }}</h2>
                 <p class="text-sm text-slate-600">{{ $convocatoria->titulo }}</p>
             </header>
 
@@ -91,7 +91,7 @@
                   onsubmit="return confirm('Al publicar el acta se envía por correo a todos los postulantes, queda disponible para consulta y se crean las asignaciones de cargo. Ya no se podrá modificar. ¿Confirmar publicación?')">
                 @csrf
                 <button type="submit" @disabled($pendientes)
-                        class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F] disabled:cursor-not-allowed disabled:opacity-50">
+                        class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E] disabled:cursor-not-allowed disabled:opacity-50">
                     <i class="fas fa-bullhorn" aria-hidden="true"></i> Publicar acta
                 </button>
             </form>

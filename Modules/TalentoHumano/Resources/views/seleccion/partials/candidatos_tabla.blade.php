@@ -1,7 +1,7 @@
 {{-- Bloque: Tabla de candidatos por jerarquía de mérito (HU-038 · RN-021) --}}
 <section class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200/70 mb-6">
     <div class="border-b border-slate-100 px-6 py-4">
-        <h2 class="font-bold text-[#064C3D]">Candidatos por jerarquía de preferencia</h2>
+        <h2 class="font-bold text-[#001A29]">Candidatos por jerarquía de preferencia</h2>
         <p class="mt-1 text-xs text-slate-500">
             Primero los de 1.ª opción por puntaje total; si quedan cupos, los de 2.ª y luego 3.ª. Total = prueba psicotécnica + entrevista (promedio de los evaluadores).
         </p>
@@ -35,7 +35,7 @@
                                    name="candidatos_ids[]"
                                    form="form-decision"
                                    value="{{ $cand->postulacion_id }}"
-                                   class="h-4 w-4 rounded border-slate-300 text-[#064C3D] focus:ring-[#064C3D] accent-[#064C3D] candidato-chk"
+                                   class="h-4 w-4 rounded border-slate-300 text-[#001A29] focus:ring-[#001A29] accent-[#001A29] candidato-chk"
                                    {{ $cand->seleccionado ? 'checked' : '' }}
                                    {{ $esValidado || !empty($cand->nota) ? 'disabled' : '' }}
                                    data-original="{{ $cand->seleccionado ? '1' : '0' }}">
@@ -43,7 +43,7 @@
                         <td class="px-4 py-3">
                             @if ($cand->postulacion_id)
                                 <a href="{{ route('talentohumano.postulaciones.show', $cand->postulacion_id) }}"
-                                   class="font-semibold text-slate-800 hover:text-[#064C3D] hover:underline">
+                                   class="font-semibold text-slate-800 hover:text-[#001A29] hover:underline">
                                     {{ $cand->nombre }}
                                 </a>
                             @else
@@ -56,9 +56,9 @@
                         <td class="px-4 py-3 text-center">
                             @php
                                 $opClass = match ($cand->preferencia) {
-                                    1 => 'bg-[#064C3D] text-white',
+                                    1 => 'bg-[#001A29] text-white',
                                     2 => 'bg-emerald-500 text-white',
-                                    default => 'bg-[#34D399] text-[#043A2F]',
+                                    default => 'bg-[#62E31D] text-[#00131E]',
                                 };
                             @endphp
                             <span class="inline-grid h-6 w-6 place-items-center rounded-full {{ $opClass }} text-xs font-bold">
@@ -71,7 +71,7 @@
                         <td class="px-4 py-3 text-center text-slate-600 font-medium">
                             {{ $cand->entrevista ?? '—' }}@if ($cand->evaluadores) <span class="text-[11px] text-slate-400">· {{ $cand->evaluadores }} ev.</span>@endif
                         </td>
-                        <td class="px-4 py-3 text-center font-extrabold {{ $cand->alcanza_umbral ? 'text-[#064C3D]' : 'text-red-600' }}">
+                        <td class="px-4 py-3 text-center font-extrabold {{ $cand->alcanza_umbral ? 'text-[#001A29]' : 'text-red-600' }}">
                             {{ $cand->total ?? '—' }}
                         </td>
                         <td class="px-4 py-3">

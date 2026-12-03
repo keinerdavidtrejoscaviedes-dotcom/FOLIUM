@@ -1,19 +1,19 @@
 @php
     $esAdministrador = \Modules\TalentoHumano\Support\AccesoTH::esAdministrador(auth()->user());
     $niveles = \Modules\TalentoHumano\Entities\Cargo::NIVELES;
-    $colorNivel = ['Gerente' => 'bg-[#043A2F] text-white', 'Gestor' => 'bg-[#064C3D] text-white', 'Lider' => 'bg-emerald-100 text-emerald-800', 'Equipo' => 'bg-slate-100 text-slate-600'];
+    $colorNivel = ['Gerente' => 'bg-[#00131E] text-white', 'Gestor' => 'bg-[#001A29] text-white', 'Lider' => 'bg-emerald-100 text-emerald-800', 'Equipo' => 'bg-slate-100 text-slate-600'];
     $pestanas = ['activo' => 'Activos', 'inactivo' => 'Inactivos', 'todos' => 'Todos'];
-    $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+    $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
 @endphp
 
 <x-talentohumano::layouts.lider title="Catálogo de cargos" activo="catalogo">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Catálogo de cargos</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Catálogo de cargos</h1>
             <p class="mt-1 text-sm text-slate-600">Los cargos del Manual de Roles y Responsabilidades (GTH-M-001) que se activan en cada fase.</p>
         </div>
         @if ($esAdministrador)
-            <a href="{{ route('talentohumano.lider.catalogo.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 transition hover:bg-[#043A2F]">
+            <a href="{{ route('talentohumano.lider.catalogo.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 transition hover:bg-[#00131E]">
                 <i class="fas fa-plus" aria-hidden="true"></i> Nuevo cargo
             </a>
         @endif
@@ -33,7 +33,7 @@
     <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Estado de los cargos">
         @foreach ($pestanas as $clave => $etiqueta)
             <a href="{{ request()->fullUrlWithQuery(['estado' => $clave, 'page' => null]) }}" role="tab" aria-selected="{{ $estado === $clave ? 'true' : 'false' }}"
-               class="rounded-full px-4 py-1.5 text-sm font-semibold transition {{ $estado === $clave ? 'bg-[#064C3D] text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-[#064C3D]' }}">
+               class="rounded-full px-4 py-1.5 text-sm font-semibold transition {{ $estado === $clave ? 'bg-[#001A29] text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-[#001A29]' }}">
                 {{ $etiqueta }}
                 <span class="ml-1 text-xs opacity-70">{{ $clave === 'todos' ? $conteo->sum() : ($conteo[$clave] ?? 0) }}</span>
             </a>
@@ -66,7 +66,7 @@
             </select>
         </label>
         <div class="flex gap-2">
-            <button class="rounded-xl bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Filtrar</button>
+            <button class="rounded-xl bg-[#001A29] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Filtrar</button>
             @if (request()->hasAny(['q', 'nivel', 'area']))
                 <a href="{{ route('talentohumano.lider.catalogo.index', ['estado' => $estado]) }}" class="rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-100">Limpiar</a>
             @endif
@@ -96,9 +96,9 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($cargos as $cargo)
-                            <tr class="transition hover:bg-[#E8F3EF]/40">
+                            <tr class="transition hover:bg-[#E9F5E1]/40">
                                 <td class="px-4 py-3">
-                                    <a href="{{ route('talentohumano.lider.catalogo.show', $cargo) }}" class="font-semibold text-slate-800 hover:text-[#064C3D] hover:underline">{{ $cargo->nombre }}</a>
+                                    <a href="{{ route('talentohumano.lider.catalogo.show', $cargo) }}" class="font-semibold text-slate-800 hover:text-[#001A29] hover:underline">{{ $cargo->nombre }}</a>
                                     @if ($cargo->estado === 'inactivo')
                                         <span class="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Inactivo</span>
                                     @endif
@@ -116,9 +116,9 @@
                                 </td>
                                 <td class="px-4 py-3 text-right">
                                     <div class="flex justify-end gap-1">
-                                        <a href="{{ route('talentohumano.lider.catalogo.show', $cargo) }}" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Ver" aria-label="Ver {{ $cargo->nombre }}"><i class="fas fa-eye" aria-hidden="true"></i></a>
+                                        <a href="{{ route('talentohumano.lider.catalogo.show', $cargo) }}" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#001A29]" title="Ver" aria-label="Ver {{ $cargo->nombre }}"><i class="fas fa-eye" aria-hidden="true"></i></a>
                                         @if ($esAdministrador)
-                                            <a href="{{ route('talentohumano.lider.catalogo.edit', $cargo) }}" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Editar" aria-label="Editar {{ $cargo->nombre }}"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                                            <a href="{{ route('talentohumano.lider.catalogo.edit', $cargo) }}" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#001A29]" title="Editar" aria-label="Editar {{ $cargo->nombre }}"><i class="fas fa-pen" aria-hidden="true"></i></a>
                                         @endif
                                     </div>
                                 </td>
@@ -131,9 +131,9 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-500">
                     <span>{{ $cargos->firstItem() }}–{{ $cargos->lastItem() }} de {{ $cargos->total() }} cargos</span>
                     <div class="flex gap-1">
-                        <a href="{{ $cargos->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $cargos->onFirstPage(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => !$cargos->onFirstPage()])>
+                        <a href="{{ $cargos->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $cargos->onFirstPage(), 'text-[#001A29] hover:bg-[#E9F5E1]' => !$cargos->onFirstPage()])>
                             <i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior</a>
-                        <a href="{{ $cargos->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$cargos->hasMorePages(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => $cargos->hasMorePages()])>
+                        <a href="{{ $cargos->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$cargos->hasMorePages(), 'text-[#001A29] hover:bg-[#E9F5E1]' => $cargos->hasMorePages()])>
                             Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>
                     </div>
                 </div>

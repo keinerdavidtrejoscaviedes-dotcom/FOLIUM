@@ -1,8 +1,8 @@
 @use('Modules\TalentoHumano\Entities\Cargo')
 @php
     $editando = $cargo->exists;
-    $campo = 'w-full rounded-xl border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
-    $borde = fn (string $nombre) => $errors->has($nombre) ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-[#064C3D]';
+    $campo = 'w-full rounded-xl border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
+    $borde = fn (string $nombre) => $errors->has($nombre) ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-[#001A29]';
     $etiqueta = 'mb-1 block text-sm font-semibold text-slate-700';
     $tarjeta = 'rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70';
     $obligatorio = '<span class="text-red-500" aria-hidden="true">*</span>';
@@ -23,7 +23,7 @@
        class="text-sm font-semibold text-emerald-700 hover:underline">
         <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i> {{ $editando ? $cargo->nombre : 'Catálogo de cargos' }}
     </a>
-    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">{{ $editando ? 'Editar cargo' : 'Nuevo cargo' }}</h1>
+    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">{{ $editando ? 'Editar cargo' : 'Nuevo cargo' }}</h1>
     <p class="mt-1 text-sm text-slate-600">Los campos marcados con <span class="text-red-500">*</span> son obligatorios.</p>
 
     <div id="aviso-obligatorios" role="alert" @class(['mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700', 'hidden' => !$faltanObligatorios])>
@@ -38,7 +38,7 @@
 
         {{-- Datos básicos --}}
         <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#064C3D]">Datos del cargo</h2>
+            <h2 class="font-bold text-[#001A29]">Datos del cargo</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label for="nombre" class="{{ $etiqueta }}">Nombre del cargo {!! $obligatorio !!}</label>
@@ -76,14 +76,14 @@
 
         {{-- Jefe inmediato --}}
         <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#064C3D]">Jefe inmediato {!! $obligatorio !!}</h2>
-            <p id="jefe-gerente" class="mt-3 hidden rounded-2xl bg-[#E8F3EF] px-4 py-3 text-sm text-[#064C3D]">
+            <h2 class="font-bold text-[#001A29]">Jefe inmediato {!! $obligatorio !!}</h2>
+            <p id="jefe-gerente" class="mt-3 hidden rounded-2xl bg-[#E9F5E1] px-4 py-3 text-sm text-[#001A29]">
                 <i class="fas fa-circle-info mr-1" aria-hidden="true"></i>
                 Todo Gerente queda bajo el <strong>{{ Cargo::JEFE_GERENTE }}</strong>; el sistema lo registra automáticamente.
             </p>
             <div id="jefe-opciones" class="mt-3 space-y-3">
-                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D]">
-                    <input type="radio" name="jefe_tipo" value="cargo" @checked($jefeTipo === 'cargo') class="mt-1 accent-[#064C3D]">
+                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E9F5E1]/50 has-[:checked]:ring-[#001A29]">
+                    <input type="radio" name="jefe_tipo" value="cargo" @checked($jefeTipo === 'cargo') class="mt-1 accent-[#001A29]">
                     <span class="flex-1">
                         <span class="text-sm font-semibold text-slate-700">Un cargo del catálogo</span>
                         <select name="cargo_superior_id" id="cargo_superior_id" aria-label="Cargo jefe inmediato" data-obligatorio
@@ -101,8 +101,8 @@
                         @error('cargo_superior_id') <span class="mt-1 block text-xs font-semibold text-red-600">{{ $message }}</span> @enderror
                     </span>
                 </label>
-                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D]">
-                    <input type="radio" name="jefe_tipo" value="alta_direccion" @checked($jefeTipo === 'alta_direccion') class="mt-1 accent-[#064C3D]">
+                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E9F5E1]/50 has-[:checked]:ring-[#001A29]">
+                    <input type="radio" name="jefe_tipo" value="alta_direccion" @checked($jefeTipo === 'alta_direccion') class="mt-1 accent-[#001A29]">
                     <span class="flex-1">
                         <span class="text-sm font-semibold text-slate-700">Jefe de la alta dirección</span>
                         <input name="jefe_inmediato_texto" id="jefe_inmediato_texto" data-validar="letras" aria-label="Rol de la alta dirección" maxlength="150" data-obligatorio
@@ -117,26 +117,26 @@
 
         {{-- Tecnólogos compatibles --}}
         <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#064C3D]">Tecnólogos compatibles</h2>
+            <h2 class="font-bold text-[#001A29]">Tecnólogos compatibles</h2>
             <p class="mt-1 text-sm text-slate-600">
                 <strong>Principal</strong> y <strong>alterno</strong> pueden postularse. <strong>Exclusivo si hay ficha en la fase</strong>:
                 si en la fase hay una ficha de ese tecnólogo, solo sus aprendices pueden postularse (por ejemplo, Gestión Documental con SIG).
             </p>
             <div class="mt-4 flex flex-col gap-2 sm:flex-row">
                 <label for="agregar-programa" class="sr-only">Tecnólogo a agregar</label>
-                <select id="agregar-programa" class="{{ $campo }} border-slate-200 focus:border-[#064C3D]">
+                <select id="agregar-programa" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
                     <option value="">Selecciona un tecnólogo para agregar…</option>
                     @foreach ($nombresProgramas as $id => $nombre)
                         <option value="{{ $id }}">{{ $nombre }}</option>
                     @endforeach
                 </select>
-                <button type="button" id="boton-agregar-programa" class="shrink-0 rounded-xl bg-[#E8F3EF] px-4 py-2 text-sm font-semibold text-[#064C3D] hover:bg-emerald-100">
+                <button type="button" id="boton-agregar-programa" class="shrink-0 rounded-xl bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-emerald-100">
                     <i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar
                 </button>
             </div>
             <ul id="lista-programas" class="mt-3 space-y-2">
                 @foreach ($programasForm as $i => $programa)
-                    <li class="flex flex-col gap-2 rounded-2xl bg-[#E8F3EF]/60 p-3 sm:flex-row sm:items-center" data-programa="{{ $programa['program_id'] }}">
+                    <li class="flex flex-col gap-2 rounded-2xl bg-[#E9F5E1]/60 p-3 sm:flex-row sm:items-center" data-programa="{{ $programa['program_id'] }}">
                         <input type="hidden" name="programas[{{ $i }}][program_id]" value="{{ $programa['program_id'] }}">
                         <span class="flex-1 text-sm font-semibold text-slate-700">{{ $nombresProgramas[$programa['program_id']] ?? 'Programa ' . $programa['program_id'] }}</span>
                         <select name="programas[{{ $i }}][tipo]" aria-label="Tipo de compatibilidad" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm">
@@ -157,7 +157,7 @@
 
         {{-- Requisitos --}}
         <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#064C3D]">Requisitos</h2>
+            <h2 class="font-bold text-[#001A29]">Requisitos</h2>
             <label for="requisitos" class="{{ $etiqueta }} mt-4">Requisitos del manual</label>
             <textarea id="requisitos" name="requisitos" rows="3" class="{{ $campo }} {{ $borde('requisitos') }}">{{ old('requisitos', $cargo->requisitos) }}</textarea>
 
@@ -166,22 +166,22 @@
             <ul id="lista-requisitos" class="mt-3 space-y-2">
                 @foreach ($requisitosForm as $i => $requisito)
                     <li class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <input name="requisitos_adicionales[{{ $i }}][descripcion]" value="{{ $requisito['descripcion'] }}" maxlength="255" aria-label="Requisito" class="{{ $campo }} border-slate-200 focus:border-[#064C3D]">
+                        <input name="requisitos_adicionales[{{ $i }}][descripcion]" value="{{ $requisito['descripcion'] }}" maxlength="255" aria-label="Requisito" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
                         <label class="flex shrink-0 items-center gap-2 text-sm text-slate-600">
-                            <input type="checkbox" name="requisitos_adicionales[{{ $i }}][exige_soporte]" value="1" @checked(!empty($requisito['exige_soporte'])) class="accent-[#064C3D]"> Exigir soporte
+                            <input type="checkbox" name="requisitos_adicionales[{{ $i }}][exige_soporte]" value="1" @checked(!empty($requisito['exige_soporte'])) class="accent-[#001A29]"> Exigir soporte
                         </label>
                         <button type="button" data-quitar class="self-end rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-red-600 sm:self-auto" aria-label="Quitar requisito"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                     </li>
                 @endforeach
             </ul>
-            <button type="button" id="boton-agregar-requisito" class="mt-3 rounded-xl bg-[#E8F3EF] px-4 py-2 text-sm font-semibold text-[#064C3D] hover:bg-emerald-100">
+            <button type="button" id="boton-agregar-requisito" class="mt-3 rounded-xl bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-emerald-100">
                 <i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar requisito
             </button>
         </section>
 
         {{-- Descripción del manual --}}
         <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#064C3D]">Descripción del cargo</h2>
+            <h2 class="font-bold text-[#001A29]">Descripción del cargo</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-3">
                 @foreach (['macroproceso' => 'Macroproceso', 'proceso' => 'Proceso', 'subproceso' => 'Subproceso'] as $nombre => $texto)
                     <div>
@@ -199,7 +199,7 @@
         <div class="flex flex-wrap justify-end gap-2 pb-4">
             <a href="{{ $editando ? route('talentohumano.lider.catalogo.show', $cargo) : route('talentohumano.lider.catalogo.index') }}" data-confirmar-salida="#form-cargo"
                class="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Cancelar</a>
-            <button class="rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F]">
+            <button class="rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]">
                 <i class="fas fa-floppy-disk mr-1" aria-hidden="true"></i> {{ $editando ? 'Actualizar' : 'Guardar' }}
             </button>
         </div>
@@ -207,7 +207,7 @@
 
     {{-- Plantillas para las filas que se agregan con JavaScript --}}
     <template id="plantilla-programa">
-        <li class="flex flex-col gap-2 rounded-2xl bg-[#E8F3EF]/60 p-3 sm:flex-row sm:items-center">
+        <li class="flex flex-col gap-2 rounded-2xl bg-[#E9F5E1]/60 p-3 sm:flex-row sm:items-center">
             <input type="hidden" data-campo="program_id">
             <span class="flex-1 text-sm font-semibold text-slate-700" data-nombre></span>
             <select data-campo="tipo" aria-label="Tipo de compatibilidad" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm">
@@ -220,9 +220,9 @@
     </template>
     <template id="plantilla-requisito">
         <li class="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <input data-campo="descripcion" maxlength="255" aria-label="Requisito" class="{{ $campo }} border-slate-200 focus:border-[#064C3D]">
+            <input data-campo="descripcion" maxlength="255" aria-label="Requisito" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
             <label class="flex shrink-0 items-center gap-2 text-sm text-slate-600">
-                <input type="checkbox" data-campo="exige_soporte" value="1" class="accent-[#064C3D]"> Exigir soporte
+                <input type="checkbox" data-campo="exige_soporte" value="1" class="accent-[#001A29]"> Exigir soporte
             </label>
             <button type="button" data-quitar class="self-end rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-red-600 sm:self-auto" aria-label="Quitar requisito"><i class="fas fa-xmark" aria-hidden="true"></i></button>
         </li>

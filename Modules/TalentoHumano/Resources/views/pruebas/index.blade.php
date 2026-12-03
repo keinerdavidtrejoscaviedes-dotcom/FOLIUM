@@ -1,7 +1,7 @@
 <x-talentohumano::layouts.master title="Pruebas psicotécnicas">
     <x-talentohumano::encabezado titulo="Pruebas psicotécnicas" :volver="route('talentohumano.panel')" hu="HU-039 · RF-007"
         subtitulo="Diseñe las pruebas que los postulantes presentan dentro de FOLIUM. Una prueba publicada (vigente) es la que el Gestor de Talento Humano puede habilitar a los postulantes.">
-        <a href="{{ route('talentohumano.pruebas.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#043A2F]">
+        <a href="{{ route('talentohumano.pruebas.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#00131E]">
             <i class="fas fa-plus" aria-hidden="true"></i> Nueva prueba
         </a>
     </x-talentohumano::encabezado>
@@ -29,10 +29,10 @@
                         <td class="px-4 py-3"><x-talentohumano::estado :valor="$prueba->estado" /></td>
                         <td class="px-4 py-3">{{ $prueba->first_name }} {{ $prueba->first_last_name }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('talentohumano.pruebas.show', $prueba->id) }}" class="rounded-full px-3 py-1.5 font-semibold text-[#064C3D] hover:bg-[#E8F3EF]">
+                            <a href="{{ route('talentohumano.pruebas.show', $prueba->id) }}" class="rounded-full px-3 py-1.5 font-semibold text-[#001A29] hover:bg-[#E9F5E1]">
                                 <i class="fas fa-eye" aria-hidden="true"></i> Ver
                             </a>
-                            <a href="{{ route('talentohumano.pruebas.edit', $prueba->id) }}" class="rounded-full px-3 py-1.5 font-semibold text-[#064C3D] hover:bg-[#E8F3EF]">
+                            <a href="{{ route('talentohumano.pruebas.edit', $prueba->id) }}" class="rounded-full px-3 py-1.5 font-semibold text-[#001A29] hover:bg-[#E9F5E1]">
                                 <i class="fas fa-pen" aria-hidden="true"></i> Editar
                             </a>
                         </td>
@@ -41,7 +41,7 @@
                     <tr>
                         <td colspan="7" class="px-4 py-10 text-center text-slate-500">
                             Aún no hay pruebas psicotécnicas.
-                            <a href="{{ route('talentohumano.pruebas.create') }}" class="font-semibold text-[#064C3D] hover:underline">Cree la primera</a>.
+                            <a href="{{ route('talentohumano.pruebas.create') }}" class="font-semibold text-[#001A29] hover:underline">Cree la primera</a>.
                         </td>
                     </tr>
                 @endforelse

@@ -13,9 +13,9 @@ class Alerta extends Model
     public const ESTILOS = [
         'asignacion_suspendida' => ['fa-pause', 'bg-amber-50 text-amber-600'],
         'asignacion_reactivada' => ['fa-play', 'bg-emerald-50 text-emerald-700'],
-        'carga_masiva' => ['fa-file-excel', 'bg-[#E8F3EF] text-[#064C3D]'],
+        'carga_masiva' => ['fa-file-excel', 'bg-[#E9F5E1] text-[#001A29]'],
         'sicefa_caido' => ['fa-plug-circle-xmark', 'bg-red-50 text-red-600'],
-        'sicefa_recuperado' => ['fa-plug-circle-check', 'bg-[#E8F3EF] text-[#064C3D]'],
+        'sicefa_recuperado' => ['fa-plug-circle-check', 'bg-[#E9F5E1] text-[#001A29]'],
         'correo_no_entregado' => ['fa-envelope-circle-check', 'bg-red-50 text-red-600'],
         'novedad_inventario' => ['fa-boxes-stacked', 'bg-amber-50 text-amber-600'],
         'prueba_no_presentada' => ['fa-user-clock', 'bg-amber-50 text-amber-600'],

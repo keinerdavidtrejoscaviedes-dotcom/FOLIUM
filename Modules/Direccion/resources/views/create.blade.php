@@ -48,7 +48,7 @@
                         <!-- Título -->
                         <div class="col-12">
                             <label class="form-label fw-bold text-dark fs-7">Título de la Política o Directiva <span class="text-danger">*</span></label>
-                            <input type="text" name="titulo" value="{{ old('titulo') }}" class="form-control @error('titulo') is-invalid @enderror" placeholder="Ej: Política de Calidad y Manejo de Insumos Agroindustriales" required>
+                            <textarea name="titulo" class="form-control @error('titulo') is-invalid @enderror" placeholder="Ej: Política de Calidad y Manejo de Insumos Agroindustriales" required>{{ old('titulo') }}</textarea>
                             @error('titulo')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

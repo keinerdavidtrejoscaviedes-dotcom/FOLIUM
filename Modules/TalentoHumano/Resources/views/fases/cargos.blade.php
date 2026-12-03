@@ -18,7 +18,7 @@
                     <li>Ficha {{ $ficha->code }}: {{ $ficha->sin_programa ? 'sin programa de formación' : 'sin trimestre registrado' }}</li>
                 @endforeach
             </ul>
-            <a href="{{ route('talentohumano.fases.fichas.index', $fase->id) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <a href="{{ route('talentohumano.fases.fichas.index', $fase->id) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-users-rectangle" aria-hidden="true"></i> Registrar los datos en Fichas de la fase
             </a>
         </div>
@@ -26,7 +26,7 @@
         {{-- HU-019 escenario 11 --}}
         <div class="rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-slate-200">
             <p class="text-slate-600">Primero debe seleccionar las fichas de la fase.</p>
-            <a href="{{ route('talentohumano.fases.fichas.index', $fase->id) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <a href="{{ route('talentohumano.fases.fichas.index', $fase->id) }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-users-rectangle" aria-hidden="true"></i> Ir a Fichas de la fase
             </a>
         </div>
@@ -42,7 +42,7 @@
                 La convocatoria ya fue publicada; no se pueden modificar los cargos activados.
             </div>
         @elseif (!$hayActivacion)
-            <div class="mb-6 rounded-2xl bg-[#E8F3EF] p-4 text-sm text-[#064C3D]">
+            <div class="mb-6 rounded-2xl bg-[#E9F5E1] p-4 text-sm text-[#001A29]">
                 <i class="fas fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>
                 Esta es la propuesta del sistema: aún no se ha confirmado la activación de la fase.
             </div>
@@ -51,7 +51,7 @@
         {{-- Contexto: fichas y unidades productivas (escenario 1) --}}
         <div class="mb-6 grid gap-4 lg:grid-cols-2">
             <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <h2 class="text-sm font-bold text-[#064C3D]">Fichas de la fase</h2>
+                <h2 class="text-sm font-bold text-[#001A29]">Fichas de la fase</h2>
                 <ul class="mt-3 flex flex-wrap gap-2">
                     @foreach ($fichas as $ficha)
                         <li class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">
@@ -61,7 +61,7 @@
                 </ul>
             </div>
             <details class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <summary class="cursor-pointer text-sm font-bold text-[#064C3D]">Unidades productivas ({{ $unidades->count() }})</summary>
+                <summary class="cursor-pointer text-sm font-bold text-[#001A29]">Unidades productivas ({{ $unidades->count() }})</summary>
                 <ul class="mt-3 flex flex-wrap gap-2">
                     @foreach ($unidades as $unidad)
                         <li class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{{ $unidad->name }}@if ($unidad->sector) <span class="text-slate-400">· {{ $unidad->sector }}</span>@endif</li>
@@ -79,7 +79,7 @@
             <div class="space-y-5">
                 @foreach ($propuesta as $area => $cargos)
                     <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <h2 class="bg-slate-50 px-4 py-3 text-sm font-bold text-[#064C3D]">{{ $area ?: 'Sin área funcional' }}</h2>
+                        <h2 class="bg-slate-50 px-4 py-3 text-sm font-bold text-[#001A29]">{{ $area ?: 'Sin área funcional' }}</h2>
                         <div class="divide-y divide-slate-100">
                             @foreach ($cargos as $cargo)
                                 @include('talentohumano::fases._cargo', ['esOtro' => false])
@@ -92,7 +92,7 @@
             {{-- Escenario 6: agregar manualmente otros cargos del catálogo --}}
             @if ($otros->isNotEmpty())
                 <details class="mt-6 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" @if ($hayOld && $otros->contains(fn ($c) => old("cargos.{$c->id}.activo"))) open @endif>
-                    <summary class="cursor-pointer px-4 py-3 text-sm font-bold text-[#064C3D]">
+                    <summary class="cursor-pointer px-4 py-3 text-sm font-bold text-[#001A29]">
                         <i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar otros cargos del catálogo ({{ $otros->count() }})
                     </summary>
                     <div class="border-t border-slate-100 px-4 py-3">
@@ -100,7 +100,7 @@
                             Estos cargos no son compatibles con los programas de las fichas de la fase. Si agrega alguno, en la convocatoria se podrán habilitar otros programas para ese cargo.
                         </p>
                         <input type="search" id="buscar-cargo" placeholder="Buscar cargo"
-                               class="mt-3 w-full rounded-full border-0 px-4 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#064C3D] sm:w-80">
+                               class="mt-3 w-full rounded-full border-0 px-4 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#001A29] sm:w-80">
                     </div>
                     <div class="divide-y divide-slate-100 border-t border-slate-100" id="otros-cargos">
                         @foreach ($otros as $cargo)
@@ -115,7 +115,7 @@
                     <p class="text-sm text-slate-600">
                         <strong id="total-cargos">0</strong> cargos activados · <strong id="total-aprendices">0</strong> aprendices requeridos
                     </p>
-                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                         <i class="fas fa-check" aria-hidden="true"></i> Confirmar activación
                     </button>
                 </div>

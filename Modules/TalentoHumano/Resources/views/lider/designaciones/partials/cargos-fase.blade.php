@@ -11,7 +11,7 @@
         <div class="grid max-h-44 gap-1 overflow-y-auto rounded-xl p-2 ring-1 ring-slate-200 sm:grid-cols-2">
             @foreach ($cargosFase as $cargoActivado)
                 <label class="flex items-center gap-2 rounded-lg px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">
-                    <input type="checkbox" name="cargos[]" value="{{ $cargoActivado->id }}" @checked(in_array((string) $cargoActivado->id, array_map('strval', $marcados), true)) class="accent-[#064C3D]">
+                    <input type="checkbox" name="cargos[]" value="{{ $cargoActivado->id }}" @checked(in_array((string) $cargoActivado->id, array_map('strval', $marcados), true)) class="accent-[#001A29]">
                     <span>{{ $cargoActivado->cargo?->nombre }}</span>
                 </label>
             @endforeach

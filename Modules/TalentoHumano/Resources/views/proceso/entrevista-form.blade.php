@@ -6,7 +6,7 @@
     $marcados = array_map('intval', old('postulaciones', []));
     $evaluadoresMarcados = array_map('intval', old('evaluadores', []));
     $anillo = fn ($campo) => $errors->has($campo) ? 'ring-red-400' : 'ring-slate-300';
-    $claseCampo = 'mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#064C3D]';
+    $claseCampo = 'mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#001A29]';
 @endphp
 <x-talentohumano::layouts.master :title="$titulo">
     <x-talentohumano::encabezado :titulo="$titulo" :volver="route('talentohumano.fases.entrevistas.index', $fase->id)"
@@ -52,13 +52,13 @@
             {{-- Aspirantes --}}
             <fieldset @class(['rounded-2xl bg-white p-5 shadow-sm ring-1', 'ring-red-300' => $errors->has('postulaciones'), 'ring-slate-200' => !$errors->has('postulaciones')])>
                 <legend class="sr-only">Aspirantes</legend>
-                <h2 class="font-bold text-[#064C3D]">{{ $esTecnica ? 'Aspirante' : 'Aspirantes' }}</h2>
+                <h2 class="font-bold text-[#001A29]">{{ $esTecnica ? 'Aspirante' : 'Aspirantes' }}</h2>
                 <p class="text-xs text-slate-500">{{ $esTecnica ? 'La entrevista técnica es individual.' : 'En la modalidad grupal elija varios aspirantes.' }}</p>
                 <div class="mt-3 max-h-80 space-y-1.5 overflow-y-auto text-sm">
                     @forelse ($postulantes as $postulante)
                         <label class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50">
                             <input type="{{ $esTecnica ? 'radio' : 'checkbox' }}" name="postulaciones[]" value="{{ $postulante->id }}" @checked(in_array($postulante->id, $marcados))
-                                   class="{{ $esTecnica ? '' : 'rounded' }} border-slate-300 text-[#064C3D] focus:ring-[#064C3D]">
+                                   class="{{ $esTecnica ? '' : 'rounded' }} border-slate-300 text-[#001A29] focus:ring-[#001A29]">
                             <span>{{ $postulante->nombre }} <span class="text-xs text-slate-500">· ficha {{ $postulante->ficha }} · {{ $postulante->programa }}</span></span>
                         </label>
                     @empty
@@ -70,16 +70,16 @@
             {{-- Evaluadores (de la lista de la convocatoria, HU-026A) --}}
             <fieldset @class(['rounded-2xl bg-white p-5 shadow-sm ring-1', 'ring-red-300' => $errors->has('evaluadores'), 'ring-slate-200' => !$errors->has('evaluadores')])>
                 <legend class="sr-only">Evaluadores</legend>
-                <h2 class="font-bold text-[#064C3D]">Evaluadores</h2>
+                <h2 class="font-bold text-[#001A29]">Evaluadores</h2>
                 <p class="text-xs text-slate-500">
                     {{ $esTecnica ? 'Al menos un instructor técnico o el Instructor Líder.' : 'Al menos un Evaluador psicológico.' }}
-                    <a href="{{ route('talentohumano.fases.evaluadores.index', $fase->id) }}" class="font-semibold text-[#064C3D] hover:underline">Evaluadores de la convocatoria</a>
+                    <a href="{{ route('talentohumano.fases.evaluadores.index', $fase->id) }}" class="font-semibold text-[#001A29] hover:underline">Evaluadores de la convocatoria</a>
                 </p>
                 <div class="mt-3 space-y-1.5 text-sm">
                     @forelse ($evaluadores as $evaluador)
                         <label class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50">
                             <input type="checkbox" name="evaluadores[]" value="{{ $evaluador->person_id }}" @checked(in_array($evaluador->person_id, $evaluadoresMarcados))
-                                   class="rounded border-slate-300 text-[#064C3D] focus:ring-[#064C3D]">
+                                   class="rounded border-slate-300 text-[#001A29] focus:ring-[#001A29]">
                             <span>
                                 {{ trim("{$evaluador->persona?->first_name} {$evaluador->persona?->first_last_name}") }}
                                 <span class="text-xs text-slate-500">· {{ ConvocatoriaEvaluador::MOTIVOS[$evaluador->motivo] }}</span>
@@ -88,7 +88,7 @@
                     @empty
                         <p class="text-slate-500">
                             La convocatoria no tiene {{ $esTecnica ? 'instructores técnicos' : 'evaluadores psicológicos' }}.
-                            Agréguelos en <a href="{{ route('talentohumano.fases.evaluadores.index', $fase->id) }}" class="font-semibold text-[#064C3D] hover:underline">Evaluadores de la convocatoria</a>.
+                            Agréguelos en <a href="{{ route('talentohumano.fases.evaluadores.index', $fase->id) }}" class="font-semibold text-[#001A29] hover:underline">Evaluadores de la convocatoria</a>.
                         </p>
                     @endforelse
                 </div>
@@ -97,7 +97,7 @@
 
         <div class="flex justify-end gap-3">
             <a href="{{ route('talentohumano.fases.entrevistas.index', $fase->id) }}" class="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">Cancelar</a>
-            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-paper-plane" aria-hidden="true"></i> Guardar y enviar citación
             </button>
         </div>

@@ -20,14 +20,14 @@
         @foreach ($pasos as $paso)
             <li @class([
                 'flex flex-wrap items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1',
-                'ring-[#34D399]/60' => $paso['completo'],
+                'ring-[#62E31D]/60' => $paso['completo'],
                 'ring-slate-200' => !$paso['completo'],
                 'opacity-70' => $paso['bloqueo'],
             ])>
                 <span @class([
                     'grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg',
-                    'bg-[#064C3D] text-[#34D399]' => $paso['completo'],
-                    'bg-[#E8F3EF] text-[#064C3D]' => !$paso['completo'],
+                    'bg-[#001A29] text-[#62E31D]' => $paso['completo'],
+                    'bg-[#E9F5E1] text-[#001A29]' => !$paso['completo'],
                 ])>
                     <i class="fas {{ $paso['completo'] ? 'fa-check' : $paso['icono'] }}" aria-hidden="true"></i>
                 </span>
@@ -40,7 +40,7 @@
                     @endif
                 </div>
                 @if ($paso['ruta'] && !$paso['bloqueo'])
-                    <a href="{{ $paso['ruta'] }}" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                    <a href="{{ $paso['ruta'] }}" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                         Abrir <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 @endif

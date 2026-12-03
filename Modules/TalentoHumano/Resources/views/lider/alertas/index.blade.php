@@ -12,13 +12,13 @@
 <x-talentohumano::layouts.lider title="Alertas y servicios" activo="alertas">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Alertas y servicios</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Alertas y servicios</h1>
             <p class="mt-1 text-sm text-slate-600">Lo que requiere tu atención como Administrador y el estado de los servicios de los que depende FOLIUM.</p>
         </div>
         @if ($sinLeer)
             <form method="POST" action="{{ route('talentohumano.lider.alertas.leer-todas') }}">
                 @csrf @method('PATCH')
-                <button class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-[#064C3D]/30 hover:bg-[#E8F3EF]"><i class="fas fa-check-double" aria-hidden="true"></i> Marcar todo como leído</button>
+                <button class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-[#001A29]/30 hover:bg-[#E9F5E1]"><i class="fas fa-check-double" aria-hidden="true"></i> Marcar todo como leído</button>
             </form>
         @endif
     </div>
@@ -38,11 +38,11 @@
         <div class="space-y-4">
             {{-- Servicios externos (HU-015) --}}
             <section class="{{ $tarjeta }}">
-                <h2 class="font-bold text-[#064C3D]">Servicios</h2>
+                <h2 class="font-bold text-[#001A29]">Servicios</h2>
                 <div class="mt-4 space-y-3">
                     <div class="rounded-2xl bg-slate-50 p-4">
                         <div class="flex items-center justify-between gap-2">
-                            <p class="font-semibold text-slate-800"><i class="fas fa-database mr-2 text-[#064C3D]" aria-hidden="true"></i>API de SICEFA</p>
+                            <p class="font-semibold text-slate-800"><i class="fas fa-database mr-2 text-[#001A29]" aria-hidden="true"></i>API de SICEFA</p>
                             <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $estadoSicefa[1] }}">{{ $estadoSicefa[0] }}</span>
                         </div>
                         <p class="mt-1 text-xs text-slate-500">
@@ -56,13 +56,13 @@
                         @if ($sicefa['estado'] !== 'sin_configurar')
                             <form method="POST" action="{{ route('talentohumano.lider.alertas.probar-sicefa') }}" class="mt-3">
                                 @csrf
-                                <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#064C3D] ring-1 ring-slate-200 hover:ring-[#064C3D]"><i class="fas fa-rotate mr-1" aria-hidden="true"></i> Probar conexión</button>
+                                <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#001A29] ring-1 ring-slate-200 hover:ring-[#001A29]"><i class="fas fa-rotate mr-1" aria-hidden="true"></i> Probar conexión</button>
                             </form>
                         @endif
                     </div>
                     <div class="rounded-2xl bg-slate-50 p-4">
                         <div class="flex items-center justify-between gap-2">
-                            <p class="font-semibold text-slate-800"><i class="fas fa-envelope mr-2 text-[#064C3D]" aria-hidden="true"></i>Correo electrónico</p>
+                            <p class="font-semibold text-slate-800"><i class="fas fa-envelope mr-2 text-[#001A29]" aria-hidden="true"></i>Correo electrónico</p>
                             @if ($noEntregados->isNotEmpty())
                                 <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">{{ $noEntregados->count() }} sin entregar</span>
                             @elseif ($correo['solo_log'])
@@ -84,10 +84,10 @@
 
             {{-- Condiciones mínimas (HU-011) --}}
             <section class="{{ $tarjeta }}">
-                <h2 class="font-bold text-[#064C3D]">Condiciones del proceso</h2>
+                <h2 class="font-bold text-[#001A29]">Condiciones del proceso</h2>
                 <ul class="mt-4 space-y-2">
                     @foreach ($condiciones as $condicion)
-                        <li @class(['flex items-start gap-3 rounded-2xl px-3 py-2.5 text-sm', 'bg-[#E8F3EF]/60 text-[#064C3D]' => $condicion['ok'], 'bg-amber-50 text-amber-900' => !$condicion['ok']])>
+                        <li @class(['flex items-start gap-3 rounded-2xl px-3 py-2.5 text-sm', 'bg-[#E9F5E1]/60 text-[#001A29]' => $condicion['ok'], 'bg-amber-50 text-amber-900' => !$condicion['ok']])>
                             <i @class(['fas mt-0.5', 'fa-circle-check text-emerald-600' => $condicion['ok'], 'fa-triangle-exclamation text-amber-500' => !$condicion['ok']]) aria-hidden="true"></i>
                             <span class="min-w-0 flex-1">
                                 {{ $condicion['ok'] ? $condicion['texto'] : $condicion['falla'] }}
@@ -105,11 +105,11 @@
             {{-- Alertas --}}
             <section class="{{ $tarjeta }}">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="font-bold text-[#064C3D]">Alertas</h2>
+                    <h2 class="font-bold text-[#001A29]">Alertas</h2>
                     <div class="flex gap-2" role="tablist" aria-label="Alertas">
                         @foreach (['todas' => 'Todas', 'sin-leer' => 'Sin leer'] as $clave => $texto)
                             <a href="{{ route('talentohumano.lider.alertas.index', ['vista' => $clave]) }}" role="tab" aria-selected="{{ $vista === $clave ? 'true' : 'false' }}"
-                               class="rounded-full px-3 py-1 text-xs font-semibold {{ $vista === $clave ? 'bg-[#064C3D] text-white' : 'text-slate-600 ring-1 ring-slate-200 hover:ring-[#064C3D]' }}">
+                               class="rounded-full px-3 py-1 text-xs font-semibold {{ $vista === $clave ? 'bg-[#001A29] text-white' : 'text-slate-600 ring-1 ring-slate-200 hover:ring-[#001A29]' }}">
                                 {{ $texto }} @if ($clave === 'sin-leer' && $sinLeer) <span class="ml-1 rounded-full bg-red-500 px-1.5 text-[10px] text-white">{{ $sinLeer }}</span> @endif
                             </a>
                         @endforeach
@@ -132,7 +132,7 @@
                                 <div class="mt-1.5 flex flex-wrap gap-3 text-xs font-semibold">
                                     @if ($alerta->enlace) <a href="{{ $alerta->enlace }}" class="text-emerald-700 hover:underline">Ver detalle</a> @endif
                                     @unless ($alerta->leida_en)
-                                        <form method="POST" action="{{ route('talentohumano.lider.alertas.leer', $alerta) }}">@csrf @method('PATCH')<button class="text-slate-500 hover:text-[#064C3D] hover:underline">Marcar como leída</button></form>
+                                        <form method="POST" action="{{ route('talentohumano.lider.alertas.leer', $alerta) }}">@csrf @method('PATCH')<button class="text-slate-500 hover:text-[#001A29] hover:underline">Marcar como leída</button></form>
                                     @endunless
                                 </div>
                             </div>
@@ -146,17 +146,17 @@
                 </ul>
                 @if ($alertas->hasPages())
                     <div class="mt-2 flex justify-end gap-1 border-t border-slate-100 pt-3 text-sm">
-                        <a href="{{ $alertas->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $alertas->onFirstPage(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => !$alertas->onFirstPage()])>Anterior</a>
-                        <a href="{{ $alertas->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$alertas->hasMorePages(), 'text-[#064C3D] hover:bg-[#E8F3EF]' => $alertas->hasMorePages()])>Siguiente</a>
+                        <a href="{{ $alertas->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $alertas->onFirstPage(), 'text-[#001A29] hover:bg-[#E9F5E1]' => !$alertas->onFirstPage()])>Anterior</a>
+                        <a href="{{ $alertas->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$alertas->hasMorePages(), 'text-[#001A29] hover:bg-[#E9F5E1]' => $alertas->hasMorePages()])>Siguiente</a>
                     </div>
                 @endif
             </section>
 
             {{-- Correos no entregados (HU-015, esc. 2 y 3) --}}
             <section class="{{ $tarjeta }}">
-                <h2 class="font-bold text-[#064C3D]">Notificaciones no entregadas</h2>
+                <h2 class="font-bold text-[#001A29]">Notificaciones no entregadas</h2>
                 @if ($noEntregados->isEmpty())
-                    <p class="mt-3 flex items-center gap-2 rounded-2xl bg-[#E8F3EF]/60 px-4 py-3 text-sm text-[#064C3D]">
+                    <p class="mt-3 flex items-center gap-2 rounded-2xl bg-[#E9F5E1]/60 px-4 py-3 text-sm text-[#001A29]">
                         <i class="fas fa-circle-check" aria-hidden="true"></i> No hay notificaciones pendientes de entrega
                     </p>
                 @else
@@ -171,7 +171,7 @@
                                 </div>
                                 <form method="POST" action="{{ route('talentohumano.lider.alertas.reintentar', $notificacion) }}">
                                     @csrf
-                                    <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#064C3D] ring-1 ring-slate-200 hover:ring-[#064C3D]"><i class="fas fa-rotate-right mr-1" aria-hidden="true"></i>Reintentar</button>
+                                    <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#001A29] ring-1 ring-slate-200 hover:ring-[#001A29]"><i class="fas fa-rotate-right mr-1" aria-hidden="true"></i>Reintentar</button>
                                 </form>
                             </li>
                         @endforeach

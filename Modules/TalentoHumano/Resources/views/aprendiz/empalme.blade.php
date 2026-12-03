@@ -5,7 +5,7 @@
 
 <x-talentohumano::layouts.aprendiz title="Mi empalme" activo="empalme" :p="$p">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Mi empalme</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Mi empalme</h1>
         <p class="mt-1 text-sm text-slate-600">Inventario, visita a la unidad productiva y firma del acta de recibimiento del cargo.</p>
     </div>
 
@@ -23,7 +23,7 @@
             $verificaInventario = !$cerrado && !$empalme->visita_confirmada && $papel === 'receptor' && $salientes->isNotEmpty() && $registrado;
             $firmas = $empalme->acta?->firmas ?? collect();
             $otros = array_intersect($firmantes, ['instructor_area', 'jefe_inmediato']);
-            $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+            $campo = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
         @endphp
 
         <section class="mb-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
@@ -35,7 +35,7 @@
                         <p class="mt-1 text-xs text-sky-700"><i class="fas fa-circle-info mr-1" aria-hidden="true"></i>Lo recibe el cargo {{ $empalme->cargoReceptor?->nombre }}, que queda con la custodia del inventario.</p>
                     @endif
                 </div>
-                <span class="rounded-full px-3 py-1 text-xs font-bold {{ $papel === 'saliente' ? 'bg-amber-100 text-amber-800' : 'bg-[#E8F3EF] text-[#064C3D]' }}">{{ $papel === 'saliente' ? 'Entregas el cargo' : 'Recibes el cargo' }}</span>
+                <span class="rounded-full px-3 py-1 text-xs font-bold {{ $papel === 'saliente' ? 'bg-amber-100 text-amber-800' : 'bg-[#E9F5E1] text-[#001A29]' }}">{{ $papel === 'saliente' ? 'Entregas el cargo' : 'Recibes el cargo' }}</span>
             </div>
             <div class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 <div class="rounded-2xl bg-slate-50 p-3"><p class="text-xs font-semibold text-slate-400">Entrega{{ $salientes->count() > 1 ? 'n' : '' }}</p><p class="mt-1 text-slate-700">{{ $salientes->map(fn ($s) => $nombre($s->asignacion?->persona))->implode(' · ') ?: 'Sin aprendiz saliente (cargo nuevo)' }}</p></div>
@@ -43,8 +43,8 @@
             </div>
             <ol class="mt-5 grid gap-2 sm:grid-cols-3 2xl:grid-cols-6">
                 @foreach ($pasos as $i => [$texto, $hecho])
-                    <li class="flex items-center gap-2 rounded-2xl p-2.5 text-xs font-semibold {{ $hecho ? 'bg-[#E8F3EF] text-[#064C3D]' : 'bg-slate-50 text-slate-500' }}">
-                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] {{ $hecho ? 'bg-[#064C3D] text-[#34D399]' : 'bg-slate-200 text-slate-600' }}">@if ($hecho)<i class="fas fa-check" aria-hidden="true"></i>@else{{ $i + 1 }}@endif</span>
+                    <li class="flex items-center gap-2 rounded-2xl p-2.5 text-xs font-semibold {{ $hecho ? 'bg-[#E9F5E1] text-[#001A29]' : 'bg-slate-50 text-slate-500' }}">
+                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] {{ $hecho ? 'bg-[#001A29] text-[#62E31D]' : 'bg-slate-200 text-slate-600' }}">@if ($hecho)<i class="fas fa-check" aria-hidden="true"></i>@else{{ $i + 1 }}@endif</span>
                         {{ $texto }}
                     </li>
                 @endforeach
@@ -53,7 +53,7 @@
 
         {{-- 1. Inventario (HU-052, HU-053) --}}
         <section class="mb-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-            <h2 class="font-bold text-[#064C3D]">1. Inventario del cargo</h2>
+            <h2 class="font-bold text-[#001A29]">1. Inventario del cargo</h2>
             @if ($editaInventario)
                 <p class="text-xs text-slate-500">{{ $papel === 'saliente' ? 'Ajusta el inventario real que entregas: agrega o quita implementos e indica cantidad y estado.' : 'El cargo no tiene aprendiz saliente: registra el inventario inicial. Quedará pendiente de validación por el Gestor de Talento Humano.' }}</p>
                 <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.inventario') }}" class="mt-4">
@@ -86,8 +86,8 @@
                         </table>
                     </div>
                     <div class="mt-3 flex flex-wrap justify-between gap-2">
-                        <button type="button" id="agregar-fila" class="rounded-full bg-[#E8F3EF] px-4 py-2 text-sm font-semibold text-[#064C3D] hover:bg-[#d5ebe3]"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar implemento</button>
-                        <button type="submit" class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-bold text-white hover:bg-[#043A2F]">Guardar inventario</button>
+                        <button type="button" id="agregar-fila" class="rounded-full bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-[#CDE8BA]"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar implemento</button>
+                        <button type="submit" class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-bold text-white hover:bg-[#00131E]">Guardar inventario</button>
                     </div>
                 </form>
             @elseif ($verificaInventario)
@@ -97,11 +97,11 @@
                     @foreach ($empalme->inventarios as $item)
                         <div class="grid items-center gap-2 rounded-2xl bg-slate-50 p-3 text-sm sm:grid-cols-[1fr_auto_1fr]">
                             <p><span class="font-semibold text-slate-800">{{ $item->item }}</span> <span class="text-slate-500">· {{ $item->cantidad }} · {{ $item->estado }}</span></p>
-                            <label class="flex items-center gap-2"><input type="checkbox" name="verificacion[{{ $item->id }}][coincide]" value="1" @checked(old("verificacion.{$item->id}.coincide", $item->verificado && !$item->novedad)) class="h-4 w-4 accent-[#064C3D]"> Coincide</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="verificacion[{{ $item->id }}][coincide]" value="1" @checked(old("verificacion.{$item->id}.coincide", $item->verificado && !$item->novedad)) class="h-4 w-4 accent-[#001A29]"> Coincide</label>
                             <input name="verificacion[{{ $item->id }}][novedad]" value="{{ old("verificacion.{$item->id}.novedad", $item->novedad) }}" maxlength="500" placeholder="Diferencia encontrada (opcional)" aria-label="Diferencia en {{ $item->item }}" class="{{ $campo }}">
                         </div>
                     @endforeach
-                    <div class="flex justify-end pt-2"><button type="submit" class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-bold text-white hover:bg-[#043A2F]">Guardar verificación</button></div>
+                    <div class="flex justify-end pt-2"><button type="submit" class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-bold text-white hover:bg-[#00131E]">Guardar verificación</button></div>
                 </form>
             @else
                 @if (!$registrado && !$cerrado)
@@ -133,7 +133,7 @@
 
         {{-- 2. Visita a la unidad productiva (HU-057) --}}
         <section class="mb-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-            <h2 class="font-bold text-[#064C3D]">2. Visita a la unidad productiva</h2>
+            <h2 class="font-bold text-[#001A29]">2. Visita a la unidad productiva</h2>
             @if ($empalme->visita_confirmada)
                 <p class="mt-2 text-sm text-slate-700"><i class="fas fa-circle-check mr-1 text-emerald-600" aria-hidden="true"></i>Visita confirmada{{ $empalme->fecha_visita ? ' el ' . $empalme->fecha_visita->format('d/m/Y') : '' }}.</p>
                 @if ($empalme->participantes_visita)
@@ -155,14 +155,14 @@
                         <div class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                             @foreach ($empalme->participantes as $participante)
                                 @php $persona = $nombre($participante->asignacion?->persona); @endphp
-                                <label class="flex items-center gap-2"><input type="checkbox" name="participantes[]" value="{{ $persona }}" @checked(in_array($persona, old('participantes', []))) class="h-4 w-4 accent-[#064C3D]"> {{ $persona }} <span class="text-xs text-slate-400">({{ $participante->papel === 'saliente' ? 'entrega' : 'recibe' }})</span></label>
+                                <label class="flex items-center gap-2"><input type="checkbox" name="participantes[]" value="{{ $persona }}" @checked(in_array($persona, old('participantes', []))) class="h-4 w-4 accent-[#001A29]"> {{ $persona }} <span class="text-xs text-slate-400">({{ $participante->papel === 'saliente' ? 'entrega' : 'recibe' }})</span></label>
                             @endforeach
                         </div>
                         <label for="otros" class="mt-2 block text-xs text-slate-500">Otros participantes (instructor, gestor…), separados por coma</label>
                         <input id="otros" name="otros" value="{{ old('otros') }}" maxlength="500" class="mt-1 {{ $campo }}">
                         @error('participantes')<p class="mt-1 text-xs text-red-600" role="alert">{{ $message }}</p>@enderror
                     </fieldset>
-                    <button type="submit" class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-bold text-white hover:bg-[#043A2F]">Confirmar visita</button>
+                    <button type="submit" class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-bold text-white hover:bg-[#00131E]">Confirmar visita</button>
                 </form>
             @endif
         </section>
@@ -170,7 +170,7 @@
         {{-- 3. Firmas del acta de recibimiento (HU-052, HU-057) --}}
         <section class="mb-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="font-bold text-[#064C3D]">3. Acta de recibimiento del cargo</h2>
+                <h2 class="font-bold text-[#001A29]">3. Acta de recibimiento del cargo</h2>
                 @php $estadoActa = $empalme->acta?->estado === 'firmada' ? ['Firmada', 'bg-emerald-100 text-emerald-800'] : ($firmas->isNotEmpty() ? ['Pendiente de firmas', 'bg-amber-100 text-amber-800'] : ['Sin firmas', 'bg-slate-100 text-slate-600']); @endphp
                 <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $estadoActa[1] }}">{{ $estadoActa[0] }}</span>
             </div>
@@ -195,13 +195,13 @@
                 <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.firmar') }}" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     @csrf
                     <p class="text-xs text-slate-500">Al firmar confirmas que el acta y el inventario son correctos. Se registra la fecha y la hora.</p>
-                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-5 py-2 text-sm font-bold text-white hover:bg-[#043A2F]"><i class="fas fa-signature" aria-hidden="true"></i> Firmar acta</button>
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2 text-sm font-bold text-white hover:bg-[#00131E]"><i class="fas fa-signature" aria-hidden="true"></i> Firmar acta</button>
                 </form>
             @endif
         </section>
 
         @if ($empalme->acta?->estado === 'firmada')
-            <a href="{{ route('talentohumano.aprendiz.satisfaccion') }}" class="flex items-center justify-between gap-3 rounded-3xl bg-[#064C3D] p-5 text-white shadow-lg hover:bg-[#043A2F]">
+            <a href="{{ route('talentohumano.aprendiz.satisfaccion') }}" class="flex items-center justify-between gap-3 rounded-3xl bg-[#001A29] p-5 text-white shadow-lg hover:bg-[#00131E]">
                 <span><span class="block font-bold">4. Formulario de Satisfacción del Empalme</span><span class="text-sm text-emerald-100/85">El acta está firmada: diligencia el formulario para cerrar el empalme.</span></span>
                 <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </a>

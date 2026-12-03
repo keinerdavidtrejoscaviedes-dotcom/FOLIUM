@@ -7,7 +7,7 @@
         'sin_habilitar' => ['Sin habilitar', 'bg-slate-100 text-slate-600 ring-slate-200'],
     ];
     $conteo = $postulantes->countBy('situacion');
-    $claseCampo = 'mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#064C3D]';
+    $claseCampo = 'mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#001A29]';
 @endphp
 <x-talentohumano::layouts.master title="Prueba psicotécnica · Fase {{ $fase->numero }}">
     <x-talentohumano::encabezado titulo="Prueba psicotécnica · Fase {{ $fase->numero }}" :volver="route('talentohumano.fases.show', $fase->id)" hu="HU-025A · HU-025B · RN-012 · RN-013"
@@ -35,7 +35,7 @@
         <div class="grid gap-6 lg:grid-cols-[20rem_1fr]">
             {{-- Habilitar (HU-025A) --}}
             <div class="h-fit rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <h2 class="font-bold text-[#064C3D]">Habilitar la prueba</h2>
+                <h2 class="font-bold text-[#001A29]">Habilitar la prueba</h2>
                 <p class="mt-1 text-xs text-slate-500">
                     Fechas de la prueba en el cronograma:
                     {{ $inicio?->format('d/m/Y') ?? '—' }} al {{ $fin?->format('d/m/Y') ?? '—' }}.
@@ -64,7 +64,7 @@
                                    min="{{ max(today(), $inicio ?? today())->format('Y-m-d') }}" max="{{ $fin?->format('Y-m-d') }}"
                                    class="{{ $claseCampo }} {{ $errors->has('plazo') ? 'ring-red-400' : 'ring-slate-300' }}">
                         </label>
-                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                             <i class="fas fa-unlock" aria-hidden="true"></i> Habilitar prueba
                         </button>
                         <p class="text-xs text-slate-500">Se habilita a los postulantes con análisis de hoja de vida que aún no la tienen, y se les envía un correo con el plazo.</p>
@@ -77,7 +77,7 @@
                 <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     @foreach (['presentada' => 'La presentaron', 'pendiente' => 'Pendientes', 'no_evaluado' => 'No evaluados', 'sin_habilitar' => 'Sin habilitar'] as $clave => $texto)
                         <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                            <p class="text-2xl font-extrabold text-[#064C3D]">{{ $clave === 'sin_habilitar' ? ($conteo['sin_habilitar'] ?? 0) + ($conteo['sin_analisis'] ?? 0) : ($conteo[$clave] ?? 0) }}</p>
+                            <p class="text-2xl font-extrabold text-[#001A29]">{{ $clave === 'sin_habilitar' ? ($conteo['sin_habilitar'] ?? 0) + ($conteo['sin_analisis'] ?? 0) : ($conteo[$clave] ?? 0) }}</p>
                             <p class="text-xs text-slate-500">{{ $texto }}</p>
                         </div>
                     @endforeach

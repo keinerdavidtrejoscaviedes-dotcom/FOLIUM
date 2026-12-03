@@ -1,12 +1,12 @@
 {{-- Bloque: Evaluaciones de Entrevistas (Mockup INS-05) --}}
 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <h2 class="font-bold text-[#064C3D] flex items-center gap-2">
+        <h2 class="font-bold text-[#001A29] flex items-center gap-2">
             <i class="fas fa-comments text-emerald-600"></i>
             <span>Entrevistas</span>
         </h2>
         <p class="text-sm text-slate-600">
-            Puntaje de entrevista: <strong class="text-[#064C3D]">{{ $entrevistas['puntaje'] ?? '—' }}</strong>
+            Puntaje de entrevista: <strong class="text-[#001A29]">{{ $entrevistas['puntaje'] ?? '—' }}</strong>
             <span class="text-xs text-slate-400">(promedio de la entrevista técnica; el visto bueno psicológico no suma)</span>
         </p>
     </div>

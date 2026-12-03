@@ -1,24 +1,24 @@
 <x-talentohumano::layouts.master title="Calificar entrevista">
     <div>
         <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-            <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#064C3D] hover:underline flex items-center gap-1">
+            <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
                 <i class="fas fa-home"></i> Panel
             </a>
             <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-            <a href="{{ route('talentohumano.entrevistas.index') }}" class="hover:text-[#064C3D] hover:underline">
+            <a href="{{ route('talentohumano.entrevistas.index') }}" class="hover:text-[#001A29] hover:underline">
                 Mis entrevistas
             </a>
             <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-            <span class="text-[#064C3D]">Calificar</span>
+            <span class="text-[#001A29]">Calificar</span>
         </nav>
 
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="flex items-center gap-4">
-                <span class="grid h-14 w-14 place-items-center rounded-2xl bg-[#064C3D] text-lg font-bold text-[#34D399]">
+                <span class="grid h-14 w-14 place-items-center rounded-2xl bg-[#001A29] text-lg font-bold text-[#62E31D]">
                     {{ $postulacion->iniciales }}
                 </span>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                         @if ($entrevista->modalidad === 'grupal')
                             Calificar grupo ({{ $grupo->count() }} aprendices)
                         @else
@@ -35,9 +35,9 @@
                 <div class="rounded-2xl bg-emerald-50 px-4 py-2 ring-1 ring-emerald-200 text-right">
                     <p class="text-xs text-emerald-700 font-semibold uppercase">{{ $entrevista->tipo === 'psicologica' ? 'Visto bueno actual' : 'Calificación actual' }}</p>
                     @if ($entrevista->tipo === 'psicologica')
-                        <p class="text-lg font-extrabold text-[#064C3D]">{{ $calificacion->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno' }}</p>
+                        <p class="text-lg font-extrabold text-[#001A29]">{{ $calificacion->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno' }}</p>
                     @else
-                        <p class="text-2xl font-extrabold text-[#064C3D]">{{ (int)$calificacion->puntaje }} <span class="text-xs text-slate-400">/ 100</span></p>
+                        <p class="text-2xl font-extrabold text-[#001A29]">{{ (int)$calificacion->puntaje }} <span class="text-xs text-slate-400">/ 100</span></p>
                     @endif
                 </div>
             @endif
@@ -47,7 +47,7 @@
     {{-- HU-041B: después de registrar la suya, el evaluador ve las de los demás, sin poder modificarlas --}}
     @if ($otras->isNotEmpty())
         <section class="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-            <h2 class="font-bold text-base text-[#064C3D]">Calificaciones de los demás evaluadores</h2>
+            <h2 class="font-bold text-base text-[#001A29]">Calificaciones de los demás evaluadores</h2>
             <ul class="mt-3 divide-y divide-slate-100 text-sm">
                 @foreach ($otras as $otra)
                     <li class="flex flex-wrap items-start justify-between gap-2 py-2">
@@ -55,7 +55,7 @@
                             <span class="font-semibold text-slate-800">{{ trim(($otra->evaluador->first_name ?? '') . ' ' . ($otra->evaluador->first_last_name ?? '')) }}</span>
                             <span class="block text-xs text-slate-500">{{ $otra->observaciones }}</span>
                         </span>
-                        <span class="text-xs font-semibold text-[#064C3D]">{{ $entrevista->tipo === 'psicologica' ? ($otra->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno') : (float) $otra->puntaje . ' / 100 · ' . ($otra->concepto === 'apto' ? 'Apto' : 'No apto') }}</span>
+                        <span class="text-xs font-semibold text-[#001A29]">{{ $entrevista->tipo === 'psicologica' ? ($otra->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno') : (float) $otra->puntaje . ' / 100 · ' . ($otra->concepto === 'apto' ? 'Apto' : 'No apto') }}</span>
                     </li>
                 @endforeach
             </ul>
@@ -89,7 +89,7 @@
                 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
-                            <h2 class="font-bold text-base text-[#064C3D]">
+                            <h2 class="font-bold text-base text-[#001A29]">
                                 @if ($esGrupal) {{ $aspirante->nombre_completo }} · @endif
                                 {{ $esPsico ? 'Visto bueno de la entrevista' : 'Preguntas del formato técnico' }}
                             </h2>
@@ -97,7 +97,7 @@
                         </div>
                         <div class="text-right" @if ($esPsico) hidden @endif>
                             <p class="text-xs font-semibold text-slate-400">Puntaje total:</p>
-                            <p data-total class="text-2xl font-extrabold text-[#064C3D]">0 <span class="text-xs text-slate-400">/ 100</span></p>
+                            <p data-total class="text-2xl font-extrabold text-[#001A29]">0 <span class="text-xs text-slate-400">/ 100</span></p>
                         </div>
                     </div>
 
@@ -133,7 +133,7 @@
                                         <input type="number" name="{{ $base }}[{{ $preg->id }}]" min="0" max="{{ (float) $preg->puntaje_maximo }}" step="0.01" data-maximo="{{ (float) $preg->puntaje_maximo }}"
                                                value="{{ $detallePuntaje }}" required
                                                oninput="limitarNota(this)"
-                                               class="input-nota w-20 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-center text-sm font-extrabold text-[#064C3D] focus:border-[#064C3D] focus:ring-1 focus:ring-[#34D399]">
+                                               class="input-nota w-20 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-center text-sm font-extrabold text-[#001A29] focus:border-[#001A29] focus:ring-1 focus:ring-[#62E31D]">
                                     </div>
                                     {{-- Aviso cuando se intenta pasar del máximo de la pregunta --}}
                                     <p class="msg-nota hidden text-[11px] font-semibold text-red-600"></p>
@@ -146,7 +146,7 @@
 
                 {{-- Concepto y Observaciones --}}
                 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                    <h2 class="font-bold text-base text-[#064C3D] mb-4">Concepto y observaciones finales @if ($esGrupal)· {{ $aspirante->nombre_completo }}@endif</h2>
+                    <h2 class="font-bold text-base text-[#001A29] mb-4">Concepto y observaciones finales @if ($esGrupal)· {{ $aspirante->nombre_completo }}@endif</h2>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         {{-- HU-041A esc. 1 y RN-017: el concepto lo calcula el sistema con el umbral de la convocatoria --}}
@@ -161,7 +161,7 @@
                                 {{ $esPsico ? 'Comentario de la entrevista' : 'Observaciones / Justificación de la evaluación' }} <span class="text-red-500">*</span>:
                             </label>
                             <textarea id="observaciones-{{ $aspirante->id }}" name="{{ $nombreObs }}" rows="3" required placeholder="Escribe tus observaciones sobre la entrevista..."
-                                      @class(['w-full rounded-xl border bg-white p-2.5 text-xs text-slate-800 focus:border-[#064C3D] focus:ring-1 focus:ring-[#34D399]', 'border-red-400' => $errors->has($claveObs), 'border-slate-200' => !$errors->has($claveObs)])>{{ old($claveObs, $previa->observaciones ?? '') }}</textarea>
+                                      @class(['w-full rounded-xl border bg-white p-2.5 text-xs text-slate-800 focus:border-[#001A29] focus:ring-1 focus:ring-[#62E31D]', 'border-red-400' => $errors->has($claveObs), 'border-slate-200' => !$errors->has($claveObs)])>{{ old($claveObs, $previa->observaciones ?? '') }}</textarea>
                             @error($claveObs) <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -176,8 +176,8 @@
                     Cancelar
                 </a>
                 <button type="submit"
-                        class="rounded-full bg-[#064C3D] px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F] flex items-center gap-2 transition">
-                    <i class="fas fa-check text-[#34D399]"></i>
+                        class="rounded-full bg-[#001A29] px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E] flex items-center gap-2 transition">
+                    <i class="fas fa-check text-[#62E31D]"></i>
                     <span>Registrar calificación</span>
                 </button>
             </div>
