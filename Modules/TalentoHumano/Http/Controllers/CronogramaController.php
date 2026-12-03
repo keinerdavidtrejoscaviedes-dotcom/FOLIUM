@@ -291,7 +291,7 @@ class CronogramaController extends Controller
         $fin = fn ($etapa) => $fechas[$etapa]['fin'] ?? $fechas[$etapa]['inicio'];
 
         if ($fin('convocatoria') <= $inicio('convocatoria')) {
-            $errores->add('etapas.convocatoria', 'El cierre de la convocatoria debe ser posterior a su apertura.');
+            $errores->add('etapas.convocatoria', 'La fecha de cierre debe ser posterior a la de apertura');
         }
         foreach (['hojas_vida', 'propuestas', 'prueba_psicotecnica', 'entrevistas', 'empalme'] as $etapa) {
             if ($fin($etapa) < $inicio($etapa)) {

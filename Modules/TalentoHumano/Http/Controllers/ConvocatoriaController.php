@@ -91,10 +91,11 @@ class ConvocatoriaController extends Controller
                 Alerta::prerrequisito($fase->id, 'Convocatoria', ['El cronograma aprobado es prerrequisito para publicar la convocatoria']);
             }
             // HU-022 escenario 5
-            if (blank($request->umbral) || blank($request->politica_sin_aptos)) {
-                $mensaje = 'Configure el umbral mínimo y la política de selección (seleccionar al de mayor puntaje o declarar vacante).';
-                $errores->add('umbral', $mensaje);
-                $errores->add('politica_sin_aptos', $mensaje);
+            if (blank($request->umbral)) {
+                $errores->add('umbral', 'Configure el umbral mínimo de aprobación');
+            }
+            if (blank($request->politica_sin_aptos)) {
+                $errores->add('politica_sin_aptos', 'Defina si se selecciona al de mayor puntaje o se declara el cargo vacante');
             }
         }
 
@@ -161,7 +162,7 @@ class ConvocatoriaController extends Controller
         }
 
         return redirect()->route('talentohumano.fases.convocatoria.edit', $fase->id)
-            ->with('success', ($publicar ? 'Convocatoria publicada correctamente.' : 'Convocatoria guardada como borrador.') . $aviso);
+            ->with('success', ($publicar ? 'Convocatoria publicada correctamente.' : 'Convocatoria guardada correctamente.') . $aviso);
     }
 
     /**

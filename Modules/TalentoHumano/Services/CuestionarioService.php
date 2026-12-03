@@ -70,7 +70,11 @@ class CuestionarioService
 
                 if ($modo === 'formato') {
                     if (!$this->esPuntaje($pregunta['puntaje_maximo'] ?? null, true)) {
-                        $validator->errors()->add("preguntas.$i.puntaje_maximo", "Pregunta $numero: asigne un puntaje numérico a la pregunta.");
+                        // HU-040A esc. 3 y 4: sin puntaje, o con un puntaje que no es un número
+                        $mensaje = filled($pregunta['puntaje_maximo'] ?? null) && !is_numeric($pregunta['puntaje_maximo'])
+                            ? 'El puntaje debe ser un número'
+                            : 'Asigne un puntaje numérico a la pregunta';
+                        $validator->errors()->add("preguntas.$i.puntaje_maximo", "Pregunta $numero: $mensaje.");
                     }
                     continue;
                 }
@@ -84,7 +88,7 @@ class CuestionarioService
                 };
 
                 if (!$completa) {
-                    $validator->errors()->add("preguntas.$i.opciones", "Pregunta $numero: complete las opciones y el puntaje de la pregunta.");
+                    $validator->errors()->add("preguntas.$i.opciones", "Pregunta $numero: " . $this->mensajeIncompleta($pregunta, $tipo) . '.');
                 }
             }
         });
@@ -282,6 +286,22 @@ class CuestionarioService
         }
 
         return $mayorQueCero ? $valor > 0 : $valor >= 0;
+    }
+
+    /** Mensaje de la pregunta de la prueba que no está completa (HU-039A esc. 2 y 3). */
+    private function mensajeIncompleta(array $pregunta, string $tipo): string
+    {
+        if ($tipo === 'seleccion') {
+            $conTexto = array_filter($pregunta['opciones'] ?? [], fn ($o) => filled($o['texto'] ?? null));
+
+            return count($conTexto) < 2 ? 'Agregue las opciones de respuesta de la pregunta' : 'Asigne un puntaje a la pregunta';
+        }
+
+        if ($tipo === 'escala' && !$this->esPuntaje($pregunta['puntaje_maximo'] ?? null, true)) {
+            return 'Asigne un puntaje a la pregunta';
+        }
+
+        return $tipo === 'abierta' ? 'El puntaje debe ser un número' : 'Complete la escala de la pregunta (de 0 a 10, con el mínimo menor que el máximo)';
     }
 
     /** Selección: al menos dos opciones, cada una con texto y puntaje. */

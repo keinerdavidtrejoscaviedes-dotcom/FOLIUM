@@ -122,8 +122,10 @@ class ActivacionCargoController extends Controller
 
             if (!$cargo) {
                 $errores->add("cargos.$cargoId.activo", 'Uno de los cargos ya no está activo en el catálogo. Recargue la página.');
+            } elseif (!$cargo->nivel) {
+                $errores->add("cargos.$cargoId.activo", "{$cargo->nombre}: El cargo no tiene nivel jerárquico definido. Solicite al Administrador completarlo");
             } elseif (!$cargo->area_id) {
-                $errores->add("cargos.$cargoId.activo", "{$cargo->nombre}: el cargo no tiene nivel jerárquico o área funcional definidos. Solicite al Administrador completarlos.");
+                $errores->add("cargos.$cargoId.activo", "{$cargo->nombre}: El cargo no tiene área funcional definida. Solicite al Administrador completarla");
             } elseif ($numero === '') {
                 $errores->add("cargos.$cargoId.numero", "{$cargo->nombre}: indique el número de aprendices requeridos.");
             } elseif (!ctype_digit($numero) || (int) $numero < 1) {
