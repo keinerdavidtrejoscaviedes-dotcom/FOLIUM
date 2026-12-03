@@ -17,9 +17,9 @@ return new class extends Migration
             Schema::create('politicas', function (Blueprint $table) {
                 $table->id();
                 $table->string('codigo')->unique(); // Ej: POL-2026-01
-                $table->string('titulo');
+                $table->text('titulo');
                 $table->string('tipo'); // Estratégica, Calidad, Seguridad, Operativa
-                $table->text('descripcion');
+                $table->string('descripcion');
                 $table->integer('vigencia')->default(2026);
                 $table->enum('estado', ['Activa', 'En Revisión', 'Inactiva'])->default('Activa');
                 $table->string('responsable')->default('Dirección General');

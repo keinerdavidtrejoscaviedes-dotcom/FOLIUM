@@ -63,12 +63,16 @@ class PoliticaController extends Controller
     {
         $validated = $request->validate([
             'codigo' => 'required|string|max:50|unique:politicas,codigo',
-            'titulo' => 'required|string|max:255',
+            'titulo' => ['required', 'string', 'max:255', 'regex:/\p{L}/u'],
             'tipo' => 'required|string|in:Estratégica,Calidad,Seguridad,Operativa',
-            'descripcion' => 'required|string',
+            'descripcion' => ['required', 'string', 'regex:/\p{L}/u'],
             'vigencia' => 'required|integer|min:2020|max:2050',
             'estado' => 'required|string|in:Activa,En Revisión,Inactiva',
-            'responsable' => 'required|string|max:255'
+            'responsable' => ['required', 'string', 'max:255', 'regex:/\p{L}/u']
+        ], [
+            'titulo.regex' => 'El título no puede contener solo números; debe incluir letras.',
+            'descripcion.regex' => 'La descripción no puede contener solo números; debe incluir letras.',
+            'responsable.regex' => 'El responsable no puede contener solo números; debe incluir letras.',
         ]);
 
         Politica::create($validated);
@@ -94,12 +98,16 @@ class PoliticaController extends Controller
 
         $validated = $request->validate([
             'codigo' => 'required|string|max:50|unique:politicas,codigo,' . $politica->id,
-            'titulo' => 'required|string|max:255',
+            'titulo' => ['required', 'string', 'max:255', 'regex:/\p{L}/u'],
             'tipo' => 'required|string|in:Estratégica,Calidad,Seguridad,Operativa',
-            'descripcion' => 'required|string',
+            'descripcion' => ['required', 'string', 'regex:/\p{L}/u'],
             'vigencia' => 'required|integer|min:2020|max:2050',
             'estado' => 'required|string|in:Activa,En Revisión,Inactiva',
-            'responsable' => 'required|string|max:255'
+            'responsable' => ['required', 'string', 'max:255', 'regex:/\p{L}/u']
+        ], [
+            'titulo.regex' => 'El título no puede contener solo números; debe incluir letras.',
+            'descripcion.regex' => 'La descripción no puede contener solo números; debe incluir letras.',
+            'responsable.regex' => 'El responsable no puede contener solo números; debe incluir letras.',
         ]);
 
         $politica->update($validated);
