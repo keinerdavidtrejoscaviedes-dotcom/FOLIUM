@@ -83,7 +83,8 @@ class TalentoHumanoController extends Controller
         // Secciones por defecto
         $secciones = self::seccionesDe($user);
 
-        return view($esInstructor ? 'talentohumano::panel-instructor' : 'talentohumano::panel', [
+        // El Gestor, el Psicólogo y el Instructor tienen su panel con el menú lateral
+        return view(AccesoTH::usaMenuLateral($user) ? 'talentohumano::panel-instructor' : 'talentohumano::panel', [
             'user' => $user,
             'roles' => $roles->pluck('name'),
             'designaciones' => $designacionesNombres,

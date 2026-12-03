@@ -105,13 +105,38 @@ class AccesoTH
         return self::esAdministrador($user) || self::esLiderEstrategia($user);
     }
 
+    /** Roles que trabajan con el menú lateral, en el orden en que dan nombre al menú cuando el usuario tiene varios. */
+    public const ROLES_MENU_LATERAL = [
+        'gestor' => 'Gestor de TH',
+        'psicologo' => 'Psicólogo',
+        'instructor' => 'Instructor de TH',
+    ];
+
     /**
-     * ¿Se muestra el menú lateral del Instructor en las páginas del módulo? Lo usa quien tiene el rol Instructor y no entra
-     * por el submódulo del Instructor Líder (que ya tiene su propio menú).
+     * Rol que da nombre al menú lateral del usuario (Gestor de TH, Psicólogo o Instructor), o null si no lo usa. No lo usa
+     * quien entra por el submódulo del Instructor Líder, que ya tiene su propio menú.
      */
-    public static function usaMenuInstructor(User $user): bool
+    public static function rolMenuLateral(User $user): ?string
     {
-        return !self::veSubmoduloLider($user) && $user->roles->contains('slug', 'talentohumano.instructor');
+        if (self::veSubmoduloLider($user)) {
+            return null;
+        }
+
+        foreach (array_keys(self::ROLES_MENU_LATERAL) as $rol) {
+            if ($user->roles->contains('slug', "talentohumano.{$rol}")) {
+                return $rol;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * ¿Se muestra el menú lateral en las páginas del módulo? Lo usan el Gestor de TH, el Psicólogo y el Instructor.
+     */
+    public static function usaMenuLateral(User $user): bool
+    {
+        return self::rolMenuLateral($user) !== null;
     }
 
     /**
