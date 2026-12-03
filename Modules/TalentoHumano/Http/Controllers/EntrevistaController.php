@@ -419,6 +419,14 @@ class EntrevistaController extends Controller
      */
     private function resolverCuestionarioVigente(int $personId, Entrevista $entrevista): ?Cuestionario
     {
+        // La entrevista psicológica se califica con una sola nota de 0 a 10: el formato del Psicólogo se prepara solo
+        if ($entrevista->tipo === 'psicologica') {
+            $formato = app(\Modules\TalentoHumano\Services\CuestionarioService::class)
+                ->formatoNotaUnica($personId, (string) (auth()->user()->full_name ?? ''));
+
+            return Cuestionario::with('preguntas')->find($formato->id);
+        }
+
         return Cuestionario::with('preguntas')
             ->where('autor_id', $personId)
             ->where('tipo', $entrevista->tipo === 'psicologica' ? 'entrevista_psicologica' : 'entrevista_tecnica')

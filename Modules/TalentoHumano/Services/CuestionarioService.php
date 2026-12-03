@@ -250,6 +250,108 @@ class CuestionarioService
         return array_reverse($versiones);
     }
 
+    /** Título sugerido para la plantilla de personalidad. */
+    public const TITULO_PERSONALIDAD = 'Test de personalidad';
+
+    /**
+     * Plantilla del test de personalidad: 40 afirmaciones propias de SENA Empresa, en cinco dimensiones de 8 afirmaciones cada una
+     * (1-8 mente, 9-16 energía, 17-24 naturaleza, 25-32 tácticas, 33-40 identidad). Se responde de 1 («totalmente en desacuerdo»)
+     * a 7 («totalmente de acuerdo») y cada afirmación suma hasta {@see PUNTAJE_PERSONALIDAD} puntos (en total, 10).
+     * Se carga en el editor sin guardar: la psicóloga la revisa y la ajusta antes de publicarla.
+     */
+    public const PUNTAJE_PERSONALIDAD = 0.25;
+
+    public function plantillaPersonalidad(): array
+    {
+        $afirmaciones = [
+            // Mente: cómo se relaciona y recupera energía
+            'Me siento con energía después de pasar tiempo con mucha gente.',
+            'Prefiero trabajar en equipo que hacerlo solo(a).',
+            'Me resulta fácil iniciar una conversación con personas que no conozco.',
+            'Me gusta participar y opinar cuando hay reuniones o actividades en grupo.',
+            'Hago amigos con facilidad en lugares nuevos.',
+            'Suelo proponer planes para compartir con otras personas.',
+            'Pensar en voz alta con otros me ayuda a aclarar mis ideas.',
+            'Prefiero un día lleno de actividades con personas que uno tranquilo y en silencio.',
+            // Energía: cómo procesa la información
+            'Me concentro más en los hechos concretos que en las posibilidades futuras.',
+            'Prefiero instrucciones claras y paso a paso antes de empezar una tarea.',
+            'Confío más en lo que ya se ha probado que en lo nuevo.',
+            'Presto atención a los detalles de lo que me rodea.',
+            'Aprendo mejor con ejemplos reales y prácticos que con teorías.',
+            'Prefiero resolver problemas con métodos que ya conozco.',
+            'Me incomodan las ideas que no puedo comprobar en la práctica.',
+            'Valoro más la experiencia que lo que se imagina o se supone.',
+            // Naturaleza: cómo toma decisiones
+            'Al decidir, doy más peso a la lógica que a los sentimientos.',
+            'Me resulta fácil decir lo que pienso aunque a otros les incomode.',
+            'Prefiero que me evalúen por mis resultados antes que por mi trato con los demás.',
+            'Ante un conflicto, busco primero cuál es la solución más justa.',
+            'Puedo ser firme con una persona cuando lo que hizo estuvo mal.',
+            'Analizo ventajas y desventajas antes de dejarme llevar por lo que siento.',
+            'Creo que ser objetivo(a) es más importante que ser amable.',
+            'Me cuesta más ponerme en el lugar de otros que analizar el problema.',
+            // Tácticas: cómo organiza su trabajo
+            'Me gusta tener un plan antes de empezar una tarea.',
+            'Termino mis tareas con tiempo de sobra antes de la fecha de entrega.',
+            'Me incomoda dejar actividades a medias.',
+            'Mantengo organizados mis horarios y mis materiales de trabajo.',
+            'Prefiero saber qué voy a hacer mañana antes de que llegue.',
+            'Hago listas de pendientes y las voy cumpliendo.',
+            'Me molesta que cambien los planes a último momento.',
+            'Prefiero cerrar una decisión pronto que dejarla abierta.',
+            // Identidad: confianza y manejo de la presión
+            'Rara vez me preocupa lo que los demás piensen de mí.',
+            'Me mantengo tranquilo(a) cuando tengo mucha presión.',
+            'Cuando cometo un error, lo tomo con calma y sigo adelante.',
+            'Confío en que las cosas me van a salir bien.',
+            'Me recupero rápido después de una crítica.',
+            'Me siento seguro(a) de mis capacidades al enfrentar algo nuevo.',
+            'Casi nunca me estreso por cosas que no puedo controlar.',
+            'Me siento satisfecho(a) con lo que he logrado hasta hoy.',
+        ];
+
+        return array_map(fn ($texto) => [
+            'enunciado' => $texto, 'tipo' => 'escala', 'opciones' => [], 'escala_min' => 1, 'escala_max' => 7,
+            'puntaje_maximo' => self::PUNTAJE_PERSONALIDAD, 'imagen_actual' => null, 'pregunta_id' => null,
+        ], $afirmaciones);
+    }
+
+    public const NOTA_PSICOLOGICA = 'Nota de la entrevista psicológica';
+    public const NOTA_PSICOLOGICA_MAXIMO = 10.0;
+
+    /**
+     * La entrevista psicológica se califica con una sola nota de 0 a 10 (la psicóloga evalúa en conjunto lo conversado:
+     * su idea de mejora, cómo reaccionaría ante situaciones y los aspectos personales). El formato del Psicólogo es siempre
+     * esa nota única: si no existe se crea, y si tenía otras preguntas se reemplaza (con versión nueva si ya tenía calificaciones).
+     */
+    public function formatoNotaUnica(int $personaId, string $nombre): object
+    {
+        $tipo = 'entrevista_psicologica';
+        $actual = DB::table('th_cuestionarios as c')
+            ->where('c.tipo', $tipo)->where('c.autor_id', $personaId)->where('c.estado', 'vigente')->whereNull('c.deleted_at')
+            ->whereNotExists(fn ($q) => $q->from('th_cuestionarios as s')->whereColumn('s.version_anterior_id', 'c.id'))
+            ->orderByDesc('c.version')->select('c.*')->first();
+
+        $esNota = false;
+        if ($actual) {
+            $preguntas = DB::table('th_cuestionario_preguntas')->where('cuestionario_id', $actual->id)->get();
+            $esNota = $preguntas->count() === 1
+                && $preguntas->first()->enunciado === self::NOTA_PSICOLOGICA
+                && (float) $preguntas->first()->puntaje_maximo === self::NOTA_PSICOLOGICA_MAXIMO;
+        }
+
+        if (!$esNota) {
+            $resultado = $this->guardar($tipo, 'Entrevista psicológica · ' . $nombre, [[
+                'orden' => 1, 'enunciado' => self::NOTA_PSICOLOGICA, 'tipo' => 'escala', 'opciones' => null,
+                'puntaje_maximo' => self::NOTA_PSICOLOGICA_MAXIMO, 'imagen' => null,
+            ]], $actual, $personaId);
+            $actual = DB::table('th_cuestionarios')->find($resultado['id']);
+        }
+
+        return $actual;
+    }
+
     /**
      * Ítems base de la entrevista (RF-009), para el botón 'Cargar ítems base' (HU-040 escenario 2).
      */

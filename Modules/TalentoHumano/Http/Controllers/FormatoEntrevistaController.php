@@ -21,6 +21,18 @@ class FormatoEntrevistaController extends Controller
     public function edit(Request $request)
     {
         $tipo = $this->tipoDelEvaluador();
+
+        // La entrevista psicológica se califica con una sola nota de 0 a 10: no hay formato que armar
+        if ($tipo === 'entrevista_psicologica') {
+            $formato = $this->cuestionarios->formatoNotaUnica($this->personaId(), auth()->user()->full_name);
+
+            return view('talentohumano::formatos.nota', [
+                'formato' => $formato,
+                'maximo' => CuestionarioService::NOTA_PSICOLOGICA_MAXIMO,
+                'calificadas' => DB::table('th_calificaciones')->where('cuestionario_id', $formato->id)->count(),
+            ]);
+        }
+
         $formato = $this->formatoActual($tipo);
 
         // 'Cargar ítems base' (escenario 2) reemplaza las preguntas del editor, sin guardar todavía
@@ -45,6 +57,12 @@ class FormatoEntrevistaController extends Controller
     public function update(Request $request)
     {
         $tipo = $this->tipoDelEvaluador();
+
+        if ($tipo === 'entrevista_psicologica') {
+            return redirect()->route('talentohumano.formato.edit')
+                ->with('info', 'La entrevista psicológica se califica con una sola nota de 0 a 10; no tiene preguntas que modificar.');
+        }
+
         $formato = $this->formatoActual($tipo);
 
         $datos = $this->cuestionarios->validar($request, 'formato');
