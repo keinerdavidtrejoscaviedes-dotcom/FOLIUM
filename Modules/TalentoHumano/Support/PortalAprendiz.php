@@ -30,6 +30,10 @@ class PortalAprendiz
     public readonly ?Postulacion $postulacion;
     public readonly ?Asignacion $asignacion;
     public readonly ?Empalme $empalme;
+    /** Tiene un cargo asignado o participa en un empalme: solo entonces ve el empalme y su formulario (HU-055). */
+    public readonly bool $conCargo;
+    /** Tiene alguna asignación, vigente o de fases anteriores: habilita «Mi cargo e historial» (HU-055). */
+    public readonly bool $conHistorial;
 
     public function __construct(public readonly User $user)
     {
@@ -61,6 +65,9 @@ class PortalAprendiz
         $this->empalme = Empalme::with(['cargo.area', 'cargoReceptor', 'fase', 'acta.firmas', 'participantes.asignacion.persona'])
             ->whereHas('participantes.asignacion', fn ($q) => $q->where('person_id', $user->person_id))
             ->orderByRaw("estado = 'cerrado'")->latest('id')->first();
+
+        $this->conCargo = (bool) ($this->asignacion || $this->empalme);
+        $this->conHistorial = $this->conCargo || Asignacion::where('person_id', $user->person_id)->exists();
     }
 
     /**

@@ -100,6 +100,18 @@
                                     <td class="px-4 py-3">
                                         <span class="whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $chip[$designacion->tipo] }}">{{ Designacion::TIPOS[$designacion->tipo] }}</span>
                                         @if ($designacion->programa) <p class="mt-1 text-xs text-slate-500">{{ $designacion->programa->name }}</p> @endif
+                                        @if ($designacion->tipo === 'instructor_tecnico' && $fase)
+                                            @php $cargosVinculados = $designacion->cargosDeFase($fase); @endphp
+                                            <div class="mt-1.5 flex flex-wrap gap-1">
+                                                @forelse ($cargosVinculados as $cargoActivado)
+                                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                                                        <i class="fas fa-briefcase mr-0.5 text-[9px]" aria-hidden="true"></i>{{ $cargoActivado->cargo?->nombre }}
+                                                    </span>
+                                                @empty
+                                                    <span class="text-[11px] italic text-slate-400">Sin cargos vinculados en la {{ $fase->nombre() }}</span>
+                                                @endforelse
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="hidden px-4 py-3 text-slate-600 lg:table-cell">{{ $designacion->fase ? 'Solo la ' . $designacion->fase->nombre() : 'Indefinida' }}</td>
                                     <td class="hidden px-4 py-3 text-xs text-slate-500 xl:table-cell">
@@ -110,9 +122,11 @@
                                             <div class="flex justify-end gap-1">
                                                 <button type="button" data-abrir="#modal-modificar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
                                                         data-tipo="{{ $designacion->tipo }}" data-vigencia="{{ $designacion->fase_id ? 'fase' : 'indefinida' }}" data-programa="{{ $designacion->program_id }}"
+                                                        data-cargos="{{ $designacion->tipo === 'instructor_tecnico' ? $designacion->cargosDeFase($fase)->pluck('id')->implode(',') : '' }}"
                                                         class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Modificar" aria-label="Modificar la designación de {{ $persona }}">
                                                     <i class="fas fa-pen" aria-hidden="true"></i></button>
                                                 <button type="button" data-abrir="#modal-reasignar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
+                                                        data-tipo="{{ $designacion->tipo }}" data-programa="{{ $designacion->program_id }}"
                                                         class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Reasignar" aria-label="Reasignar la designación de {{ $persona }}">
                                                     <i class="fas fa-right-left" aria-hidden="true"></i></button>
                                                 <button type="button" data-abrir="#modal-retirar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
@@ -205,14 +219,22 @@
                     </div>
 
                     <fieldset>
-                        <legend class="mb-2 text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span></legend>
+                        <legend class="mb-2 text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span> <span class="font-normal text-slate-500">(una o varias)</span></legend>
+                        @php
+                            $marcadas = $errors->designar->any() ? (array) old('tipos', []) : [];
+                            $liderActual = $vigentes->firstWhere('tipo', 'lider_estrategia');
+                        @endphp
                         <div class="grid gap-2">
                             @foreach (Designacion::TIPOS as $tipo => $texto)
-                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D]">
-                                    <input type="radio" name="tipo" value="{{ $tipo }}" @checked(old('tipo', 'instructor_tecnico') === $tipo) class="mt-1 accent-[#064C3D]">
+                                @php $bloqueada = $tipo === 'lider_estrategia' && $liderActual; @endphp
+                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D] {{ $bloqueada ? 'cursor-not-allowed bg-slate-50 opacity-60' : '' }}">
+                                    <input type="checkbox" name="tipos[]" value="{{ $tipo }}" @checked(!$bloqueada && in_array($tipo, $marcadas, true)) @disabled($bloqueada) class="mt-1 accent-[#064C3D]">
                                     <span class="flex-1">
                                         <span class="block text-sm font-semibold text-slate-700">{{ $texto }}</span>
                                         <span class="text-xs text-slate-500">{{ Designacion::DESCRIPCIONES[$tipo] }}</span>
+                                        @if ($bloqueada)
+                                            <span class="mt-1 block text-xs font-semibold text-amber-700"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Ya está asignada a {{ $nombre($liderActual->persona) }}. Retírela o reasígnela para cambiar de Líder.</span>
+                                        @endif
                                         @if ($tipo === 'instructor_tecnico')
                                             <select name="program_id" aria-label="Programa de formación" class="mt-2 {{ $campo }} {{ $error('designar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
                                                 <option value="">Programa de formación…</option>
@@ -221,12 +243,13 @@
                                                 @endforeach
                                             </select>
                                             @if ($error('designar', 'program_id')) <span class="mt-1 block text-xs font-semibold text-red-600">{{ $error('designar', 'program_id') }}</span> @endif
+                                            @include('talentohumano::lider.designaciones.partials.cargos-fase', ['marcados' => $errors->designar->any() ? (array) old('cargos', []) : [], 'bolsa' => 'designar'])
                                         @endif
                                     </span>
                                 </label>
                             @endforeach
                         </div>
-                        @if ($error('designar', 'tipo')) <p class="mt-2 text-xs font-semibold text-red-600">{{ $error('designar', 'tipo') }}</p> @endif
+                        @if ($e = $error('designar', 'tipos') ?: $error('designar', 'tipo')) <p class="mt-2 text-xs font-semibold text-red-600">{{ $e }}</p> @endif
                     </fieldset>
 
                     <div>
@@ -276,6 +299,7 @@
                             @endforeach
                         </select>
                         @if ($error('modificar', 'program_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('modificar', 'program_id') }}</p> @endif
+                        @include('talentohumano::lider.designaciones.partials.cargos-fase', ['marcados' => $errors->modificar->any() ? (array) old('cargos', []) : [], 'bolsa' => 'modificar'])
                     </div>
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
@@ -292,18 +316,39 @@
                 @csrf
                 <input type="hidden" name="designacion_id" data-campo-id value="{{ old('designacion_id') }}">
                 <h2 id="titulo-reasignar" class="text-lg font-bold text-slate-900">Reasignar designación</h2>
-                <p class="text-sm text-slate-500">La función pasa a otro instructor sin cambiar el proceso. Quien la ejercía queda en el historial.</p>
+                <p class="text-sm text-slate-500">Cambie el instructor, la designación o ambos. La designación anterior queda en el historial.</p>
                 <div class="mt-4 rounded-2xl bg-[#E8F3EF]/60 px-4 py-3 text-sm">
                     <p class="font-semibold text-slate-800" data-campo-nombre></p>
                     <p class="text-xs text-slate-500" data-campo-funcion></p>
                 </div>
                 <div class="mt-4 space-y-4">
                     <div>
-                        <label for="reasignar-instructor" class="mb-1 block text-sm font-semibold text-slate-700">Nuevo instructor <span class="text-red-500">*</span></label>
-                        <input id="reasignar-instructor" list="lista-instructores" data-persona="#reasignar-persona" autocomplete="off" placeholder="Busca por nombre o documento…"
+                        <label for="reasignar-instructor" class="mb-1 block text-sm font-semibold text-slate-700">Nuevo instructor</label>
+                        <input id="reasignar-instructor" list="lista-instructores" data-persona="#reasignar-persona" autocomplete="off" placeholder="Déjelo vacío para mantener al mismo instructor"
+                               value="{{ ($i = $instructores->firstWhere('id', (int) old('person_id'))) && $errors->reasignar->any() ? $opcionInstructor($i) : '' }}"
                                class="{{ $campo }} {{ $error('reasignar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
-                        <input type="hidden" name="person_id" id="reasignar-persona">
+                        <input type="hidden" name="person_id" id="reasignar-persona" value="{{ $errors->reasignar->any() ? old('person_id') : '' }}">
                         @if ($error('reasignar', 'person_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'person_id') }}</p> @endif
+                    </div>
+                    <div>
+                        <label for="reasignar-tipo" class="mb-1 block text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span></label>
+                        <select id="reasignar-tipo" name="tipo" data-valor-tipo class="{{ $campo }} {{ $error('reasignar', 'tipo') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                            @foreach (Designacion::TIPOS as $tipo => $texto)
+                                <option value="{{ $tipo }}">{{ $texto }}</option>
+                            @endforeach
+                        </select>
+                        <p data-aviso-lider class="mt-1 text-xs text-slate-500" hidden>Ya hay un Líder de la estrategia vigente: esa opción no está disponible.</p>
+                        @if ($error('reasignar', 'tipo')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'tipo') }}</p> @endif
+                    </div>
+                    <div data-programa-reasignar>
+                        <label for="reasignar-programa" class="mb-1 block text-sm font-semibold text-slate-700">Programa de formación <span class="text-red-500">*</span></label>
+                        <select id="reasignar-programa" name="program_id" data-valor-programa class="{{ $campo }} {{ $error('reasignar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                            <option value="">Seleccione…</option>
+                            @foreach ($programas as $programa)
+                                <option value="{{ $programa->id }}">{{ $programa->name }} · SOFIA {{ $programa->sofia_code }}</option>
+                            @endforeach
+                        </select>
+                        @if ($error('reasignar', 'program_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'program_id') }}</p> @endif
                     </div>
                     <div>
                         <label for="reasignar-motivo" class="mb-1 block text-sm font-semibold text-slate-700">Motivo <span class="text-red-500">*</span></label>
@@ -369,6 +414,43 @@
             <script>
                 (() => {
                     const opciones = new Map([...document.querySelectorAll('#lista-instructores option')].map((o) => [o.value, o.dataset.id]));
+
+                    // Reasignar: el programa solo aplica al instructor técnico y el Líder no se ofrece si ya hay uno vigente
+                    const reasignar = document.getElementById('modal-reasignar');
+                    if (reasignar) {
+                        const tipo = reasignar.querySelector('[name="tipo"]');
+                        const bloquePrograma = reasignar.querySelector('[data-programa-reasignar]');
+                        const opcionLider = tipo.querySelector('option[value="lider_estrategia"]');
+                        const hayLider = @json(!$sinLider);
+                        const actualizar = () => { bloquePrograma.hidden = tipo.value !== 'instructor_tecnico'; };
+                        tipo.addEventListener('change', actualizar);
+                        reasignar.addEventListener('ajustar', (e) => {
+                            const bloqueado = hayLider && e.detail.tipo !== 'lider_estrategia';
+                            opcionLider.disabled = bloqueado;
+                            reasignar.querySelector('[data-aviso-lider]').hidden = !bloqueado;
+                            @if ($errors->reasignar->any())
+                                if (e.detail.id === @json((string) old('designacion_id'))) {
+                                    tipo.value = @json(old('tipo'));
+                                    reasignar.querySelector('[name="program_id"]').value = @json((string) old('program_id'));
+                                }
+                            @endif
+                            actualizar();
+                        });
+                        new MutationObserver(() => {
+                            if (!reasignar.open) return;
+                            const id = reasignar.querySelector('[data-campo-id]').value;
+                            const fila = document.querySelector(`[data-abrir="#modal-reasignar"][data-id="${id}"]`);
+                            reasignar.dispatchEvent(new CustomEvent('ajustar', { detail: { id, tipo: fila?.dataset.tipo } }));
+                        }).observe(reasignar, { attributes: true, attributeFilter: ['open'] });
+                    }
+
+                    // Modificar: marca los cargos de la fase que ya tiene vinculados el instructor técnico
+                    document.addEventListener('click', (e) => {
+                        const boton = e.target.closest('[data-abrir="#modal-modificar"]');
+                        if (!boton) return;
+                        const vinculados = (boton.dataset.cargos || '').split(',').filter(Boolean);
+                        document.querySelectorAll('#modal-modificar input[name="cargos[]"]').forEach((c) => { c.checked = vinculados.includes(c.value); });
+                    });
 
                     // El texto elegido en la lista se convierte en el id de la persona
                     document.querySelectorAll('input[data-persona]').forEach((entrada) => {

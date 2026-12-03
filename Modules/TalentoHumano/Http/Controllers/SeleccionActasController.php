@@ -152,6 +152,8 @@ class SeleccionActasController extends Controller
                 : $vacantes,
             'integrantes' => ComiteReubicacion::integrantes($convocatoria),
             'decididas' => ComiteReubicacion::decididas($convocatoria),
+            // Los integrantes del comité consultan el caso; solo el Líder registra la decisión (HU-037C)
+            'soloConsulta' => !AccesoTH::puedeModificar($request->user(), 'reubicaciones'),
         ]);
     }
 

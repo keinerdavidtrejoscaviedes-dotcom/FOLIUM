@@ -34,7 +34,9 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
     private const FORMATO_TECNICO = ['superLider', 'lider', 'instructorTh', 'tecnico', 'instructor'];
     private const ENTREVISTAS = ['admin', 'superLider', 'lider', 'instructorTh', 'tecnico', 'instructor', 'psicologo', 'gestor'];
     private const SELECCION = ['admin', 'superLider', 'instructorTh', 'lider'];
-    private const REUBICACIONES = ['admin', 'superLider', 'lider'];
+    private const REUBICACIONES = ['admin', 'superLider', 'lider', 'instructorTh', 'psicologo', 'tecnico'];
+    private const REUBICACIONES_MOD = ['admin', 'superLider', 'lider'];
+    private const ACOMPANAMIENTO = ['admin', 'superLider', 'gestor', 'instructorTh'];
     private const EMPALMES = ['admin', 'superLider', 'gestor', 'instructorTh'];
     private const APRENDIZ = ['aprendiz'];
     private const CATALOGO = ['admin', 'superLider', 'lider', 'instructorTh', 'tecnico', 'instructor', 'psicologo', 'gestor', 'aprendiz'];
@@ -146,7 +148,7 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
             ['GET', 'talento-humano/seleccion/validar/{x}', self::SELECCION],
             ['POST', 'talento-humano/seleccion/validar/{x}', self::SELECCION],
             ['GET', 'talento-humano/seleccion/reubicaciones', self::REUBICACIONES],
-            ['POST', 'talento-humano/seleccion/reubicaciones', self::REUBICACIONES],
+            ['POST', 'talento-humano/seleccion/reubicaciones', self::REUBICACIONES_MOD],
 
             // Empalmes (RF-013)
             ['GET', 'talento-humano/empalmes', self::EMPALMES],
@@ -181,9 +183,9 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
             ['DELETE', 'talento-humano/fases/{fase}', self::FASES_MOD],
             ['GET', 'talento-humano/fases', self::ACTIVACION_VER],
             ['GET', 'talento-humano/fases/{fase}', self::ACTIVACION_VER],
-            ['GET', 'talento-humano/fases/{fase}/cronograma', self::ACTIVACION_VER],
+            ['GET', 'talento-humano/fases/{fase}/cronograma', self::ACOMPANAMIENTO],
             ['PUT', 'talento-humano/fases/{fase}/cronograma', self::SOLO_GESTOR],
-            ['GET', 'talento-humano/fases/{fase}/convocatoria', self::ACTIVACION_VER],
+            ['GET', 'talento-humano/fases/{fase}/convocatoria', self::ACOMPANAMIENTO],
             ['PUT', 'talento-humano/fases/{fase}/convocatoria', self::SOLO_GESTOR],
             ['GET', 'talento-humano/fases/{fase}/fichas', self::ACTIVACION_VER],
             ['PUT', 'talento-humano/fases/{fase}/fichas', self::SOLO_GESTOR],

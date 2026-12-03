@@ -58,9 +58,9 @@
             {{-- Rejilla de los 6 módulos oficiales de FOLIUM --}}
             <div class="folium-panel-grid">
                 @foreach ($secciones as $seccion)
-                    @if (isset($seccion['ruta']) && Route::has($seccion['ruta']))
+                    @if (isset($seccion['url']) || (isset($seccion['ruta']) && Route::has($seccion['ruta'])))
                         {{-- Módulo con funcionalidad disponible --}}
-                        <a href="{{ route($seccion['ruta']) }}"
+                        <a href="{{ $seccion['url'] ?? route($seccion['ruta']) }}"
                            class="folium-module-card entrada group"
                            style="animation-delay: {{ 200 + $loop->index * 60 }}ms">
                             <div class="flex items-start justify-between gap-3">

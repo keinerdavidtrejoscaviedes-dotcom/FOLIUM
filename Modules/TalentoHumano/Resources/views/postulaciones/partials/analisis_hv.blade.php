@@ -1,4 +1,4 @@
-{{-- Bloque: Análisis de hoja de vida (HU-024 · RF-006) --}}
+{{-- Bloque: Análisis de hoja de vida --}}
 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-bold text-[#064C3D] flex items-center gap-2">
@@ -58,6 +58,10 @@
         <p class="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
             <i class="fas fa-lock mr-1" aria-hidden="true"></i> El análisis de hojas de vida se habilita al cerrar la convocatoria.
         </p>
+    @elseif ($postulacion->analisisHv && (int) $postulacion->analisisHv->evaluador_id !== (int) auth()->user()->person_id)
+        <p class="mt-4 rounded-xl bg-sky-50 p-3 text-xs text-sky-900">
+            <i class="fas fa-circle-info mr-1" aria-hidden="true"></i> Esta hoja de vida ya fue analizada por {{ trim(($postulacion->analisisHv->evaluador->first_name ?? '') . ' ' . ($postulacion->analisisHv->evaluador->first_last_name ?? '')) ?: 'otro analista' }}; solo quien la analizó puede modificar el concepto.
+        </p>
     @else
     <form method="POST" action="{{ route('talentohumano.postulaciones.analisis', $postulacion->id) }}" class="mt-4 space-y-4">
         @csrf
@@ -66,7 +70,7 @@
                 {{ $postulacion->analisisHv ? 'Actualizar concepto' : 'Registrar concepto de hoja de vida' }}
             </h3>
             <p class="text-xs text-slate-500">
-                Identifica la formación y habilidades del aspirante frente a los cargos para habilitar la prueba psicotécnica (HU-024).
+                Identifica la formación y habilidades del aspirante frente a los cargos que eligió.
             </p>
         </div>
 

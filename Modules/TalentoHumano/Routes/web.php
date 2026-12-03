@@ -246,12 +246,16 @@ Route::prefix('talento-humano')
                 Route::prefix('{fase}')->whereNumber('fase')->group(function () {
                     Route::get('/', [FaseController::class, 'show'])->name('show');
 
-                    Route::get('cronograma', [CronogramaController::class, 'edit'])->name('cronograma.edit');
                     Route::put('cronograma', [CronogramaController::class, 'update'])->name('cronograma.update');
 
-                    Route::get('convocatoria', [ConvocatoriaController::class, 'edit'])->name('convocatoria.edit');
                     Route::put('convocatoria', [ConvocatoriaController::class, 'update'])->name('convocatoria.update');
                 });
+            });
+
+            // Cronograma y convocatoria: el Gestor los elabora; el Instructor de TH los acompaña en consulta (SRS 2.5)
+            Route::prefix('fases/{fase}')->whereNumber('fase')->name('fases.')->middleware(PermisoTH::class . ':acompanamiento')->group(function () {
+                Route::get('cronograma', [CronogramaController::class, 'edit'])->name('cronograma.edit');
+                Route::get('convocatoria', [ConvocatoriaController::class, 'edit'])->name('convocatoria.edit');
             });
 
             // Fichas y cargos de la fase: el Gestor, o el Instructor Líder si no hay Gestor disponible (HU-017, HU-019)

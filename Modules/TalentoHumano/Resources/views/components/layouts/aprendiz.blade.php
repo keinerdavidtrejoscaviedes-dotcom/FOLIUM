@@ -19,17 +19,20 @@
             ['prueba', 'talentohumano.aprendiz.prueba', 'Prueba psicotécnica', 'fa-brain'],
             ['acta', 'talentohumano.aprendiz.acta', 'Acta de seleccionados', 'fa-user-check'],
         ]))],
-        ['Empalme', [
+        // El empalme solo existe para quien tiene un cargo asignado (HU-055); antes no se muestra
+        $p->conCargo ? ['Empalme', [
             ['empalme', 'talentohumano.aprendiz.empalme', 'Mi empalme', 'fa-handshake'],
             ['satisfaccion', 'talentohumano.aprendiz.satisfaccion', 'Satisfacción del empalme', 'fa-face-smile'],
-        ]],
+        ]] : null,
         ['Mi cargo', array_values(array_filter([
-            ['cargo', 'talentohumano.aprendiz.cargo', 'Mi cargo e historial', 'fa-id-card-clip'],
+            $p->conHistorial ? ['cargo', 'talentohumano.aprendiz.cargo', 'Mi cargo e historial', 'fa-id-card-clip'] : null,
             // HU-057C: el aprendiz que es jefe inmediato de un cargo firma su acta de recibimiento
             \Modules\TalentoHumano\Support\ActaRecibimiento::porFirmar(auth()->user()->person_id)->isNotEmpty()
                 ? ['actas-firma', 'talentohumano.actas-firma.index', 'Actas por firmar', 'fa-file-signature'] : null,
         ]))],
     ];
+    // Sin grupos ocultos ni vacíos
+    $menu = array_values(array_filter($menu, fn ($grupo) => $grupo && $grupo[1]));
 @endphp
 <!DOCTYPE html>
 <html lang="es">

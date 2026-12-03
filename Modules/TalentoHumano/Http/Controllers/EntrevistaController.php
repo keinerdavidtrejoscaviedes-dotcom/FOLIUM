@@ -91,6 +91,14 @@ class EntrevistaController extends Controller
             'preguntas.*.puntaje.min' => 'El puntaje debe ser mayor que cero.',
         ]);
 
+        // La suma de los puntajes de todas las preguntas debe ser exactamente 100
+        $sumaPuntajes = collect($request->preguntas)->sum(fn ($p) => (float) ($p['puntaje'] ?? 0));
+        if (round($sumaPuntajes, 2) != 100) {
+            return back()->withInput()->withErrors([
+                'preguntas' => 'La suma de los puntajes debe ser exactamente 100 (actualmente suma ' . rtrim(rtrim(number_format($sumaPuntajes, 2, '.', ''), '0'), '.') . ').',
+            ]);
+        }
+
         $personId = auth()->user()->person_id ?? 1;
 
         // Solo el formato técnico vigente del propio evaluador: no el de otro evaluador ni la prueba psicotécnica (HU-040A)

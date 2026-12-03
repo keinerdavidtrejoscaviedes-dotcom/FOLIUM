@@ -42,7 +42,7 @@ class PostulacionController extends Controller
         $metricas = $this->calcularMetricasConvocatoria($convocatoriaId);
 
         // Bloque 4: Opciones de filtrado (fichas y cargos)
-        $opcionesFiltro = $this->obtenerOpcionesFiltros();
+        $opcionesFiltro = $this->obtenerOpcionesFiltros($convocatoriaId);
 
         return view('talentohumano::postulaciones.index', array_merge([
             'convocatoria' => $convocatoria,
@@ -206,6 +206,14 @@ class PostulacionController extends Controller
         }
         $evaluadorId = auth()->user()->person_id ?? 1;
 
+        // Un solo concepto por postulante: si otro analista ya lo registró, no se sobrescribe
+        $previo = AnalisisHv::with('evaluador')->where('postulacion_id', $postulacion->id)->first();
+        if ($previo && (int) $previo->evaluador_id !== (int) $evaluadorId) {
+            Auditoria::registrarIntentoDenegado($request);
+
+            return back()->with('error', 'Esta hoja de vida ya fue analizada por ' . trim(($previo->evaluador->first_name ?? '') . ' ' . ($previo->evaluador->first_last_name ?? '')) . '; no se puede registrar otro concepto.');
+        }
+
         // Bloque: Construcción de afinidad estructurada
         $afinidadFinal = $this->procesarTextoAfinidades($request, $postulacion);
 
@@ -331,11 +339,16 @@ class PostulacionController extends Controller
     /**
      * Obtiene los conjuntos de datos para poblar los filtros de búsqueda.
      */
-    private function obtenerOpcionesFiltros(): array
+    private function obtenerOpcionesFiltros(?int $convocatoriaId): array
     {
+        // Solo los cargos ofrecidos en la convocatoria, no todo el catálogo
+        $cargosConvocatoria = DB::table('th_convocatoria_cargos as cc')
+            ->join('th_cargos_activados as ca', 'ca.id', '=', 'cc.cargo_activado_id')
+            ->where('cc.convocatoria_id', $convocatoriaId)->pluck('ca.cargo_id');
+
         return [
             'fichas' => Course::whereIn('id', Postulacion::pluck('course_id')->unique())->with('program')->get(),
-            'cargos' => Cargo::where('estado', 'activo')->orderBy('nombre')->get(),
+            'cargos' => Cargo::whereIn('id', $cargosConvocatoria)->orderBy('nombre')->get(),
         ];
     }
 

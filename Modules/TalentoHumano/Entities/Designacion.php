@@ -24,7 +24,7 @@ class Designacion extends Model
     public const DESCRIPCIONES = [
         'lider_estrategia' => 'Aprueba el cronograma, valida la selección y usa el submódulo del Instructor Líder.',
         'instructor_th' => 'Activa cargos con el Gestor, analiza hojas de vida y valida la selección.',
-        'instructor_tecnico' => 'Realiza la entrevista técnica de su programa.',
+        'instructor_tecnico' => 'Realiza la entrevista técnica de su programa y acompaña los cargos de la fase que se le vinculen.',
     ];
 
     protected $table = 'th_designaciones';
@@ -56,6 +56,24 @@ class Designacion extends Model
     public function retiradaPor()
     {
         return $this->belongsTo(Person::class, 'retirada_por');
+    }
+
+    /**
+     * Cargos activados (fase + cargo) que acompaña el instructor técnico. Cambian en cada fase.
+     */
+    public function cargosActivados()
+    {
+        return $this->belongsToMany(CargoActivado::class, 'th_designacion_cargos', 'designacion_id', 'cargo_activado_id')->withTimestamps();
+    }
+
+    /**
+     * Cargos vinculados en una fase (por defecto, la fase actual).
+     */
+    public function cargosDeFase(?Fase $fase = null)
+    {
+        $fase ??= Fase::actual();
+
+        return $fase ? $this->cargosActivados->where('fase_id', $fase->id)->values() : collect();
     }
 
     public function scopeVigentes($query)
