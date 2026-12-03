@@ -39,63 +39,105 @@ class DesignacionesController extends Controller
     }
 
     /**
-     * Nueva designación (HU-009).
+     * Nueva designación (HU-009). Se pueden marcar una o varias a la vez (HU-007A, esc. 3).
      */
     public function store(Request $request)
     {
         $datos = $this->validar($request);
         $fase = $request->input('vigencia') === 'fase' ? Fase::actual() : null;
+        $tipos = array_values(array_unique($datos['tipos']));
 
         // Solo un Líder de la estrategia vigente (HU-009, esc. 7)
-        if ($datos['tipo'] === 'lider_estrategia' && Designacion::vigentes()->where('tipo', 'lider_estrategia')->exists()) {
-            throw ValidationException::withMessages(['tipo' => 'Solo puede haber un Líder de la estrategia por fase. Retire primero la designación actual'])->errorBag('designar');
+        if (in_array('lider_estrategia', $tipos, true) && Designacion::vigentes()->where('tipo', 'lider_estrategia')->exists()) {
+            throw ValidationException::withMessages(['tipo' => 'Ya hay un Líder de la estrategia vigente. Retire o reasigne primero esa designación'])->errorBag('designar');
         }
-        $repetida = Designacion::vigentes()->where('person_id', $datos['person_id'])->where('tipo', $datos['tipo'])
-            ->where('program_id', $datos['program_id'] ?? null)->exists();
-        if ($repetida) {
-            throw ValidationException::withMessages(['person_id' => 'El instructor ya tiene esta designación vigente'])->errorBag('designar');
+        $repetidas = collect($tipos)->filter(fn ($tipo) => Designacion::vigentes()->where('person_id', $datos['person_id'])->where('tipo', $tipo)
+            ->where('program_id', $tipo === 'instructor_tecnico' ? $datos['program_id'] : null)->exists());
+        if ($repetidas->isNotEmpty()) {
+            $texto = $repetidas->map(fn ($tipo) => Designacion::TIPOS[$tipo])->implode(', ');
+            throw ValidationException::withMessages(['person_id' => 'El instructor ya tiene vigente: ' . $texto])->errorBag('designar');
         }
 
-        $designacion = Designacion::create([
-            'person_id' => $datos['person_id'],
-            'tipo' => $datos['tipo'],
-            'program_id' => $datos['tipo'] === 'instructor_tecnico' ? $datos['program_id'] : null,
-            'fase_id' => $fase?->id,
-            'asignada_por' => auth()->user()->person_id,
-        ]);
-        Auditoria::registrar('designacion_asignada', $designacion, [], $this->instantanea($designacion));
+        DB::transaction(function () use ($tipos, $datos, $fase) {
+            foreach ($tipos as $tipo) {
+                $designacion = Designacion::create([
+                    'person_id' => $datos['person_id'],
+                    'tipo' => $tipo,
+                    'program_id' => $tipo === 'instructor_tecnico' ? $datos['program_id'] : null,
+                    'fase_id' => $fase?->id,
+                    'asignada_por' => auth()->user()->person_id,
+                ]);
+                Auditoria::registrar('designacion_asignada', $designacion, [], $this->instantanea($designacion));
+            }
+        });
 
-        return redirect()->route('talentohumano.lider.designaciones.index')->with('success', 'Designación asignada. El instructor ya ve sus funciones en FOLIUM.');
+        $mensaje = count($tipos) > 1 ? count($tipos) . ' designaciones asignadas.' : 'Designación asignada.';
+
+        return redirect()->route('talentohumano.lider.designaciones.index')->with('success', $mensaje . ' El instructor ya ve sus funciones en FOLIUM.');
     }
 
     /**
-     * La función pasa a otro instructor; quien la ejercía queda en el historial (HU-010, esc. 2).
+     * La función pasa a otro instructor y/o cambia de designación; la anterior queda en el historial (HU-010, esc. 2).
      */
     public function reasignar(Request $request, Designacion $designacion)
     {
         abort_if($designacion->fecha_retiro, 404);
         $datos = $request->validateWithBag('reasignar', [
-            'person_id' => ['required', 'integer', Rule::notIn([$designacion->person_id]), function ($campo, $valor, $falla) {
+            'person_id' => ['nullable', 'integer', function ($campo, $valor, $falla) {
                 if (!Instructores::esDesignable((int) $valor)) {
                     $falla('Seleccione un instructor de la lista');
                 }
             }],
+            'tipo' => ['required', Rule::in(array_keys(Designacion::TIPOS))],
+            'program_id' => ['required_if:tipo,instructor_tecnico', 'nullable', Rule::in($this->programas()->pluck('id'))],
             'motivo' => ['required', 'string', 'max:200'],
-        ], ['required' => 'Este campo es obligatorio', 'person_id.not_in' => 'Seleccione un instructor distinto al actual']);
+        ], [
+            'required' => 'Este campo es obligatorio',
+            'tipo.in' => 'Seleccione una designación de la lista',
+            'program_id.required_if' => 'Indique el programa de formación del instructor técnico',
+            'program_id.in' => 'Seleccione un programa de formación de la lista',
+        ]);
+        $persona = (int) ($datos['person_id'] ?? $designacion->person_id);
+        $programa = $datos['tipo'] === 'instructor_tecnico' ? (int) $datos['program_id'] : null;
 
-        $nueva = DB::transaction(function () use ($designacion, $datos) {
-            $nueva = Designacion::create($designacion->only(['tipo', 'program_id', 'fase_id']) + [
-                'person_id' => $datos['person_id'],
+        if ($persona === (int) $designacion->person_id && $datos['tipo'] === $designacion->tipo && $programa === ($designacion->program_id ? (int) $designacion->program_id : null)) {
+            throw ValidationException::withMessages(['person_id' => 'No hay cambios: elija otro instructor u otra designación'])->errorBag('reasignar');
+        }
+        // Solo un Líder de la estrategia vigente (HU-009, esc. 7)
+        if ($datos['tipo'] === 'lider_estrategia' && $designacion->tipo !== 'lider_estrategia'
+            && Designacion::vigentes()->where('tipo', 'lider_estrategia')->exists()) {
+            throw ValidationException::withMessages(['tipo' => 'Ya hay un Líder de la estrategia vigente. Retire o reasigne primero esa designación'])->errorBag('reasignar');
+        }
+        $repetida = Designacion::vigentes()->whereKeyNot($designacion->id)->where('person_id', $persona)
+            ->where('tipo', $datos['tipo'])->where('program_id', $programa)->exists();
+        if ($repetida) {
+            throw ValidationException::withMessages(['person_id' => 'El instructor ya tiene esta designación vigente'])->errorBag('reasignar');
+        }
+
+        // HU-007D esc. 2: con pendientes en un proceso en curso no se reasigna, igual que al retirar (HU-007C esc. 2)
+        if ($pendientes = $designacion->pendientes()) {
+            return back()
+                ->with('error', 'No se puede retirar: el instructor tiene pendientes en un proceso en curso')
+                ->with('pendientes', ['designacion' => $designacion->id, 'nombre' => $this->nombre($designacion), 'lista' => $pendientes]);
+        }
+
+        $nueva = DB::transaction(function () use ($designacion, $datos, $persona, $programa) {
+            $nueva = Designacion::create([
+                'person_id' => $persona,
+                'tipo' => $datos['tipo'],
+                'program_id' => $programa,
+                'fase_id' => $designacion->fase_id,
                 'asignada_por' => auth()->user()->person_id,
             ]);
-            $this->retirarDesignacion($designacion, 'Reasignada a ' . $this->nombre($nueva) . ': ' . $datos['motivo']);
+            $cambio = $persona !== (int) $designacion->person_id ? 'Reasignada a ' . $this->nombre($nueva) : 'Cambiada a ' . $nueva->nombreTipo();
+            $this->retirarDesignacion($designacion, $cambio . ': ' . $datos['motivo']);
             Auditoria::registrar('designacion_reasignada', $nueva, $this->instantanea($designacion), $this->instantanea($nueva));
 
             return $nueva;
         });
 
         return redirect()->route('talentohumano.lider.designaciones.index')
-            ->with('success', 'Designación reasignada a ' . $this->nombre($nueva) . '.');
+            ->with('success', 'Designación reasignada: ' . $this->nombre($nueva) . ' · ' . $nueva->nombreTipo() . '.');
     }
 
     /**
@@ -111,6 +153,7 @@ class DesignacionesController extends Controller
         ], [
             'required' => 'Este campo es obligatorio',
             'program_id.required' => 'Indique el programa de formación del instructor técnico',
+            'program_id.in' => 'Seleccione un programa de formación de la lista',
             'vigencia.in' => 'No hay una fase en curso: la vigencia debe ser indefinida',
         ]);
 
@@ -161,18 +204,29 @@ class DesignacionesController extends Controller
 
     private function validar(Request $request): array
     {
+        // Compatibilidad: una sola designación enviada como «tipo»
+        if (!$request->has('tipos') && $request->filled('tipo')) {
+            $request->merge(['tipos' => [$request->input('tipo')]]);
+        }
+
         return $request->validateWithBag('designar', [
             'person_id' => ['required', 'integer', function ($campo, $valor, $falla) {
                 if (!Instructores::esDesignable((int) $valor)) {
                     $falla('Seleccione un instructor de la lista: las designaciones son solo para instructores');
                 }
             }],
-            'tipo' => ['required', Rule::in(array_keys(Designacion::TIPOS))],
-            'program_id' => ['required_if:tipo,instructor_tecnico', 'nullable', Rule::in($this->programas()->pluck('id'))],
+            'tipos' => ['required', 'array', 'min:1'],
+            'tipos.*' => [Rule::in(array_keys(Designacion::TIPOS))],
+            'program_id' => [Rule::requiredIf(in_array('instructor_tecnico', (array) $request->input('tipos'), true)), 'nullable', Rule::in($this->programas()->pluck('id'))],
             'vigencia' => ['required', Rule::in(Fase::actual() ? ['indefinida', 'fase'] : ['indefinida'])],
         ], [
             'required' => 'Este campo es obligatorio',
-            'program_id.required_if' => 'Indique el programa de formación del instructor técnico',
+            'tipos.required' => 'Marque al menos una designación',
+            'tipos.min' => 'Marque al menos una designación',
+            'tipos.*.in' => 'Seleccione una designación de la lista',
+            'program_id.required' => 'Indique el programa de formación del instructor técnico',
+            'program_id.in' => 'Seleccione un programa de formación de la lista',
+            'person_id.integer' => 'Seleccione un instructor de la lista',
             'vigencia.in' => 'No hay una fase en curso: la vigencia debe ser indefinida',
         ]);
     }

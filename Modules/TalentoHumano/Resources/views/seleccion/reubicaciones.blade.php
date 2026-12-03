@@ -14,9 +14,11 @@
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
+                @if (\Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'seleccion'))
                 <a href="{{ route('talentohumano.seleccion.index') }}" class="hover:text-[#064C3D] hover:underline">
                     Selección y actas
                 </a>
+                @else <span>Comité de reubicación</span> @endif
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
                 <span class="text-[#064C3D]">Reubicaciones</span>
             </nav>
@@ -35,7 +37,7 @@
             </div>
         </div>
 
-        <a href="{{ route('talentohumano.seleccion.index') }}"
+        <a href="{{ \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'seleccion') ? route('talentohumano.seleccion.index') : route('talentohumano.panel') }}"
            class="rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition flex items-center gap-2">
             <i class="fas fa-arrow-left"></i> Volver a propuestas
         </a>
@@ -137,7 +139,12 @@
                         @endif
                     </section>
 
-                    {{-- Decisión del comité (HU-036, esc. 2 a 6) --}}
+                    {{-- Decisión del comité (HU-036, esc. 2 a 6): la registra el Líder; los demás integrantes solo consultan (HU-037C) --}}
+                    @if ($soloConsulta)
+                        <p class="rounded-2xl bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-sky-200">
+                            <i class="fas fa-eye mr-1" aria-hidden="true"></i> Consulta del caso como integrante del comité. La decisión la registra el Líder de la estrategia.
+                        </p>
+                    @else
                     <form action="{{ route('talentohumano.seleccion.reubicaciones.guardar') }}" method="POST" novalidate
                           class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
                         @csrf
@@ -231,6 +238,7 @@
                             </button>
                         </div>
                     </form>
+                    @endif
                 @endif
 
                 {{-- Decisiones ya registradas --}}

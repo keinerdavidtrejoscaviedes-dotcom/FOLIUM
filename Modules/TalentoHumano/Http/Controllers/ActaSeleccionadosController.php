@@ -142,17 +142,21 @@ class ActaSeleccionadosController extends Controller
     }
 
     /**
-     * Cargos declarados vacantes: selección validada sin postulante (RN-020).
+     * Cargos declarados vacantes: selección validada sin postulante (RN-020). Si el comité de reubicación ya cubrió
+     * sus cupos, el cargo deja de aparecer como vacante (no puede salir «Reubicado» y «Vacante» en el mismo cargo).
      */
     private function vacantes(Convocatoria $convocatoria): Collection
     {
+        $conCupoLibre = ComiteReubicacion::vacantes($convocatoria)->map(fn ($v) => $v['cargo_activado']->cargo->nombre)->all();
+
         return DB::table('th_selecciones as s')
             ->join('th_convocatoria_cargos as cc', 'cc.id', '=', 's.convocatoria_cargo_id')
             ->join('th_cargos_activados as ca', 'ca.id', '=', 'cc.cargo_activado_id')
             ->join('th_cargos as c', 'c.id', '=', 'ca.cargo_id')
             ->where('cc.convocatoria_id', $convocatoria->id)
             ->whereIn('s.estado', ['validada', 'ajustada'])->whereNull('s.postulacion_id')
-            ->orderBy('c.nombre')->pluck('c.nombre');
+            ->orderBy('c.nombre')->pluck('c.nombre')
+            ->filter(fn ($nombre) => in_array($nombre, $conCupoLibre, true))->values();
     }
 
     /**

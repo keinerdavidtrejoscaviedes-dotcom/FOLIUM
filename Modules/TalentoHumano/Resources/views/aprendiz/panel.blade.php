@@ -6,8 +6,8 @@
         ['talentohumano.aprendiz.postulacion', 'fa-id-card', 'Mi postulación', 'Tus 3 opciones, tu prueba, tus entrevistas y tu resultado.', $p->postulacion ? 'Registrada' : 'Sin postulación'],
         ['talentohumano.aprendiz.prueba', 'fa-brain', 'Prueba psicotécnica', 'Prerrequisito para la entrevista. Se guarda mientras respondes.', match ($aplicacion?->estado) { 'presentada' => 'Presentada', 'no_evaluado' => 'No presentada', default => $p->postulacion ? 'Pendiente' : 'Solo postulados' }],
         ['talentohumano.aprendiz.acta', 'fa-user-check', 'Acta de seleccionados', 'Resultado oficial de la selección de tu convocatoria.', null],
-        ['talentohumano.aprendiz.empalme', 'fa-handshake', 'Mi empalme', 'Inventario, visita a la unidad productiva y firma del acta.', $p->empalme ? ucfirst(str_replace('_', ' ', $p->empalme->estado)) : null],
-        ['talentohumano.aprendiz.cargo', 'fa-id-card-clip', 'Mi cargo e historial', 'Tu cargo asignado o vigente y los de fases anteriores.', $p->asignacion ? ucfirst($p->asignacion->estado) : null],
+        $p->conCargo ? ['talentohumano.aprendiz.empalme', 'fa-handshake', 'Mi empalme', 'Inventario, visita a la unidad productiva y firma del acta.', $p->empalme ? ucfirst(str_replace('_', ' ', $p->empalme->estado)) : null] : null,
+        $p->conHistorial ? ['talentohumano.aprendiz.cargo', 'fa-id-card-clip', 'Mi cargo e historial', 'Tu cargo asignado o vigente y los de fases anteriores.', $p->asignacion ? ucfirst($p->asignacion->estado) : null] : null,
     ]));
 @endphp
 

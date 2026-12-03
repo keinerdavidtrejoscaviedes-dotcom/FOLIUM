@@ -72,12 +72,13 @@
             <strong>{{ $empalme->visita_confirmada ? 'Realizada y confirmada' : 'Pendiente de visita de campo' }}</strong>
         </div>
 
-        @if (!$empalme->visto_bueno_por)
+        {{-- HU-030: el visto bueno es solo del Gestor de Talento Humano --}}
+        @if (!$empalme->visto_bueno_por && in_array('gestor', \Modules\TalentoHumano\Support\AccesoTH::funciones(auth()->user())))
             <form action="{{ route('talentohumano.empalmes.visto-bueno', $empalme->id) }}" method="POST">
                 @csrf
                 <button type="submit"
                         class="rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-4 py-1.5 text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
-                    <i class="fas fa-check"></i> Otorgar Visto Bueno del Instructor
+                    <i class="fas fa-check"></i> Dar visto bueno
                 </button>
             </form>
         @endif

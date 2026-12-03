@@ -2,7 +2,7 @@
     {{-- Regresar y Título --}}
     <div>
         <a href="{{ route('talentohumano.postulaciones.index') }}" class="text-sm font-semibold text-emerald-700 hover:underline flex items-center gap-1.5">
-            <i class="fas fa-arrow-left"></i> Volver a Postulantes
+            <i class="fas fa-arrow-left"></i> Volver a Hojas de vida
         </a>
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
@@ -50,6 +50,9 @@
 
                 {{-- Bloque 2: Evaluaciones de Entrevista --}}
                 @include('talentohumano::postulaciones.partials.entrevistas')
+            @elseif ($seguimiento)
+                {{-- Sin resultados (Gestor de TH): si presentó la prueba y sus entrevistas programadas (HU-032, HU-025B) --}}
+                @include('talentohumano::postulaciones.partials.seguimiento')
             @endif
 
             {{-- Bloque 3: Análisis y Concepto de Hoja de Vida --}}

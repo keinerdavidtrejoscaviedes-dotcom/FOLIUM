@@ -113,6 +113,7 @@
                                                         class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Modificar" aria-label="Modificar la designación de {{ $persona }}">
                                                     <i class="fas fa-pen" aria-hidden="true"></i></button>
                                                 <button type="button" data-abrir="#modal-reasignar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
+                                                        data-tipo="{{ $designacion->tipo }}" data-programa="{{ $designacion->program_id }}"
                                                         class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Reasignar" aria-label="Reasignar la designación de {{ $persona }}">
                                                     <i class="fas fa-right-left" aria-hidden="true"></i></button>
                                                 <button type="button" data-abrir="#modal-retirar" data-id="{{ $designacion->id }}" data-nombre="{{ $persona }}" data-funcion="{{ $designacion->nombreTipo() }}"
@@ -205,14 +206,22 @@
                     </div>
 
                     <fieldset>
-                        <legend class="mb-2 text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span></legend>
+                        <legend class="mb-2 text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span> <span class="font-normal text-slate-500">(una o varias)</span></legend>
+                        @php
+                            $marcadas = $errors->designar->any() ? (array) old('tipos', []) : [];
+                            $liderActual = $vigentes->firstWhere('tipo', 'lider_estrategia');
+                        @endphp
                         <div class="grid gap-2">
                             @foreach (Designacion::TIPOS as $tipo => $texto)
-                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D]">
-                                    <input type="radio" name="tipo" value="{{ $tipo }}" @checked(old('tipo', 'instructor_tecnico') === $tipo) class="mt-1 accent-[#064C3D]">
+                                @php $bloqueada = $tipo === 'lider_estrategia' && $liderActual; @endphp
+                                <label class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-[#E8F3EF]/50 has-[:checked]:ring-[#064C3D] {{ $bloqueada ? 'cursor-not-allowed bg-slate-50 opacity-60' : '' }}">
+                                    <input type="checkbox" name="tipos[]" value="{{ $tipo }}" @checked(!$bloqueada && in_array($tipo, $marcadas, true)) @disabled($bloqueada) class="mt-1 accent-[#064C3D]">
                                     <span class="flex-1">
                                         <span class="block text-sm font-semibold text-slate-700">{{ $texto }}</span>
                                         <span class="text-xs text-slate-500">{{ Designacion::DESCRIPCIONES[$tipo] }}</span>
+                                        @if ($bloqueada)
+                                            <span class="mt-1 block text-xs font-semibold text-amber-700"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Ya está asignada a {{ $nombre($liderActual->persona) }}. Retírela o reasígnela para cambiar de Líder.</span>
+                                        @endif
                                         @if ($tipo === 'instructor_tecnico')
                                             <select name="program_id" aria-label="Programa de formación" class="mt-2 {{ $campo }} {{ $error('designar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
                                                 <option value="">Programa de formación…</option>
@@ -226,7 +235,7 @@
                                 </label>
                             @endforeach
                         </div>
-                        @if ($error('designar', 'tipo')) <p class="mt-2 text-xs font-semibold text-red-600">{{ $error('designar', 'tipo') }}</p> @endif
+                        @if ($e = $error('designar', 'tipos') ?: $error('designar', 'tipo')) <p class="mt-2 text-xs font-semibold text-red-600">{{ $e }}</p> @endif
                     </fieldset>
 
                     <div>
@@ -292,18 +301,39 @@
                 @csrf
                 <input type="hidden" name="designacion_id" data-campo-id value="{{ old('designacion_id') }}">
                 <h2 id="titulo-reasignar" class="text-lg font-bold text-slate-900">Reasignar designación</h2>
-                <p class="text-sm text-slate-500">La función pasa a otro instructor sin cambiar el proceso. Quien la ejercía queda en el historial.</p>
+                <p class="text-sm text-slate-500">Cambie el instructor, la designación o ambos. La designación anterior queda en el historial.</p>
                 <div class="mt-4 rounded-2xl bg-[#E8F3EF]/60 px-4 py-3 text-sm">
                     <p class="font-semibold text-slate-800" data-campo-nombre></p>
                     <p class="text-xs text-slate-500" data-campo-funcion></p>
                 </div>
                 <div class="mt-4 space-y-4">
                     <div>
-                        <label for="reasignar-instructor" class="mb-1 block text-sm font-semibold text-slate-700">Nuevo instructor <span class="text-red-500">*</span></label>
-                        <input id="reasignar-instructor" list="lista-instructores" data-persona="#reasignar-persona" autocomplete="off" placeholder="Busca por nombre o documento…"
+                        <label for="reasignar-instructor" class="mb-1 block text-sm font-semibold text-slate-700">Nuevo instructor</label>
+                        <input id="reasignar-instructor" list="lista-instructores" data-persona="#reasignar-persona" autocomplete="off" placeholder="Déjelo vacío para mantener al mismo instructor"
+                               value="{{ ($i = $instructores->firstWhere('id', (int) old('person_id'))) && $errors->reasignar->any() ? $opcionInstructor($i) : '' }}"
                                class="{{ $campo }} {{ $error('reasignar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
-                        <input type="hidden" name="person_id" id="reasignar-persona">
+                        <input type="hidden" name="person_id" id="reasignar-persona" value="{{ $errors->reasignar->any() ? old('person_id') : '' }}">
                         @if ($error('reasignar', 'person_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'person_id') }}</p> @endif
+                    </div>
+                    <div>
+                        <label for="reasignar-tipo" class="mb-1 block text-sm font-semibold text-slate-700">Designación <span class="text-red-500">*</span></label>
+                        <select id="reasignar-tipo" name="tipo" data-valor-tipo class="{{ $campo }} {{ $error('reasignar', 'tipo') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                            @foreach (Designacion::TIPOS as $tipo => $texto)
+                                <option value="{{ $tipo }}">{{ $texto }}</option>
+                            @endforeach
+                        </select>
+                        <p data-aviso-lider class="mt-1 text-xs text-slate-500" hidden>Ya hay un Líder de la estrategia vigente: esa opción no está disponible.</p>
+                        @if ($error('reasignar', 'tipo')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'tipo') }}</p> @endif
+                    </div>
+                    <div data-programa-reasignar>
+                        <label for="reasignar-programa" class="mb-1 block text-sm font-semibold text-slate-700">Programa de formación <span class="text-red-500">*</span></label>
+                        <select id="reasignar-programa" name="program_id" data-valor-programa class="{{ $campo }} {{ $error('reasignar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">
+                            <option value="">Seleccione…</option>
+                            @foreach ($programas as $programa)
+                                <option value="{{ $programa->id }}">{{ $programa->name }} · SOFIA {{ $programa->sofia_code }}</option>
+                            @endforeach
+                        </select>
+                        @if ($error('reasignar', 'program_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'program_id') }}</p> @endif
                     </div>
                     <div>
                         <label for="reasignar-motivo" class="mb-1 block text-sm font-semibold text-slate-700">Motivo <span class="text-red-500">*</span></label>
@@ -343,8 +373,8 @@
             <dialog id="modal-bloqueado" aria-labelledby="titulo-bloqueado" class="m-auto w-[min(94vw,30rem)] rounded-3xl p-0 shadow-2xl backdrop:bg-slate-900/50" data-abrir-al-cargar>
                 <div class="p-6">
                     <span class="grid h-12 w-12 place-items-center rounded-2xl bg-amber-100 text-xl text-amber-600"><i class="fas fa-lock" aria-hidden="true"></i></span>
-                    <h2 id="titulo-bloqueado" class="mt-4 text-lg font-bold text-slate-900">No se puede retirar todavía</h2>
-                    <p class="mt-1 text-sm text-slate-600">{{ $bloqueo['nombre'] }} tiene pendientes en un proceso de selección en curso. Reasigna la designación o espera a que los complete.</p>
+                    <h2 id="titulo-bloqueado" class="mt-4 text-lg font-bold text-slate-900">No se puede retirar ni reasignar todavía</h2>
+                    <p class="mt-1 text-sm text-slate-600">{{ $bloqueo['nombre'] }} tiene pendientes en un proceso de selección en curso. Espera a que los complete para retirar o reasignar la designación.</p>
                     <ul class="mt-4 space-y-2">
                         @foreach ($bloqueo['lista'] as $pendiente)
                             <li class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-sm">
@@ -369,6 +399,35 @@
             <script>
                 (() => {
                     const opciones = new Map([...document.querySelectorAll('#lista-instructores option')].map((o) => [o.value, o.dataset.id]));
+
+                    // Reasignar: el programa solo aplica al instructor técnico y el Líder no se ofrece si ya hay uno vigente
+                    const reasignar = document.getElementById('modal-reasignar');
+                    if (reasignar) {
+                        const tipo = reasignar.querySelector('[name="tipo"]');
+                        const bloquePrograma = reasignar.querySelector('[data-programa-reasignar]');
+                        const opcionLider = tipo.querySelector('option[value="lider_estrategia"]');
+                        const hayLider = @json(!$sinLider);
+                        const actualizar = () => { bloquePrograma.hidden = tipo.value !== 'instructor_tecnico'; };
+                        tipo.addEventListener('change', actualizar);
+                        reasignar.addEventListener('ajustar', (e) => {
+                            const bloqueado = hayLider && e.detail.tipo !== 'lider_estrategia';
+                            opcionLider.disabled = bloqueado;
+                            reasignar.querySelector('[data-aviso-lider]').hidden = !bloqueado;
+                            @if ($errors->reasignar->any())
+                                if (e.detail.id === @json((string) old('designacion_id'))) {
+                                    tipo.value = @json(old('tipo'));
+                                    reasignar.querySelector('[name="program_id"]').value = @json((string) old('program_id'));
+                                }
+                            @endif
+                            actualizar();
+                        });
+                        new MutationObserver(() => {
+                            if (!reasignar.open) return;
+                            const id = reasignar.querySelector('[data-campo-id]').value;
+                            const fila = document.querySelector(`[data-abrir="#modal-reasignar"][data-id="${id}"]`);
+                            reasignar.dispatchEvent(new CustomEvent('ajustar', { detail: { id, tipo: fila?.dataset.tipo } }));
+                        }).observe(reasignar, { attributes: true, attributeFilter: ['open'] });
+                    }
 
                     // El texto elegido en la lista se convierte en el id de la persona
                     document.querySelectorAll('input[data-persona]').forEach((entrada) => {
