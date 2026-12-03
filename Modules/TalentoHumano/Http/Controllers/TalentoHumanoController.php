@@ -59,6 +59,14 @@ class TalentoHumanoController extends Controller
 
         $esInstructor = in_array('instructor', $tipos);
 
+        // Instructor técnico: su propio panel con sus entrevistas, su formato y el comité (SRS v1.5, 2.2 y 2.5)
+        if ($esInstructor) {
+            return view('talentohumano::panel-instructor', [
+                'user' => $user,
+                'secciones' => \Modules\TalentoHumano\Support\PanelInstructor::secciones($user),
+            ] + \Modules\TalentoHumano\Support\PanelInstructor::datos($user));
+        }
+
         // Cargar designaciones del usuario (RF-016)
         $designaciones = $user->person_id
             ? \Modules\TalentoHumano\Entities\Designacion::where('person_id', $user->person_id)
