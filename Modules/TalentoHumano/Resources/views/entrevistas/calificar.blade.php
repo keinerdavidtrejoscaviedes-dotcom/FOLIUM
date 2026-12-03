@@ -109,12 +109,16 @@
                                     <span class="text-[10px] font-bold uppercase text-slate-400">Pregunta {{ $idx + 1 }} · Máx: {{ (int)$preg->puntaje_maximo }} pts</span>
                                     <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ $preg->enunciado }}</p>
                                 </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <label class="text-xs font-semibold text-slate-500">Puntaje obtenido:</label>
-                                    <input type="number" name="{{ $base }}[{{ $preg->id }}]" min="0" max="{{ (float) $preg->puntaje_maximo }}" step="0.01" data-maximo="{{ (float) $preg->puntaje_maximo }}"
-                                           value="{{ $detallePuntaje }}" required
-                                           oninput="sumarTotal()"
-                                           class="input-nota w-20 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-center text-sm font-extrabold text-[#064C3D] focus:border-[#064C3D] focus:ring-1 focus:ring-[#34D399]">
+                                <div class="flex flex-col items-end gap-1 shrink-0">
+                                    <div class="flex items-center gap-2">
+                                        <label class="text-xs font-semibold text-slate-500">Puntaje obtenido:</label>
+                                        <input type="number" name="{{ $base }}[{{ $preg->id }}]" min="0" max="{{ (float) $preg->puntaje_maximo }}" step="0.01" data-maximo="{{ (float) $preg->puntaje_maximo }}"
+                                               value="{{ $detallePuntaje }}" required
+                                               oninput="limitarNota(this)"
+                                               class="input-nota w-20 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-center text-sm font-extrabold text-[#064C3D] focus:border-[#064C3D] focus:ring-1 focus:ring-[#34D399]">
+                                    </div>
+                                    {{-- Aviso cuando se intenta pasar del máximo de la pregunta --}}
+                                    <p class="msg-nota hidden text-[11px] font-semibold text-red-600"></p>
                                 </div>
                             </div>
                         @endforeach
@@ -177,6 +181,35 @@
                     bloque.querySelector('[data-concepto]').textContent = escala >= {{ $umbral }} ? 'Apto' : 'No apto';
                 });
             }
+
+            // Cada pregunta solo admite un puntaje entre 0 y el máximo que se le asignó en el formato
+            function limitarNota(input) {
+                const maximo = parseFloat(input.dataset.maximo) || 0;
+                const msg = input.closest('.flex-col').querySelector('.msg-nota');
+                const valor = parseFloat(input.value);
+                let aviso = '';
+
+                if (!isNaN(valor) && valor > maximo) {
+                    input.value = maximo;
+                    aviso = `Esta pregunta vale máximo ${maximo} pts`;
+                } else if (!isNaN(valor) && valor < 0) {
+                    input.value = 0;
+                    aviso = 'El puntaje no puede ser negativo';
+                }
+
+                if (aviso) {
+                    msg.textContent = aviso;
+                    msg.classList.remove('hidden');
+                    input.classList.add('border-red-400', 'ring-1', 'ring-red-300');
+                    clearTimeout(input._timer);
+                    input._timer = setTimeout(() => {
+                        msg.classList.add('hidden');
+                        input.classList.remove('border-red-400', 'ring-1', 'ring-red-300');
+                    }, 2500);
+                }
+                sumarTotal();
+            }
+
             document.addEventListener('DOMContentLoaded', sumarTotal);
         </script>
     @endpush

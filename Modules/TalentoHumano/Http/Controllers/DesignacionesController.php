@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\SICA\Entities\Program;
+use Modules\TalentoHumano\Entities\CargoActivado;
 use Modules\TalentoHumano\Entities\Designacion;
 use Modules\TalentoHumano\Entities\Fase;
 use Modules\TalentoHumano\Support\Auditoria;
@@ -21,7 +22,7 @@ class DesignacionesController extends Controller
     public function index(Request $request)
     {
         $vista = in_array($request->query('vista'), ['vigentes', 'historial', 'psicologos']) ? $request->query('vista') : 'vigentes';
-        $relaciones = ['persona', 'programa', 'fase', 'asignadaPor', 'retiradaPor'];
+        $relaciones = ['persona', 'programa', 'fase', 'asignadaPor', 'retiradaPor', 'cargosActivados.cargo'];
         $vigentes = Designacion::vigentes()->with($relaciones)->orderByRaw("FIELD(tipo, 'lider_estrategia', 'instructor_th', 'instructor_tecnico')")->latest('id')->get();
         $instructores = Instructores::designables();
 
@@ -34,6 +35,7 @@ class DesignacionesController extends Controller
             'correos' => $instructores->pluck('correo', 'id'),
             'programas' => $this->programas(),
             'fase' => Fase::actual(),
+            'cargosFase' => $this->cargosFase(),
             'conteo' => $vigentes->countBy('tipo'),
         ]);
     }
@@ -67,6 +69,9 @@ class DesignacionesController extends Controller
                     'fase_id' => $fase?->id,
                     'asignada_por' => auth()->user()->person_id,
                 ]);
+                if ($tipo === 'instructor_tecnico') {
+                    $designacion->cargosActivados()->sync($datos['cargos'] ?? []);
+                }
                 Auditoria::registrar('designacion_asignada', $designacion, [], $this->instantanea($designacion));
             }
         });
@@ -129,6 +134,10 @@ class DesignacionesController extends Controller
                 'fase_id' => $designacion->fase_id,
                 'asignada_por' => auth()->user()->person_id,
             ]);
+            // Si sigue siendo instructor técnico, los cargos de la fase pasan a la nueva designación
+            if ($datos['tipo'] === 'instructor_tecnico' && $designacion->tipo === 'instructor_tecnico') {
+                $nueva->cargosActivados()->sync($designacion->cargosActivados()->pluck('th_cargos_activados.id'));
+            }
             $cambio = $persona !== (int) $designacion->person_id ? 'Reasignada a ' . $this->nombre($nueva) : 'Cambiada a ' . $nueva->nombreTipo();
             $this->retirarDesignacion($designacion, $cambio . ': ' . $datos['motivo']);
             Auditoria::registrar('designacion_reasignada', $nueva, $this->instantanea($designacion), $this->instantanea($nueva));
@@ -150,23 +159,38 @@ class DesignacionesController extends Controller
         $datos = $request->validateWithBag('modificar', [
             'vigencia' => ['required', Rule::in(Fase::actual() ? ['indefinida', 'fase'] : ['indefinida'])],
             'program_id' => [$tecnico ? 'required' : 'nullable', Rule::in($this->programas()->pluck('id'))],
+            'cargos' => ['nullable', 'array'],
+            'cargos.*' => ['integer', Rule::in($this->cargosFase()->pluck('id'))],
         ], [
             'required' => 'Este campo es obligatorio',
             'program_id.required' => 'Indique el programa de formación del instructor técnico',
             'program_id.in' => 'Seleccione un programa de formación de la lista',
             'vigencia.in' => 'No hay una fase en curso: la vigencia debe ser indefinida',
+            'cargos.*.in' => 'Seleccione cargos activados de la fase actual',
         ]);
 
         $nuevos = [
             'fase_id' => $datos['vigencia'] === 'fase' ? Fase::actual()->id : null,
             'program_id' => $tecnico ? (int) $datos['program_id'] : null,
         ];
-        if ($nuevos['fase_id'] == $designacion->fase_id && $nuevos['program_id'] == $designacion->program_id) {
+        // Solo se cambian los cargos de la fase actual; los vínculos de fases anteriores se conservan como historial
+        $idsFase = $this->cargosFase()->pluck('id')->map(fn ($id) => (int) $id);
+        $cargosAntes = $designacion->cargosActivados()->pluck('th_cargos_activados.id')->map(fn ($id) => (int) $id);
+        $cargosNuevos = $tecnico ? collect($datos['cargos'] ?? [])->map(fn ($id) => (int) $id) : collect();
+        $cargosFinales = $cargosAntes->diff($idsFase)->merge($cargosNuevos)->unique()->sort()->values();
+        $cambianCargos = $tecnico && $cargosFinales->all() != $cargosAntes->sort()->values()->all();
+
+        if ($nuevos['fase_id'] == $designacion->fase_id && $nuevos['program_id'] == $designacion->program_id && !$cambianCargos) {
             return back()->with('info', 'No se detectaron cambios');
         }
 
         $antes = $this->instantanea($designacion);
-        $designacion->update($nuevos);
+        DB::transaction(function () use ($designacion, $nuevos, $tecnico, $cargosFinales) {
+            $designacion->update($nuevos);
+            if ($tecnico) {
+                $designacion->cargosActivados()->sync($cargosFinales->all());
+            }
+        });
         Auditoria::registrar('designacion_modificada', $designacion, $antes, $this->instantanea($designacion->fresh()));
 
         return back()->with('success', 'Designación actualizada correctamente');
@@ -219,8 +243,11 @@ class DesignacionesController extends Controller
             'tipos.*' => [Rule::in(array_keys(Designacion::TIPOS))],
             'program_id' => [Rule::requiredIf(in_array('instructor_tecnico', (array) $request->input('tipos'), true)), 'nullable', Rule::in($this->programas()->pluck('id'))],
             'vigencia' => ['required', Rule::in(Fase::actual() ? ['indefinida', 'fase'] : ['indefinida'])],
+            'cargos' => ['nullable', 'array'],
+            'cargos.*' => ['integer', Rule::in($this->cargosFase()->pluck('id'))],
         ], [
             'required' => 'Este campo es obligatorio',
+            'cargos.*.in' => 'Seleccione cargos activados de la fase actual',
             'tipos.required' => 'Marque al menos una designación',
             'tipos.min' => 'Marque al menos una designación',
             'tipos.*.in' => 'Seleccione una designación de la lista',
@@ -229,6 +256,18 @@ class DesignacionesController extends Controller
             'person_id.integer' => 'Seleccione un instructor de la lista',
             'vigencia.in' => 'No hay una fase en curso: la vigencia debe ser indefinida',
         ]);
+    }
+
+    /**
+     * Cargos activados en la fase actual: los que se le pueden vincular a un instructor técnico.
+     */
+    private function cargosFase()
+    {
+        $fase = Fase::actual();
+
+        return $fase
+            ? CargoActivado::with('cargo')->where('fase_id', $fase->id)->get()->sortBy(fn ($c) => $c->cargo?->nombre)->values()
+            : collect();
     }
 
     /**
@@ -248,12 +287,13 @@ class DesignacionesController extends Controller
 
     private function instantanea(Designacion $designacion): array
     {
-        $designacion->load(['persona', 'programa', 'fase']);
+        $designacion->load(['persona', 'programa', 'fase', 'cargosActivados.cargo']);
 
         return [
             'instructor' => $this->nombre($designacion),
             'designacion' => $designacion->nombreTipo(),
             'programa' => $designacion->programa?->name,
+            'cargos' => $designacion->cargosDeFase()->map(fn ($c) => $c->cargo?->nombre)->filter()->implode(', ') ?: null,
             'vigencia' => $designacion->fase?->nombre() ?? 'Indefinida',
             'fecha_retiro' => $designacion->fecha_retiro?->toDateString(),
             'motivo_retiro' => $designacion->motivo_retiro,
