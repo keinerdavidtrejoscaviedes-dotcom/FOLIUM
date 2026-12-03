@@ -8,11 +8,11 @@
     $tipo = $pregunta['tipo'] ?? 'seleccion';
     $opciones = is_array($pregunta['opciones'] ?? null) && ($pregunta['opciones'] ?? []) ? $pregunta['opciones'] : [[], []];
     $errorOpciones = $errors->has("preguntas.$i.opciones");
-    $claseCampo = 'rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#064C3D]';
+    $claseCampo = 'rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#001A29]';
 @endphp
 <fieldset class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200" data-pregunta data-indice="{{ $i }}">
     <div class="flex items-center justify-between gap-3">
-        <legend class="font-bold text-[#064C3D]">Pregunta <span data-numero>{{ $numero }}</span></legend>
+        <legend class="font-bold text-[#001A29]">Pregunta <span data-numero>{{ $numero }}</span></legend>
         <button type="button" data-accion="quitar-pregunta" class="rounded-full px-3 py-1.5 text-sm font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600">
             <i class="fas fa-trash-can" aria-hidden="true"></i> Quitar
         </button>
@@ -44,7 +44,7 @@
                 @include('talentohumano::pruebas._opcion', ['i' => $i, 'j' => $j, 'opcion' => $opcion])
             @endforeach
         </div>
-        <button type="button" data-accion="agregar-opcion" class="mt-3 text-sm font-semibold text-[#064C3D] hover:underline">
+        <button type="button" data-accion="agregar-opcion" class="mt-3 text-sm font-semibold text-[#001A29] hover:underline">
             <i class="fas fa-plus" aria-hidden="true"></i> Agregar opción
         </button>
     </div>
@@ -94,7 +94,7 @@
         <label class="block text-sm">
             <span class="font-semibold text-slate-700">{{ empty($pregunta['imagen_actual']) ? 'Imagen (opcional)' : 'Reemplazar imagen' }}</span>
             <input type="file" name="preguntas[{{ $i }}][imagen]" accept="image/*" data-imagen
-                   @class(['mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#E8F3EF] file:px-4 file:py-1.5 file:font-semibold file:text-[#064C3D]', 'text-red-600' => $errors->has("preguntas.$i.imagen")])>
+                   @class(['mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#E9F5E1] file:px-4 file:py-1.5 file:font-semibold file:text-[#001A29]', 'text-red-600' => $errors->has("preguntas.$i.imagen")])>
         </label>
     </div>
 </fieldset>

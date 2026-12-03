@@ -11,7 +11,7 @@
             <article class="flex flex-col rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#064C3D]">{{ $empalme->acta?->contenido['codigo'] ?? 'Acta de recibimiento' }}</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#001A29]">{{ $empalme->acta?->contenido['codigo'] ?? 'Acta de recibimiento' }}</p>
                         <h2 class="text-lg font-extrabold text-slate-900">{{ $empalme->cargo?->nombre }}</h2>
                         <p class="text-xs text-slate-500">{{ $empalme->fase?->nombre() }} · Firma como <strong>{{ $item->rol }}</strong></p>
                     </div>
@@ -32,14 +32,14 @@
 
                 <div class="mt-5">
                     @if ($item->firmada)
-                        <p class="rounded-2xl bg-[#E8F3EF] p-3 text-center text-xs font-bold text-[#064C3D]"><i class="fas fa-lock mr-1" aria-hidden="true"></i> Ya firmó esta acta</p>
+                        <p class="rounded-2xl bg-[#E9F5E1] p-3 text-center text-xs font-bold text-[#001A29]"><i class="fas fa-lock mr-1" aria-hidden="true"></i> Ya firmó esta acta</p>
                     @elseif ($item->faltanAprendices)
                         <p class="rounded-2xl bg-slate-50 p-3 text-center text-xs text-slate-500">Podrá firmar cuando firmen los aprendices del empalme ({{ $item->faltanAprendices }} pendientes).</p>
                     @else
                         <form method="POST" action="{{ route('talentohumano.actas-firma.firmar', $empalme->id) }}"
                               onsubmit="return confirm(@js('¿Firmar el acta de recibimiento del cargo ' . $empalme->cargo?->nombre . ' como ' . $item->rol . '?'))">
                             @csrf
-                            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full bg-[#064C3D] px-4 py-3 text-sm font-bold text-white hover:bg-[#043A2F]">
+                            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-4 py-3 text-sm font-bold text-white hover:bg-[#00131E]">
                                 <i class="fas fa-signature text-emerald-300" aria-hidden="true"></i> Firmar acta como {{ $item->rol }}
                             </button>
                         </form>

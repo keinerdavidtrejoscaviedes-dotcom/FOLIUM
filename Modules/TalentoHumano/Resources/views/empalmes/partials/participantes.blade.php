@@ -1,6 +1,6 @@
 {{-- Bloque: Participantes del Empalme (Saliente, Receptor y Acompañamiento de Instructor) --}}
 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-    <h2 class="font-bold text-[#064C3D] text-base mb-4 flex items-center justify-between">
+    <h2 class="font-bold text-[#001A29] text-base mb-4 flex items-center justify-between">
         <span class="flex items-center gap-2">
             <i class="fas fa-users text-emerald-600"></i>
             <span>Participantes del proceso</span>
@@ -41,7 +41,7 @@
         {{-- Aprendiz Receptor --}}
         <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
             <div class="flex items-center justify-between mb-2">
-                <span class="rounded-full bg-[#064C3D] px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                <span class="rounded-full bg-[#001A29] px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
                     Receptor (Fase 36)
                 </span>
                 @php

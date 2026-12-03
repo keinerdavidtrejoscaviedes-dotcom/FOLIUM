@@ -1,6 +1,6 @@
 <x-talentohumano::layouts.aprendiz title="Prueba psicotécnica" activo="prueba" :p="$p">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Prueba psicotécnica</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Prueba psicotécnica</h1>
         <p class="mt-1 text-sm text-slate-600">Es requisito para que te citen a entrevista. No verás tu puntaje.</p>
     </div>
 
@@ -24,10 +24,10 @@
             @php $total = count($preguntas); $respondidas = collect($preguntas)->filter(fn ($pr) => filled($respuestas[$pr['id']] ?? null))->count(); @endphp
             <div class="sticky top-16 z-30 mb-5 rounded-2xl bg-white/95 p-4 shadow-sm ring-1 ring-slate-200/70 backdrop-blur">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <p class="font-bold text-[#064C3D]">{{ $titulo }}</p>
+                    <p class="font-bold text-[#001A29]">{{ $titulo }}</p>
                     <p class="text-slate-600"><span id="respondidas">{{ $respondidas }}</span> de {{ $total }} respondidas · plazo hasta el {{ \Illuminate\Support\Carbon::parse($aplicacion->fecha_limite)->format('d/m/Y') }}</p>
                 </div>
-                <div class="mt-2 h-2 rounded-full bg-slate-100"><div id="barra" class="h-2 rounded-full bg-[#34D399] transition-all" style="width: {{ $total ? round($respondidas * 100 / $total) : 0 }}%"></div></div>
+                <div class="mt-2 h-2 rounded-full bg-slate-100"><div id="barra" class="h-2 rounded-full bg-[#62E31D] transition-all" style="width: {{ $total ? round($respondidas * 100 / $total) : 0 }}%"></div></div>
                 <p id="guardado" class="mt-1 text-xs text-slate-500" aria-live="polite">Tus respuestas se guardan automáticamente.</p>
             </div>
 
@@ -47,8 +47,8 @@
                             @if ($pregunta['tipo'] === 'seleccion')
                                 <div class="space-y-2">
                                     @foreach ($pregunta['opciones'] as $i => $opcion)
-                                        <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 p-3 text-sm has-[:checked]:border-[#064C3D] has-[:checked]:bg-[#E8F3EF]">
-                                            <input type="radio" name="respuestas[{{ $pregunta['id'] }}]" value="{{ $i }}" @checked((string) $valor === (string) $i) class="h-4 w-4 accent-[#064C3D]"> {{ $opcion['texto'] }}
+                                        <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 p-3 text-sm has-[:checked]:border-[#001A29] has-[:checked]:bg-[#E9F5E1]">
+                                            <input type="radio" name="respuestas[{{ $pregunta['id'] }}]" value="{{ $i }}" @checked((string) $valor === (string) $i) class="h-4 w-4 accent-[#001A29]"> {{ $opcion['texto'] }}
                                         </label>
                                     @endforeach
                                 </div>
@@ -56,7 +56,7 @@
                                 @php $min = $pregunta['opciones']['min'] ?? 1; $max = $pregunta['opciones']['max'] ?? 5; @endphp
                                 <div class="flex flex-wrap gap-2">
                                     @for ($v = $min; $v <= $max; $v++)
-                                        <label class="grid h-11 min-w-11 cursor-pointer place-items-center rounded-xl border border-slate-200 px-3 text-sm font-semibold has-[:checked]:border-[#064C3D] has-[:checked]:bg-[#064C3D] has-[:checked]:text-white">
+                                        <label class="grid h-11 min-w-11 cursor-pointer place-items-center rounded-xl border border-slate-200 px-3 text-sm font-semibold has-[:checked]:border-[#001A29] has-[:checked]:bg-[#001A29] has-[:checked]:text-white">
                                             <input type="radio" name="respuestas[{{ $pregunta['id'] }}]" value="{{ $v }}" @checked((string) $valor === (string) $v) class="sr-only"> {{ $v }}
                                         </label>
                                     @endfor
@@ -64,14 +64,14 @@
                                 <p class="mt-1 flex justify-between text-xs text-slate-400"><span>{{ $min }} = Nunca o totalmente en desacuerdo</span><span>{{ $max }} = Siempre o totalmente de acuerdo</span></p>
                             @else
                                 <label for="abierta-{{ $pregunta['id'] }}" class="sr-only">Tu respuesta</label>
-                                <textarea id="abierta-{{ $pregunta['id'] }}" name="respuestas[{{ $pregunta['id'] }}]" rows="4" maxlength="5000" class="w-full rounded-2xl border border-slate-200 p-3 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40">{{ $valor }}</textarea>
+                                <textarea id="abierta-{{ $pregunta['id'] }}" name="respuestas[{{ $pregunta['id'] }}]" rows="4" maxlength="5000" class="w-full rounded-2xl border border-slate-200 p-3 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40">{{ $valor }}</textarea>
                             @endif
                         </div>
                     </fieldset>
                 @endforeach
 
                 <div class="flex justify-end">
-                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F]"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar prueba</button>
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar prueba</button>
                 </div>
             </form>
 

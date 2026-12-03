@@ -36,7 +36,7 @@
                     <span class="sr-only">Buscar ficha</span>
                     <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
                     <input type="search" id="buscar" placeholder="Buscar por número de ficha o programa"
-                           class="w-full rounded-full border-0 py-2 pl-9 pr-4 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#064C3D]">
+                           class="w-full rounded-full border-0 py-2 pl-9 pr-4 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#001A29]">
                 </label>
                 <p class="text-sm text-slate-600"><strong id="contador">{{ count($marcadas) }}</strong> fichas marcadas</p>
             </div>
@@ -59,7 +59,7 @@
                             <tr class="hover:bg-slate-50/60" data-fila data-busqueda="{{ mb_strtolower($ficha->code . ' ' . $ficha->programa) }}">
                                 <td class="px-4 py-3">
                                     <input type="checkbox" name="fichas[]" value="{{ $ficha->id }}" id="ficha-{{ $ficha->id }}"
-                                           class="h-4 w-4 rounded border-slate-300 text-[#064C3D] focus:ring-[#064C3D]"
+                                           class="h-4 w-4 rounded border-slate-300 text-[#001A29] focus:ring-[#001A29]"
                                            @checked(in_array($ficha->id, $marcadas)) @disabled($bloqueada)>
                                 </td>
                                 <td class="px-4 py-3 font-bold text-slate-900"><label for="ficha-{{ $ficha->id }}">{{ $ficha->code }}</label></td>
@@ -75,7 +75,7 @@
                                                         <option value="{{ $programa->id }}">{{ $programa->name }}</option>
                                                     @endforeach
                                                 </select>
-                                                <button type="submit" form="datos-ficha-{{ $ficha->id }}" class="rounded-lg bg-[#064C3D] px-2 py-1 text-xs font-semibold text-white">Guardar</button>
+                                                <button type="submit" form="datos-ficha-{{ $ficha->id }}" class="rounded-lg bg-[#001A29] px-2 py-1 text-xs font-semibold text-white">Guardar</button>
                                             </span>
                                         @endunless
                                     @else
@@ -90,7 +90,7 @@
                                         @unless ($bloqueada || $soloConsulta || $ficha->sin_programa)
                                             <span class="mt-1 flex gap-1">
                                                 <input form="datos-ficha-{{ $ficha->id }}" type="number" name="trimestre" min="1" max="{{ $ficha->quarter_number ?: 8 }}" placeholder="N.º" aria-label="Trimestre de la ficha {{ $ficha->code }}" class="w-16 rounded-lg border-0 px-2 py-1 text-xs ring-1 ring-amber-300">
-                                                <button type="submit" form="datos-ficha-{{ $ficha->id }}" class="rounded-lg bg-[#064C3D] px-2 py-1 text-xs font-semibold text-white">Guardar</button>
+                                                <button type="submit" form="datos-ficha-{{ $ficha->id }}" class="rounded-lg bg-[#001A29] px-2 py-1 text-xs font-semibold text-white">Guardar</button>
                                             </span>
                                         @endunless
                                     @else
@@ -101,7 +101,7 @@
                                 <td class="px-4 py-3">{{ $ficha->start_date ? \Illuminate\Support\Carbon::parse($ficha->start_date)->format('d/m/Y') : '—' }}</td>
                                 <td class="px-4 py-3">{{ $ficha->aprendices }}</td>
                                 <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('talentohumano.fases.fichas.aprendices', [$fase->id, $ficha->id]) }}" class="whitespace-nowrap font-semibold text-[#064C3D] hover:underline">
+                                    <a href="{{ route('talentohumano.fases.fichas.aprendices', [$fase->id, $ficha->id]) }}" class="whitespace-nowrap font-semibold text-[#001A29] hover:underline">
                                         Ver aprendices
                                     </a>
                                 </td>
@@ -117,7 +117,7 @@
 
             @unless ($bloqueada || $soloConsulta)
                 <div class="mt-6 flex justify-end">
-                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                         <i class="fas fa-check" aria-hidden="true"></i> Confirmar selección
                     </button>
                 </div>

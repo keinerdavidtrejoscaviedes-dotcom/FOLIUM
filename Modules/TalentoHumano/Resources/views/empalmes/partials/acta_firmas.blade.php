@@ -10,10 +10,10 @@
         + collect($externos)->filter(fn ($e) => $e['firma'])->count();
     $faltanAprendices = array_diff(array_keys($aprendicesFirmantes), $firmas->pluck('person_id')->all());
 @endphp
-<section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 border-t-4 border-[#064C3D]">
+<section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 border-t-4 border-[#001A29]">
     <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#064C3D]">Acta de Recibimiento</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#001A29]">Acta de Recibimiento</span>
             <p class="font-extrabold text-slate-800 text-sm mt-0.5">
                 {{ $acta->contenido['codigo'] ?? ('ACT-REC-' . str_pad($empalme->id, 3, '0', STR_PAD_LEFT)) }}
             </p>
@@ -81,7 +81,7 @@
     @if ($miRolExterno)
         <div class="mt-6">
             @if ($externos[$miRolExterno]['firma'])
-                <div class="rounded-2xl bg-[#E8F3EF] p-3 text-center text-xs font-bold text-[#064C3D] flex items-center justify-center gap-2">
+                <div class="rounded-2xl bg-[#E9F5E1] p-3 text-center text-xs font-bold text-[#001A29] flex items-center justify-center gap-2">
                     <i class="fas fa-lock" aria-hidden="true"></i>
                     <span>Ya firmaste como {{ $externos[$miRolExterno]['rol'] }}</span>
                 </div>
@@ -91,7 +91,7 @@
                 <form action="{{ route('talentohumano.empalmes.firmar', $empalme->id) }}" method="POST">
                     @csrf
                     <button type="submit"
-                            class="w-full rounded-full bg-[#064C3D] hover:bg-[#043A2F] text-white px-4 py-3 text-xs font-extrabold shadow-md shadow-[#064C3D]/20 transition flex items-center justify-center gap-2">
+                            class="w-full rounded-full bg-[#001A29] hover:bg-[#00131E] text-white px-4 py-3 text-xs font-extrabold shadow-md shadow-[#001A29]/20 transition flex items-center justify-center gap-2">
                         <i class="fas fa-signature text-emerald-300" aria-hidden="true"></i>
                         <span>Firmar acta como {{ $externos[$miRolExterno]['rol'] }}</span>
                     </button>

@@ -35,7 +35,7 @@
                 <span class="text-sm font-semibold text-slate-700">Título de la prueba</span>
                 <input type="text" name="titulo" value="{{ old('titulo', $prueba->titulo ?? '') }}" required maxlength="255"
                        placeholder="Por ejemplo: Prueba psicotécnica fase 49"
-                       @class(['mt-1 w-full rounded-xl border-0 px-3 py-2 ring-1 focus:ring-2 focus:ring-[#064C3D]', 'ring-red-400' => $errors->has('titulo'), 'ring-slate-300' => !$errors->has('titulo')])>
+                       @class(['mt-1 w-full rounded-xl border-0 px-3 py-2 ring-1 focus:ring-2 focus:ring-[#001A29]', 'ring-red-400' => $errors->has('titulo'), 'ring-slate-300' => !$errors->has('titulo')])>
             </label>
         </div>
 
@@ -46,14 +46,14 @@
         </div>
 
         <button type="button" data-accion="agregar-pregunta"
-                class="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 py-4 text-sm font-semibold text-[#064C3D] hover:border-[#34D399] hover:bg-white">
+                class="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 py-4 text-sm font-semibold text-[#001A29] hover:border-[#62E31D] hover:bg-white">
             <i class="fas fa-plus" aria-hidden="true"></i> Agregar pregunta
         </button>
 
         <div class="mt-8 flex flex-wrap justify-end gap-3">
             <a href="{{ $prueba ? route('talentohumano.pruebas.show', $prueba->id) : route('talentohumano.pruebas.index') }}"
                class="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">Cancelar</a>
-            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar
             </button>
         </div>

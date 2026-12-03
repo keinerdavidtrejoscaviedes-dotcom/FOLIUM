@@ -2,7 +2,7 @@
     {{-- Breadcrumbs y Volver --}}
     <div class="mb-6">
         <a href="{{ route('talentohumano.seleccion.index') }}"
-           class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:text-[#064C3D] hover:underline mb-3">
+           class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:text-[#001A29] hover:underline mb-3">
             <i class="fas fa-arrow-left"></i> Aprobaciones pendientes
         </a>
         <div class="flex flex-wrap items-end justify-between gap-4">
@@ -10,7 +10,7 @@
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
                     Propuesta de selección · {{ $convocatoria->fase?->nombre_completo }}
                 </p>
-                <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+                <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                     {{ $cargo->nombre }}
                 </h1>
             </div>

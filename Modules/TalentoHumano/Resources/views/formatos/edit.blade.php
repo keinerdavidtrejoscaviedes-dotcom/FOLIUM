@@ -5,13 +5,13 @@
     }
     $siguiente = max(array_map('intval', array_keys($preguntas))) + 1;
     $nombreTipo = $tipo === 'entrevista_psicologica' ? 'psicológica' : 'técnica';
-    $claseCampo = 'rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#064C3D]';
+    $claseCampo = 'rounded-xl border-0 px-3 py-2 text-sm ring-1 focus:ring-2 focus:ring-[#001A29]';
 @endphp
 <x-talentohumano::layouts.master title="Mi formato de entrevista">
     <x-talentohumano::encabezado titulo="Mi formato de entrevista {{ $nombreTipo }}" :volver="route('talentohumano.panel')" hu="HU-040 · RF-009"
         subtitulo="Sus propias preguntas, cada una con su puntaje. Se usarán solo en las entrevistas que usted califique; al calificar, el puntaje se lleva a una escala de 0 a 100.">
         <a href="{{ route('talentohumano.formato.edit', ['base' => 1]) }}"
-           class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-slate-300 hover:bg-slate-50"
+           class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-slate-300 hover:bg-slate-50"
            @if ($formato) onclick="return confirm('Los ítems base reemplazarán las preguntas del editor (no se guarda nada hasta que presione Guardar). ¿Continuar?')" @endif>
             <i class="fas fa-list-check" aria-hidden="true"></i> Cargar ítems base
         </a>
@@ -33,7 +33,7 @@
     @endif
 
     @if ($cargoBase)
-        <div class="mb-6 rounded-2xl bg-[#E8F3EF] p-4 text-sm text-[#064C3D]">
+        <div class="mb-6 rounded-2xl bg-[#E9F5E1] p-4 text-sm text-[#001A29]">
             <i class="fas fa-circle-info mr-1" aria-hidden="true"></i>
             Se cargaron los ítems base de la entrevista {{ $nombreTipo }}. Puede editarlos o eliminarlos; presione <strong>Guardar</strong> para conservarlos.
         </div>
@@ -66,7 +66,7 @@
                 @endforeach
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-4 py-3">
-                <button type="button" data-accion="agregar" class="text-sm font-semibold text-[#064C3D] hover:underline">
+                <button type="button" data-accion="agregar" class="text-sm font-semibold text-[#001A29] hover:underline">
                     <i class="fas fa-plus" aria-hidden="true"></i> Agregar pregunta
                 </button>
                 <p class="text-sm text-slate-600">Puntaje total: <strong id="total">0</strong></p>
@@ -74,7 +74,7 @@
         </div>
 
         <div class="mt-8 flex justify-end">
-            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar
             </button>
         </div>

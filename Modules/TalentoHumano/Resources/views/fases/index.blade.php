@@ -1,6 +1,6 @@
 @use('Modules\TalentoHumano\Http\Controllers\FaseController')
 @php
-    $claseCampo = 'mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#064C3D]';
+    $claseCampo = 'mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#001A29]';
 @endphp
 <x-talentohumano::layouts.master title="Fases">
     <x-talentohumano::encabezado titulo="Fases de SENA Empresa" :volver="route('talentohumano.panel')" hu="RF-018 · RF-001 · RF-003"
@@ -43,12 +43,12 @@
                             <td class="px-4 py-3">{{ $fase->cargos }}</td>
                             <td class="px-4 py-3 text-right">
                                 <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('talentohumano.fases.show', $fase->id) }}" class="whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-[#064C3D] hover:bg-[#E8F3EF]">
+                                    <a href="{{ route('talentohumano.fases.show', $fase->id) }}" class="whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-[#001A29] hover:bg-[#E9F5E1]">
                                         Abrir <i class="fas fa-arrow-right" aria-hidden="true"></i>
                                     </a>
                                     @if ($puedeGestionar)
                                         <button type="button" onclick="document.getElementById('editar-fase-{{ $fase->id }}').toggleAttribute('hidden')"
-                                                class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#064C3D]" title="Editar" aria-label="Editar la Fase {{ $fase->numero }}">
+                                                class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#001A29]" title="Editar" aria-label="Editar la Fase {{ $fase->numero }}">
                                             <i class="fas fa-pen" aria-hidden="true"></i>
                                         </button>
                                         @if (empty($bloqueos[$fase->id]))
@@ -89,7 +89,7 @@
                                             <span class="text-xs font-semibold text-slate-700">Fecha de fin</span>
                                             <input type="date" name="fecha_fin" required value="{{ $bolsa->any() ? old('fecha_fin') : $fase->fecha_fin }}" min="{{ ($fase->fecha_fin ? min(today(), \Illuminate\Support\Carbon::parse($fase->fecha_fin)->startOfDay()) : today())->format('Y-m-d') }}" class="{{ $claseCampo }} {{ $bolsa->has('fecha_fin') ? 'ring-red-400' : '' }}">
                                         </label>
-                                        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                                        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#001A29] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">
                                             <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar cambios
                                         </button>
                                     </form>
@@ -115,7 +115,7 @@
         @if ($puedeGestionar)
         <form method="POST" action="{{ route('talentohumano.fases.store') }}" class="h-fit rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
             @csrf
-            <h2 class="font-bold text-[#064C3D]">Registrar fase</h2>
+            <h2 class="font-bold text-[#001A29]">Registrar fase</h2>
             <p class="mt-1 text-xs text-slate-500">Las fases se identifican por su número (por ejemplo, la fase 49). Sus fechas no pueden cruzarse con las de otra fase.</p>
 
             <label class="mt-4 block">
@@ -131,7 +131,7 @@
                 <input type="date" name="fecha_fin" value="{{ old('fecha_fin') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }}">
             </label>
 
-            <button type="submit" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+            <button type="submit" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-plus" aria-hidden="true"></i> Registrar fase
             </button>
         </form>

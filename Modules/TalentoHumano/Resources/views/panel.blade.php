@@ -5,7 +5,7 @@
         <i class="fas fa-leaf absolute -right-8 -top-6 -z-10 rotate-12 text-[11rem] text-white/5" aria-hidden="true"></i>
 
         <div class="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-            <p class="entrada text-sm font-semibold uppercase tracking-[.2em] text-[#34D399]">FOLIUM · Talento Humano</p>
+            <p class="entrada text-sm font-semibold uppercase tracking-[.2em] text-[#62E31D]">FOLIUM · Talento Humano</p>
             <h1 class="entrada mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" style="animation-delay: 60ms">
                 Hola, {{ $user->person->first_name ?? $user->full_name }}
             </h1>
@@ -17,13 +17,13 @@
             <div class="entrada mt-5 flex flex-wrap gap-2" style="animation-delay: 180ms">
                 @foreach ($roles as $rol)
                     <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">
-                        <i class="fas fa-id-badge text-[#34D399]" aria-hidden="true"></i> {{ $rol }}
+                        <i class="fas fa-id-badge text-[#62E31D]" aria-hidden="true"></i> {{ $rol }}
                     </span>
                 @endforeach
 
                 @foreach ($designaciones as $desig)
                     <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">
-                        <i class="fas fa-user-tag text-[#34D399]" aria-hidden="true"></i> {{ $desig }}
+                        <i class="fas fa-user-tag text-[#62E31D]" aria-hidden="true"></i> {{ $desig }}
                         <span class="font-normal text-emerald-100/80">· designación</span>
                     </span>
                 @endforeach
@@ -42,11 +42,11 @@
         @endforeach
 
         @if ($secciones->isEmpty())
-            <div class="entrada rounded-3xl bg-white p-8 text-center shadow-xl shadow-[#064C3D]/10 ring-1 ring-slate-200/70 sm:p-12">
-                <span class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#E8F3EF] text-2xl text-[#064C3D]">
+            <div class="entrada rounded-3xl bg-white p-8 text-center shadow-xl shadow-[#001A29]/10 ring-1 ring-slate-200/70 sm:p-12">
+                <span class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#E9F5E1] text-2xl text-[#001A29]">
                     <i class="fas fa-user-lock" aria-hidden="true"></i>
                 </span>
-                <h2 class="mt-5 text-xl font-bold text-[#064C3D]">Aún no tienes un rol en Talento Humano</h2>
+                <h2 class="mt-5 text-xl font-bold text-[#001A29]">Aún no tienes un rol en Talento Humano</h2>
                 <p class="mx-auto mt-2 max-w-md text-slate-600">
                     Para usar FOLIUM, solicita al instructor líder de SENA Empresa que te asigne un rol en la aplicación Talento Humano.
                 </p>
@@ -64,14 +64,14 @@
                            class="folium-module-card entrada group"
                            style="animation-delay: {{ 200 + $loop->index * 60 }}ms">
                             <div class="flex items-start justify-between gap-3">
-                                <span class="folium-module-icon group-hover:bg-[#064C3D] group-hover:text-[#34D399] transition duration-300">
+                                <span class="folium-module-icon group-hover:bg-[#001A29] group-hover:text-[#62E31D] transition duration-300">
                                     <i class="fas {{ $seccion['icono'] }}" aria-hidden="true"></i>
                                 </span>
                                 <span class="folium-badge folium-badge-success">
                                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Entrar
                                 </span>
                             </div>
-                            <h2 class="folium-module-title group-hover:text-[#064C3D] transition">{{ $seccion['titulo'] }}</h2>
+                            <h2 class="folium-module-title group-hover:text-[#001A29] transition">{{ $seccion['titulo'] }}</h2>
                             <p class="folium-module-desc">{{ $seccion['texto'] }}</p>
                         </a>
                     @else
@@ -93,7 +93,7 @@
         @endif
 
         <p class="mt-10 text-center text-sm text-slate-500">
-            <a href="{{ route('talentohumano.index') }}" class="font-semibold text-[#064C3D] hover:underline">
+            <a href="{{ route('talentohumano.index') }}" class="font-semibold text-[#001A29] hover:underline">
                 <i class="fas fa-seedling mr-1" aria-hidden="true"></i> Ver la presentación de FOLIUM
             </a>
         </p>

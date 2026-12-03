@@ -83,10 +83,10 @@
         <script>document.documentElement.classList.add('js');</script>
         <style>
             .folium-dots { background-image: radial-gradient(rgba(255, 255, 255, .08) 1px, transparent 1px); background-size: 22px 22px; }
-            .folium-glow { background: radial-gradient(circle at 15% 20%, rgba(52, 211, 153, .20), transparent 45%), radial-gradient(circle at 85% 75%, rgba(52, 211, 153, .12), transparent 40%); }
+            .folium-glow { background: radial-gradient(circle at 15% 20%, rgba(98, 227, 29, .20), transparent 45%), radial-gradient(circle at 85% 75%, rgba(98, 227, 29, .12), transparent 40%); }
             .tl-fill { height: calc(var(--p, 0) * 100%); width: 100%; }
             @media (min-width: 1024px) { .tl-fill { width: calc(var(--p, 0) * 100%); height: 100%; } }
-            .hoja { position: absolute; top: 105%; color: #34D399; opacity: var(--o); }
+            .hoja { position: absolute; top: 105%; color: #62E31D; opacity: var(--o); }
             .tilt { transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; transform-style: preserve-3d; }
 
             @media (prefers-reduced-motion: no-preference) {
@@ -118,11 +118,11 @@
     <div id="inicio" class="folium overflow-x-clip">
         {{-- Barra de progreso de lectura --}}
         <div class="fixed inset-x-0 top-0 z-50 h-1" aria-hidden="true">
-            <div id="progreso-lectura" class="h-full origin-left scale-x-0 bg-[#34D399]"></div>
+            <div id="progreso-lectura" class="h-full origin-left scale-x-0 bg-[#62E31D]"></div>
         </div>
 
         {{-- 1. Portada --}}
-        <section id="portada" class="relative isolate overflow-hidden bg-[#064C3D] text-white">
+        <section id="portada" class="relative isolate overflow-hidden bg-[#001A29] text-white">
             <div class="folium-glow absolute inset-0 -z-10" aria-hidden="true"></div>
             <div class="folium-dots absolute inset-0 -z-10" aria-hidden="true"></div>
             <div id="hojas" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true"></div>
@@ -130,7 +130,7 @@
             <div class="mx-auto grid min-h-[86vh] max-w-6xl items-center gap-12 px-4 pb-36 pt-16 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:pt-20">
                 <div>
                     <p class="entrada inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide text-emerald-100 backdrop-blur">
-                        <i class="fas fa-seedling text-[#34D399]" aria-hidden="true"></i>
+                        <i class="fas fa-seedling text-[#62E31D]" aria-hidden="true"></i>
                         SENA Empresa · Centro de Formación Agroindustrial La Angostura
                     </p>
 
@@ -143,7 +143,7 @@
 
                     <p class="entrada mt-6 min-h-[2.5em] text-2xl font-bold leading-tight sm:min-h-[1.5em] sm:text-3xl" style="animation-delay: 200ms">
                         <span class="sr-only">{{ $frases[0] }}</span>
-                        <span id="maquina" aria-hidden="true" data-frases='@json($frases)' class="text-[#34D399]">{{ $frases[0] }}</span><span class="caret ml-0.5 text-[#34D399]" aria-hidden="true">|</span>
+                        <span id="maquina" aria-hidden="true" data-frases='@json($frases)' class="text-[#62E31D]">{{ $frases[0] }}</span><span class="caret ml-0.5 text-[#62E31D]" aria-hidden="true">|</span>
                     </p>
 
                     <p class="entrada mt-5 max-w-xl text-base leading-relaxed text-emerald-50/85 sm:text-lg" style="animation-delay: 260ms">
@@ -153,7 +153,7 @@
 
                     <div class="entrada mt-8 flex flex-wrap gap-3" style="animation-delay: 320ms">
                         <a href="{{ $ingreso['url'] }}"
-                           class="inline-flex items-center gap-2 rounded-full bg-[#34D399] px-6 py-3 font-semibold text-[#043A2F] shadow-lg shadow-black/20 transition hover:scale-[1.03] hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                           class="inline-flex items-center gap-2 rounded-full bg-[#62E31D] px-6 py-3 font-semibold text-[#00131E] shadow-lg shadow-black/20 transition hover:scale-[1.03] hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                             <i class="fas {{ $ingreso['icono'] }} text-sm" aria-hidden="true"></i>
                             {{ $ingreso['texto'] }}
                         </a>
@@ -169,31 +169,31 @@
                 <div class="relative mx-auto hidden aspect-square w-full max-w-md sm:block" aria-hidden="true">
                     <div class="absolute inset-0 rounded-full border border-white/10"></div>
                     <div class="girar absolute inset-8 rounded-full border-2 border-dashed border-white/15"></div>
-                    <div class="absolute inset-16 rounded-full border border-[#34D399]/25"></div>
+                    <div class="absolute inset-16 rounded-full border border-[#62E31D]/25"></div>
 
                     <div data-depth="18" class="absolute inset-[28%] transition-transform duration-300 ease-out">
                         <div class="grid h-full w-full place-items-center rounded-full bg-white/10 shadow-2xl shadow-black/30 ring-1 ring-white/20 backdrop-blur">
-                            <i class="fas fa-seedling text-7xl text-[#34D399]"></i>
+                            <i class="fas fa-seedling text-7xl text-[#62E31D]"></i>
                         </div>
                     </div>
 
                     <div data-depth="34" class="absolute left-0 top-[8%] transition-transform duration-300 ease-out">
                         <div class="flotar flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 shadow-xl ring-1 ring-white/20 backdrop-blur-md">
-                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#34D399] text-[#043A2F]"><i class="fas fa-bullhorn"></i></span>
+                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#62E31D] text-[#00131E]"><i class="fas fa-bullhorn"></i></span>
                             <span class="text-sm"><span class="block font-semibold">Convocatoria</span><span class="text-xs text-emerald-100">Publicada</span></span>
                         </div>
                     </div>
 
                     <div data-depth="48" class="absolute right-[-4%] top-[40%] transition-transform duration-300 ease-out">
                         <div class="flotar flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-slate-800 shadow-2xl" style="animation-delay: -2s">
-                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#E8F3EF] text-[#064C3D]"><i class="fas fa-brain"></i></span>
+                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#E9F5E1] text-[#001A29]"><i class="fas fa-brain"></i></span>
                             <span class="text-sm"><span class="block font-semibold">Prueba psicotécnica</span><span class="text-xs text-emerald-700"><i class="fas fa-check mr-1"></i>Completada</span></span>
                         </div>
                     </div>
 
                     <div data-depth="26" class="absolute bottom-[6%] left-[6%] transition-transform duration-300 ease-out">
                         <div class="flotar flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 shadow-xl ring-1 ring-white/20 backdrop-blur-md" style="animation-delay: -4s">
-                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-white text-[#064C3D]"><i class="fas fa-signature"></i></span>
+                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-white text-[#001A29]"><i class="fas fa-signature"></i></span>
                             <span class="text-sm"><span class="block font-semibold">Acta de empalme</span><span class="text-xs text-emerald-100">Firmada por todos</span></span>
                         </div>
                     </div>
@@ -203,21 +203,21 @@
             <a href="#funciones" data-scroll class="absolute bottom-24 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs font-medium text-emerald-100/80 transition hover:text-white md:[@media(min-height:820px)]:flex">
                 Desliza
                 <span class="grid h-9 w-6 place-items-start justify-center rounded-full border-2 border-white/30 pt-1.5">
-                    <span class="h-2 w-1 animate-bounce rounded-full bg-[#34D399]"></span>
+                    <span class="h-2 w-1 animate-bounce rounded-full bg-[#62E31D]"></span>
                 </span>
             </a>
         </section>
 
         {{-- 2. Cifras --}}
         <section class="relative z-10 mx-auto -mt-16 max-w-6xl px-4 sm:px-6" aria-label="FOLIUM en cifras">
-            <div data-reveal class="grid grid-cols-2 overflow-hidden rounded-3xl bg-white shadow-xl shadow-[#064C3D]/10 ring-1 ring-slate-200/70 lg:grid-cols-4">
+            <div data-reveal class="grid grid-cols-2 overflow-hidden rounded-3xl bg-white shadow-xl shadow-[#001A29]/10 ring-1 ring-slate-200/70 lg:grid-cols-4">
                 @foreach ($cifras as $cifra)
                     <div class="flex flex-col items-center gap-1 px-4 py-7 text-center sm:flex-row sm:gap-4 sm:px-6 sm:text-left {{ $loop->odd ? 'border-r border-slate-100' : '' }} {{ $loop->index < 2 ? 'border-b border-slate-100 lg:border-b-0' : '' }} {{ $loop->index === 1 ? 'lg:border-r' : '' }}">
-                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#E8F3EF] text-[#064C3D]">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#E9F5E1] text-[#001A29]">
                             <i class="fas {{ $cifra['icono'] }}" aria-hidden="true"></i>
                         </span>
                         <span>
-                            <span class="block text-3xl font-extrabold text-[#064C3D] sm:text-4xl" data-count="{{ $cifra['valor'] }}">{{ $cifra['valor'] }}</span>
+                            <span class="block text-3xl font-extrabold text-[#001A29] sm:text-4xl" data-count="{{ $cifra['valor'] }}">{{ $cifra['valor'] }}</span>
                             <span class="text-sm text-slate-500">{{ $cifra['texto'] }}</span>
                         </span>
                     </div>
@@ -230,16 +230,16 @@
             <div class="mx-auto max-w-6xl px-4 sm:px-6">
                 <div data-reveal class="mx-auto max-w-2xl text-center">
                     <p class="text-sm font-bold uppercase tracking-[.2em] text-emerald-600">Funcionalidades</p>
-                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#064C3D] sm:text-4xl">¿Qué podrás hacer?</h2>
+                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#001A29] sm:text-4xl">¿Qué podrás hacer?</h2>
                     <p class="mt-4 text-slate-600">Todo el proceso de Talento Humano de SENA Empresa, de principio a fin, en un mismo lugar.</p>
                 </div>
 
                 <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($funciones as $funcion)
                         <div data-reveal style="transition-delay: {{ ($loop->index % 4) * 90 }}ms">
-                            <article class="group relative h-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-[#34D399]/70 hover:shadow-xl hover:shadow-[#064C3D]/10">
-                                <span class="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-linear-to-r from-[#34D399] to-[#064C3D] transition duration-500 group-hover:scale-x-100" aria-hidden="true"></span>
-                                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-[#E8F3EF] text-lg text-[#064C3D] transition duration-500 group-hover:rotate-[-6deg] group-hover:bg-[#064C3D] group-hover:text-[#34D399]">
+                            <article class="group relative h-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-[#62E31D]/70 hover:shadow-xl hover:shadow-[#001A29]/10">
+                                <span class="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-linear-to-r from-[#62E31D] to-[#001A29] transition duration-500 group-hover:scale-x-100" aria-hidden="true"></span>
+                                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-[#E9F5E1] text-lg text-[#001A29] transition duration-500 group-hover:rotate-[-6deg] group-hover:bg-[#001A29] group-hover:text-[#62E31D]">
                                     <i class="fas {{ $funcion['icono'] }}" aria-hidden="true"></i>
                                 </span>
                                 <h3 class="mt-5 font-bold text-slate-900">{{ $funcion['titulo'] }}</h3>
@@ -252,29 +252,29 @@
         </section>
 
         {{-- 4. Proceso --}}
-        <section id="proceso" class="scroll-mt-6 bg-[#E8F3EF]/70 py-20 sm:py-28">
+        <section id="proceso" class="scroll-mt-6 bg-[#E9F5E1]/70 py-20 sm:py-28">
             <div class="mx-auto max-w-6xl px-4 sm:px-6">
                 <div data-reveal class="mx-auto max-w-2xl text-center">
                     <p class="text-sm font-bold uppercase tracking-[.2em] text-emerald-600">El proceso</p>
-                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#064C3D] sm:text-4xl">Así funciona el proceso</h2>
+                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#001A29] sm:text-4xl">Así funciona el proceso</h2>
                     <p class="mt-4 text-slate-600">Siete etapas, de la activación de los cargos hasta la vinculación. Selecciona una etapa para conocerla.</p>
                 </div>
 
                 <div id="linea-tiempo" class="relative mt-14">
-                    <div class="absolute bottom-6 left-6 top-6 w-1 -translate-x-1/2 rounded-full bg-[#064C3D]/10 lg:bottom-auto lg:left-[7.14%] lg:right-[7.14%] lg:h-1 lg:w-auto lg:translate-x-0 lg:-translate-y-1/2" aria-hidden="true">
-                        <div id="linea-relleno" class="tl-fill rounded-full bg-linear-to-b from-[#34D399] to-[#064C3D] lg:bg-linear-to-r"></div>
+                    <div class="absolute bottom-6 left-6 top-6 w-1 -translate-x-1/2 rounded-full bg-[#001A29]/10 lg:bottom-auto lg:left-[7.14%] lg:right-[7.14%] lg:h-1 lg:w-auto lg:translate-x-0 lg:-translate-y-1/2" aria-hidden="true">
+                        <div id="linea-relleno" class="tl-fill rounded-full bg-linear-to-b from-[#62E31D] to-[#001A29] lg:bg-linear-to-r"></div>
                     </div>
 
                     <div role="tablist" aria-label="Etapas del proceso" data-tabs="pasos" class="relative grid gap-5 lg:grid-cols-7 lg:gap-2">
                         @foreach ($pasos as $paso)
                             <button type="button" role="tab" id="paso-tab-{{ $loop->index }}" aria-controls="paso-panel-{{ $loop->index }}"
                                     aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}"
-                                    class="group flex items-center gap-4 rounded-2xl text-left outline-none lg:flex-col lg:gap-3 lg:text-center focus-visible:ring-2 focus-visible:ring-[#064C3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E8F3EF]">
-                                <span class="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-[#064C3D]/20 bg-white font-bold text-[#064C3D] shadow-sm transition duration-300 group-hover:border-[#064C3D] group-aria-selected:scale-110 group-aria-selected:border-[#064C3D] group-aria-selected:bg-[#064C3D] group-aria-selected:text-white group-aria-selected:shadow-lg group-aria-selected:ring-4 group-aria-selected:ring-[#34D399]/40">
+                                    class="group flex items-center gap-4 rounded-2xl text-left outline-none lg:flex-col lg:gap-3 lg:text-center focus-visible:ring-2 focus-visible:ring-[#001A29] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E9F5E1]">
+                                <span class="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-[#001A29]/20 bg-white font-bold text-[#001A29] shadow-sm transition duration-300 group-hover:border-[#001A29] group-aria-selected:scale-110 group-aria-selected:border-[#001A29] group-aria-selected:bg-[#001A29] group-aria-selected:text-white group-aria-selected:shadow-lg group-aria-selected:ring-4 group-aria-selected:ring-[#62E31D]/40">
                                     {{ $loop->iteration }}
                                 </span>
                                 <span>
-                                    <span class="block text-sm font-bold text-slate-800 transition group-aria-selected:text-[#064C3D]">{{ $paso['titulo'] }}</span>
+                                    <span class="block text-sm font-bold text-slate-800 transition group-aria-selected:text-[#001A29]">{{ $paso['titulo'] }}</span>
                                     <span class="mt-0.5 block text-xs text-slate-500">{{ $paso['corto'] }}</span>
                                 </span>
                             </button>
@@ -282,36 +282,36 @@
                     </div>
                 </div>
 
-                <div class="mt-10 overflow-hidden rounded-3xl bg-white shadow-xl shadow-[#064C3D]/10 ring-1 ring-slate-200/70">
-                    <div class="h-1 bg-[#E8F3EF]" aria-hidden="true"><div id="barra-auto" class="h-full w-0 bg-[#34D399]"></div></div>
+                <div class="mt-10 overflow-hidden rounded-3xl bg-white shadow-xl shadow-[#001A29]/10 ring-1 ring-slate-200/70">
+                    <div class="h-1 bg-[#E9F5E1]" aria-hidden="true"><div id="barra-auto" class="h-full w-0 bg-[#62E31D]"></div></div>
                     @foreach ($pasos as $paso)
                         <div role="tabpanel" id="paso-panel-{{ $loop->index }}" aria-labelledby="paso-tab-{{ $loop->index }}" tabindex="0"
                              @if (!$loop->first) hidden @endif
                              class="grid gap-6 p-6 outline-none sm:grid-cols-[auto_1fr] sm:p-8">
-                            <span class="grid h-16 w-16 place-items-center rounded-2xl bg-[#064C3D] text-2xl text-[#34D399] shadow-lg">
+                            <span class="grid h-16 w-16 place-items-center rounded-2xl bg-[#001A29] text-2xl text-[#62E31D] shadow-lg">
                                 <i class="fas {{ $paso['icono'] }}" aria-hidden="true"></i>
                             </span>
                             <div>
                                 <p class="text-xs font-bold uppercase tracking-[.2em] text-emerald-600">Etapa {{ $loop->iteration }} de {{ count($pasos) }}</p>
-                                <h3 class="mt-1 text-2xl font-extrabold text-[#064C3D]">{{ $paso['titulo'] }}</h3>
+                                <h3 class="mt-1 text-2xl font-extrabold text-[#001A29]">{{ $paso['titulo'] }}</h3>
                                 <p class="mt-3 max-w-3xl leading-relaxed text-slate-600">{{ $paso['detalle'] }}</p>
                                 <div class="mt-5 flex flex-wrap items-center gap-2">
                                     <span class="text-sm font-semibold text-slate-700">Participan:</span>
                                     @foreach ($paso['participan'] as $actor)
-                                        <span class="rounded-full bg-[#E8F3EF] px-3 py-1 text-xs font-semibold text-[#064C3D]">{{ $actor }}</span>
+                                        <span class="rounded-full bg-[#E9F5E1] px-3 py-1 text-xs font-semibold text-[#001A29]">{{ $actor }}</span>
                                     @endforeach
                                 </div>
                             </div>
                         </div>
                     @endforeach
                     <div class="flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 sm:px-8">
-                        <button type="button" id="paso-anterior" class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-[#064C3D] transition hover:bg-[#E8F3EF] focus-visible:outline-2 focus-visible:outline-[#064C3D]">
+                        <button type="button" id="paso-anterior" class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-[#001A29] transition hover:bg-[#E9F5E1] focus-visible:outline-2 focus-visible:outline-[#001A29]">
                             <i class="fas fa-arrow-left" aria-hidden="true"></i> Anterior
                         </button>
-                        <button type="button" id="paso-auto" aria-pressed="false" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-[#064C3D] hover:text-[#064C3D] focus-visible:outline-2 focus-visible:outline-[#064C3D]">
+                        <button type="button" id="paso-auto" aria-pressed="false" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-[#001A29] hover:text-[#001A29] focus-visible:outline-2 focus-visible:outline-[#001A29]">
                             <i class="fas fa-play" aria-hidden="true"></i> <span>Reproducir</span>
                         </button>
-                        <button type="button" id="paso-siguiente" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white transition hover:scale-[1.03] hover:bg-[#043A2F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064C3D]">
+                        <button type="button" id="paso-siguiente" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-4 py-2 text-sm font-semibold text-white transition hover:scale-[1.03] hover:bg-[#00131E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#001A29]">
                             Siguiente <i class="fas fa-arrow-right" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -324,7 +324,7 @@
             <div class="mx-auto max-w-6xl px-4 sm:px-6">
                 <div data-reveal class="mx-auto max-w-2xl text-center">
                     <p class="text-sm font-bold uppercase tracking-[.2em] text-emerald-600">Participantes</p>
-                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#064C3D] sm:text-4xl">¿Quiénes participan?</h2>
+                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#001A29] sm:text-4xl">¿Quiénes participan?</h2>
                     <p class="mt-4 text-slate-600">Cada persona tiene un papel claro dentro de FOLIUM.</p>
                 </div>
 
@@ -333,8 +333,8 @@
                         @foreach ($actores as $actor)
                             <button type="button" role="tab" id="actor-tab-{{ $loop->index }}" aria-controls="actor-panel-{{ $loop->index }}"
                                     aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}"
-                                    class="group flex items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-700 transition duration-300 hover:border-[#064C3D]/40 hover:bg-[#E8F3EF]/60 aria-selected:border-[#064C3D] aria-selected:bg-[#064C3D] aria-selected:text-white aria-selected:shadow-lg aria-selected:shadow-[#064C3D]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064C3D] lg:px-5 lg:py-4">
-                                <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#E8F3EF] text-[#064C3D] transition group-aria-selected:bg-white/15 group-aria-selected:text-[#34D399]">
+                                    class="group flex items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-700 transition duration-300 hover:border-[#001A29]/40 hover:bg-[#E9F5E1]/60 aria-selected:border-[#001A29] aria-selected:bg-[#001A29] aria-selected:text-white aria-selected:shadow-lg aria-selected:shadow-[#001A29]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#001A29] lg:px-5 lg:py-4">
+                                <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#E9F5E1] text-[#001A29] transition group-aria-selected:bg-white/15 group-aria-selected:text-[#62E31D]">
                                     <i class="fas {{ $actor['icono'] }}" aria-hidden="true"></i>
                                 </span>
                                 {{ $actor['nombre'] }}
@@ -345,10 +345,10 @@
                     @foreach ($actores as $actor)
                         <div role="tabpanel" id="actor-panel-{{ $loop->index }}" aria-labelledby="actor-tab-{{ $loop->index }}" tabindex="0"
                              @if (!$loop->first) hidden @endif
-                             class="relative isolate overflow-hidden rounded-3xl bg-[#064C3D] p-8 text-white outline-none sm:p-10">
+                             class="relative isolate overflow-hidden rounded-3xl bg-[#001A29] p-8 text-white outline-none sm:p-10">
                             <div class="folium-dots absolute inset-0 -z-10" aria-hidden="true"></div>
                             <i class="fas {{ $actor['icono'] }} absolute -bottom-6 -right-4 -z-10 text-[10rem] text-white/5" aria-hidden="true"></i>
-                            <span class="grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-2xl text-[#34D399] ring-1 ring-white/20 backdrop-blur">
+                            <span class="grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-2xl text-[#62E31D] ring-1 ring-white/20 backdrop-blur">
                                 <i class="fas {{ $actor['icono'] }}" aria-hidden="true"></i>
                             </span>
                             <h3 class="mt-6 text-2xl font-extrabold sm:text-3xl">{{ $actor['cargo'] }}</h3>
@@ -356,7 +356,7 @@
                             <ul class="mt-6 grid gap-3 sm:grid-cols-2">
                                 @foreach ($actor['acciones'] as $accion)
                                     <li class="flex items-start gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                                        <i class="fas fa-circle-check mt-0.5 text-[#34D399]" aria-hidden="true"></i>
+                                        <i class="fas fa-circle-check mt-0.5 text-[#62E31D]" aria-hidden="true"></i>
                                         <span class="text-sm leading-relaxed">{{ $accion }}</span>
                                     </li>
                                 @endforeach
@@ -368,21 +368,21 @@
         </section>
 
         {{-- 6. Beneficios --}}
-        <section class="bg-[#E8F3EF]/70 py-20 sm:py-28">
+        <section class="bg-[#E9F5E1]/70 py-20 sm:py-28">
             <div class="mx-auto max-w-6xl px-4 sm:px-6">
                 <div data-reveal class="mx-auto max-w-2xl text-center">
                     <p class="text-sm font-bold uppercase tracking-[.2em] text-emerald-600">Beneficios</p>
-                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#064C3D] sm:text-4xl">¿Por qué FOLIUM?</h2>
+                    <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-[#001A29] sm:text-4xl">¿Por qué FOLIUM?</h2>
                 </div>
 
                 <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($beneficios as $beneficio)
                         <div data-reveal style="transition-delay: {{ $loop->index * 90 }}ms">
-                            <article data-tilt class="tilt h-full rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200/70 hover:shadow-xl hover:shadow-[#064C3D]/10">
-                                <span class="grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-[#064C3D] to-[#043A2F] text-xl text-[#34D399] shadow-lg shadow-[#064C3D]/25">
+                            <article data-tilt class="tilt h-full rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200/70 hover:shadow-xl hover:shadow-[#001A29]/10">
+                                <span class="grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-[#001A29] to-[#00131E] text-xl text-[#62E31D] shadow-lg shadow-[#001A29]/25">
                                     <i class="fas {{ $beneficio['icono'] }}" aria-hidden="true"></i>
                                 </span>
-                                <h3 class="mt-6 text-lg font-bold text-[#064C3D]">{{ $beneficio['titulo'] }}</h3>
+                                <h3 class="mt-6 text-lg font-bold text-[#001A29]">{{ $beneficio['titulo'] }}</h3>
                                 <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ $beneficio['texto'] }}</p>
                             </article>
                         </div>
@@ -392,7 +392,7 @@
         </section>
 
         {{-- 7. Cierre --}}
-        <section class="relative isolate overflow-hidden bg-[#064C3D] py-20 text-white sm:py-28">
+        <section class="relative isolate overflow-hidden bg-[#001A29] py-20 text-white sm:py-28">
             <div class="folium-glow absolute inset-0 -z-10" aria-hidden="true"></div>
             <div class="folium-dots absolute inset-0 -z-10" aria-hidden="true"></div>
             <i class="fas fa-leaf absolute -left-10 top-10 -z-10 rotate-[-25deg] text-[12rem] text-white/5" aria-hidden="true"></i>
@@ -400,20 +400,20 @@
             <div data-reveal class="mx-auto max-w-3xl px-4 text-center sm:px-6">
                 <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-emerald-100 ring-1 ring-white/15">
                     <span class="relative flex h-2 w-2">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-75"></span>
-                        <span class="relative inline-flex h-2 w-2 rounded-full bg-[#34D399]"></span>
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#62E31D] opacity-75"></span>
+                        <span class="relative inline-flex h-2 w-2 rounded-full bg-[#62E31D]"></span>
                     </span>
                     Próximamente: los módulos se habilitan por etapas
                 </span>
                 <h2 class="mt-6 text-3xl font-extrabold tracking-tight sm:text-5xl">
                     Cada fase, un nuevo equipo.<br>
-                    <span class="text-[#34D399]">Cada aprendiz, su lugar.</span>
+                    <span class="text-[#62E31D]">Cada aprendiz, su lugar.</span>
                 </h2>
                 <p class="mx-auto mt-5 max-w-xl text-emerald-50/85">
                     FOLIUM acompaña a SENA Empresa para que cada cargo quede en manos de quien mejor puede aportar.
                 </p>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
-                    <a href="{{ $ingreso['url'] }}" class="inline-flex items-center gap-2 rounded-full bg-[#34D399] px-6 py-3 font-semibold text-[#043A2F] transition hover:scale-[1.03] hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                    <a href="{{ $ingreso['url'] }}" class="inline-flex items-center gap-2 rounded-full bg-[#62E31D] px-6 py-3 font-semibold text-[#00131E] transition hover:scale-[1.03] hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         <i class="fas {{ $ingreso['icono'] }}" aria-hidden="true"></i> {{ $ingreso['texto'] }}
                     </a>
                     <button type="button" data-arriba class="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 font-semibold transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
@@ -426,7 +426,7 @@
 
         {{-- Botón flotante para volver arriba --}}
         <button type="button" id="boton-arriba" data-arriba aria-label="Volver arriba"
-                class="pointer-events-none fixed bottom-6 right-6 z-40 grid h-12 w-12 translate-y-4 place-items-center rounded-full bg-[#064C3D] text-white opacity-0 shadow-xl shadow-[#064C3D]/30 ring-2 ring-white/70 transition duration-300 hover:scale-110 hover:bg-[#043A2F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064C3D]">
+                class="pointer-events-none fixed bottom-6 right-6 z-40 grid h-12 w-12 translate-y-4 place-items-center rounded-full bg-[#001A29] text-white opacity-0 shadow-xl shadow-[#001A29]/30 ring-2 ring-white/70 transition duration-300 hover:scale-110 hover:bg-[#00131E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#001A29]">
             <i class="fas fa-arrow-up" aria-hidden="true"></i>
         </button>
     </div>

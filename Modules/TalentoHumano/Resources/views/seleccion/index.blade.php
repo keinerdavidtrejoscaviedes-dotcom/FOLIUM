@@ -3,18 +3,18 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#064C3D] hover:underline flex items-center gap-1">
+                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <span class="text-[#064C3D]">Aprobaciones pendientes</span>
+                <span class="text-[#001A29]">Aprobaciones pendientes</span>
             </nav>
             <div class="flex items-center gap-3">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#064C3D] text-lg text-[#34D399] shadow-md shadow-[#064C3D]/20">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#001A29] text-lg text-[#62E31D] shadow-md shadow-[#001A29]/20">
                     <i class="fas fa-user-check"></i>
                 </span>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                         Propuestas de selección
                     </h1>
                     <p class="text-xs text-slate-500 sm:text-sm">
@@ -69,7 +69,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($pendientes as $item)
-                        <tr class="hover:bg-[#E8F3EF]/30 transition">
+                        <tr class="hover:bg-[#E9F5E1]/30 transition">
                             <td class="px-5 py-3.5 font-bold text-slate-800">{{ $item->cargo_nombre }}</td>
                             <td class="px-4 py-3.5 text-center text-xs font-bold text-slate-600">{{ $item->cupos }}</td>
                             <td class="px-4 py-3.5 text-xs text-slate-600">{{ $item->propuesta }}</td>
@@ -80,7 +80,7 @@
                             </td>
                             <td class="px-5 py-3.5 text-right">
                                 <a href="{{ route('talentohumano.seleccion.validar', $item->id) }}"
-                                   class="inline-flex rounded-full bg-[#064C3D] text-white hover:bg-[#043A2F] px-4 py-1.5 text-xs font-bold shadow-sm transition">
+                                   class="inline-flex rounded-full bg-[#001A29] text-white hover:bg-[#00131E] px-4 py-1.5 text-xs font-bold shadow-sm transition">
                                     {{ $item->accion }}
                                 </a>
                             </td>
@@ -148,12 +148,12 @@
                 const pVal = document.getElementById('panel-validadas');
 
                 if (tipo === 'pendientes') {
-                    btnPen.className = "rounded-full bg-[#064C3D] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition";
+                    btnPen.className = "rounded-full bg-[#001A29] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition";
                     btnVal.className = "rounded-full bg-slate-100 px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition";
                     pPen.classList.remove('hidden');
                     pVal.classList.add('hidden');
                 } else {
-                    btnVal.className = "rounded-full bg-[#064C3D] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition";
+                    btnVal.className = "rounded-full bg-[#001A29] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition";
                     btnPen.className = "rounded-full bg-slate-100 px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition";
                     pVal.classList.remove('hidden');
                     pPen.classList.add('hidden');

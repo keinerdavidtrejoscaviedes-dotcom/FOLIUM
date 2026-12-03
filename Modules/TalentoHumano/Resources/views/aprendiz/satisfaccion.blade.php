@@ -2,7 +2,7 @@
 
 <x-talentohumano::layouts.aprendiz title="Satisfacción del empalme" activo="satisfaccion" :p="$p">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Formulario de Satisfacción del Empalme</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Formulario de Satisfacción del Empalme</h1>
         <p class="mt-1 text-sm text-slate-600">Lo diligencian el aprendiz que entrega y el que recibe, después de firmar el acta.</p>
     </div>
 
@@ -23,8 +23,8 @@
                     <p class="font-semibold text-slate-800">{{ $i + 1 }}. {{ $pregunta }}</p>
                     <div class="mt-3 grid gap-2 sm:grid-cols-5">
                         @foreach (AprendizController::ESCALA_SATISFACCION as $valor => $texto)
-                            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-2.5 text-xs font-semibold text-slate-600 has-[:checked]:border-[#064C3D] has-[:checked]:bg-[#E8F3EF] has-[:checked]:text-[#064C3D]">
-                                <input type="radio" name="respuestas[{{ $i }}]" value="{{ $valor }}" @checked(old("respuestas.$i") == $valor) class="h-4 w-4 accent-[#064C3D]"> {{ $texto }}
+                            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-2.5 text-xs font-semibold text-slate-600 has-[:checked]:border-[#001A29] has-[:checked]:bg-[#E9F5E1] has-[:checked]:text-[#001A29]">
+                                <input type="radio" name="respuestas[{{ $i }}]" value="{{ $valor }}" @checked(old("respuestas.$i") == $valor) class="h-4 w-4 accent-[#001A29]"> {{ $texto }}
                             </label>
                         @endforeach
                     </div>
@@ -33,10 +33,10 @@
             @endforeach
             <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70">
                 <label for="comentario" class="font-semibold text-slate-800">Comentarios <span class="font-normal text-slate-400">(opcional)</span></label>
-                <textarea id="comentario" name="comentario" rows="3" maxlength="1000" class="mt-2 w-full rounded-2xl border border-slate-200 p-3 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40">{{ old('comentario') }}</textarea>
+                <textarea id="comentario" name="comentario" rows="3" maxlength="1000" class="mt-2 w-full rounded-2xl border border-slate-200 p-3 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40">{{ old('comentario') }}</textarea>
             </div>
             <div class="flex justify-end">
-                <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F]"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar</button>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar</button>
             </div>
         </form>
     @endif

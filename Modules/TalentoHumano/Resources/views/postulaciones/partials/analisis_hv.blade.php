@@ -1,7 +1,7 @@
 {{-- Bloque: Análisis de hoja de vida --}}
 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-bold text-[#064C3D] flex items-center gap-2">
+        <h2 class="font-bold text-[#001A29] flex items-center gap-2">
             <i class="fas fa-file-signature text-emerald-600"></i>
             <span>Análisis de la hoja de vida</span>
         </h2>
@@ -33,7 +33,7 @@
                 <dd class="flex flex-wrap gap-1.5 mt-1.5">
                     @if ($postulacion->analisisHv->afinidad)
                         @foreach (explode('|', $postulacion->analisisHv->afinidad) as $item)
-                            <span class="rounded-full bg-[#E8F3EF] px-3 py-1 text-xs font-semibold text-[#064C3D]">
+                            <span class="rounded-full bg-[#E9F5E1] px-3 py-1 text-xs font-semibold text-[#001A29]">
                                 {{ trim($item) }}
                             </span>
                         @endforeach
@@ -79,7 +79,7 @@
                 Formación académica y técnica <span class="text-red-500">*</span>
             </label>
             <textarea id="formacion" name="formacion" rows="2" required placeholder="Ej: Tecnóloga en Gestión Agroempresarial, diplomados, cursos complementarios..."
-                      class="w-full rounded-xl border {{ $errors->has('formacion') ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200' }} bg-white px-3 py-2 text-xs focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40">{{ old('formacion', $postulacion->analisisHv->formacion ?? '') }}</textarea>
+                      class="w-full rounded-xl border {{ $errors->has('formacion') ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200' }} bg-white px-3 py-2 text-xs focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40">{{ old('formacion', $postulacion->analisisHv->formacion ?? '') }}</textarea>
             @error('formacion') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -88,7 +88,7 @@
                 Habilidades y competencias clave <span class="text-red-500">*</span>
             </label>
             <textarea id="habilidades" name="habilidades" rows="2" required placeholder="Ej: Liderazgo, manejo de Excel, trabajo en equipo, registros..."
-                      class="w-full rounded-xl border {{ $errors->has('habilidades') ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200' }} bg-white px-3 py-2 text-xs focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40">{{ old('habilidades', $postulacion->analisisHv->habilidades ?? '') }}</textarea>
+                      class="w-full rounded-xl border {{ $errors->has('habilidades') ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200' }} bg-white px-3 py-2 text-xs focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40">{{ old('habilidades', $postulacion->analisisHv->habilidades ?? '') }}</textarea>
             @error('habilidades') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -104,7 +104,7 @@
                             {{ $op->preferencia }}. {{ $op->cargo_nombre }}
                         </p>
                         <select name="afinidades[{{ $op->id }}]"
-                                class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 focus:border-[#064C3D] focus:ring-1 focus:ring-[#34D399]">
+                                class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 focus:border-[#001A29] focus:ring-1 focus:ring-[#62E31D]">
                             <option value="Alta">Alta afinidad</option>
                             <option value="Media" selected>Media afinidad</option>
                             <option value="Baja">Baja afinidad</option>
@@ -119,13 +119,13 @@
                 Observaciones adicionales (opcional):
             </label>
             <textarea id="observaciones" name="observaciones" rows="1" placeholder="Comentarios generales sobre la postulación..."
-                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-[#064C3D] focus:ring-2 focus:ring-[#34D399]/40">{{ old('observaciones', $postulacion->analisisHv->observaciones ?? '') }}</textarea>
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-[#001A29] focus:ring-2 focus:ring-[#62E31D]/40">{{ old('observaciones', $postulacion->analisisHv->observaciones ?? '') }}</textarea>
         </div>
 
         <div class="flex justify-end pt-1">
             <button type="submit"
-                    class="rounded-full bg-[#064C3D] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#064C3D]/20 hover:bg-[#043A2F] flex items-center gap-1.5 transition">
-                <i class="fas fa-floppy-disk text-[#34D399]"></i>
+                    class="rounded-full bg-[#001A29] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#001A29]/20 hover:bg-[#00131E] flex items-center gap-1.5 transition">
+                <i class="fas fa-floppy-disk text-[#62E31D]"></i>
                 <span>Guardar concepto</span>
             </button>
         </div>

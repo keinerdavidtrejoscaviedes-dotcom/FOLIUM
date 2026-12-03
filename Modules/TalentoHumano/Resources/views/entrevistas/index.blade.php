@@ -3,14 +3,14 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#064C3D] hover:underline flex items-center gap-1">
+                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <span class="text-[#064C3D]">Mis entrevistas</span>
+                <span class="text-[#001A29]">Mis entrevistas</span>
             </nav>
             <p class="text-sm font-semibold text-emerald-700">Hola, {{ $user->person->first_name ?? $user->name }}</p>
-            <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+            <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                 Mis entrevistas
             </h1>
             <p class="mt-1 text-xs text-slate-500 sm:text-sm">
@@ -20,7 +20,7 @@
 
         {{-- Acceso a Mi formato de entrevista (HU-040) --}}
         <a href="{{ route('talentohumano.entrevistas.formato') }}"
-           class="rounded-full bg-[#E8F3EF] px-5 py-2.5 text-xs font-bold text-[#064C3D] ring-1 ring-[#34D399]/40 hover:bg-emerald-100 flex items-center gap-2 transition shadow-sm">
+           class="rounded-full bg-[#E9F5E1] px-5 py-2.5 text-xs font-bold text-[#001A29] ring-1 ring-[#62E31D]/40 hover:bg-emerald-100 flex items-center gap-2 transition shadow-sm">
             <i class="fas fa-list-check text-emerald-600"></i>
             <span>Mi formato de entrevista</span>
         </a>
@@ -74,7 +74,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <i class="fas fa-screwdriver-wrench text-[#064C3D]"></i>
+                            <i class="fas fa-screwdriver-wrench text-[#001A29]"></i>
                             <span>{{ $entr->tipo === 'psicologica' ? 'Psicológica' : 'Técnica' }} · {{ ucfirst($entr->modalidad) }} · {{ $entr->fecha_hora ? $entr->fecha_hora->locale('es')->isoFormat('ddd D MMM · h:mm a') : 'Fecha por programar' }}</span>
                         </p>
                         <h2 class="mt-1 text-lg font-bold text-slate-900">
@@ -97,7 +97,7 @@
                         <p class="mt-2 text-xs text-slate-500 flex flex-wrap items-center gap-3">
                             <span><i class="fas fa-location-dot mr-1 text-red-500"></i>{{ $entr->lugar }}</span>
                             @if ($otrosEvaluadores)
-                                <span><i class="fas fa-user-group mr-1 text-[#34D399]"></i>con {{ $otrosEvaluadores }}</span>
+                                <span><i class="fas fa-user-group mr-1 text-[#62E31D]"></i>con {{ $otrosEvaluadores }}</span>
                             @endif
                         </p>
                     </div>
@@ -126,7 +126,7 @@
                         </a>
 
                         <a href="{{ route('talentohumano.entrevistas.calificar', ['entrevista' => $entr->id, 'postulacion' => $aspirante->id]) }}"
-                           class="rounded-full {{ $esCalificada ? 'text-[#064C3D] ring-1 ring-[#064C3D]/30 hover:bg-[#E8F3EF]' : 'bg-[#064C3D] text-white hover:bg-[#043A2F]' }} px-4 py-1.5 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                           class="rounded-full {{ $esCalificada ? 'text-[#001A29] ring-1 ring-[#001A29]/30 hover:bg-[#E9F5E1]' : 'bg-[#001A29] text-white hover:bg-[#00131E]' }} px-4 py-1.5 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
                             <i class="fas {{ $esCalificada ? 'fa-eye' : 'fa-pen-to-square' }}"></i>
                             <span>{{ $esCalificada ? 'Ver mi calificación' : 'Calificar' }}</span>
                         </a>
@@ -148,12 +148,12 @@
     {{-- HU-042B esc. 4: procesos terminados, solo mis calificaciones y sin datos de los aspirantes --}}
     @if (($terminadas ?? collect())->isNotEmpty())
         <section class="mt-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-            <h2 class="font-bold text-base text-[#064C3D]">Mis calificaciones de procesos terminados</h2>
+            <h2 class="font-bold text-base text-[#001A29]">Mis calificaciones de procesos terminados</h2>
             <ul class="mt-3 divide-y divide-slate-100 text-sm">
                 @foreach ($terminadas as $calificacion)
                     <li class="flex flex-wrap justify-between gap-2 py-2">
                         <span>Entrevista {{ $calificacion->entrevista?->tipo === 'psicologica' ? 'psicológica' : 'técnica' }} del {{ $calificacion->entrevista?->fecha_hora?->format('d/m/Y') }}</span>
-                        <span class="font-semibold text-[#064C3D]">{{ (float) $calificacion->puntaje }} / 100 · {{ $calificacion->concepto === 'apto' ? 'Apto' : 'No apto' }}</span>
+                        <span class="font-semibold text-[#001A29]">{{ (float) $calificacion->puntaje }} / 100 · {{ $calificacion->concepto === 'apto' ? 'Apto' : 'No apto' }}</span>
                     </li>
                 @endforeach
             </ul>

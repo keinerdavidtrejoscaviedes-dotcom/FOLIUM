@@ -1,6 +1,6 @@
 @use('Modules\TalentoHumano\Entities\ConvocatoriaEvaluador')
 @php
-    $claseCampo = 'w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#064C3D]';
+    $claseCampo = 'w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#001A29]';
 @endphp
 <x-talentohumano::layouts.master title="Evaluadores · Fase {{ $fase->numero }}">
     <x-talentohumano::encabezado titulo="Evaluadores de la convocatoria · Fase {{ $fase->numero }}" hu="HU-026A · HU-026B · RN-042"
@@ -27,7 +27,7 @@
                                 <td class="px-4 py-3">{{ ConvocatoriaEvaluador::TIPOS[$evaluador->tipo] }}</td>
                                 <td class="px-4 py-3">
                                     @if ($evaluador->incluidoPorSistema())
-                                        <span class="rounded-full bg-[#E8F3EF] px-2.5 py-0.5 text-xs font-semibold text-[#064C3D]">{{ ConvocatoriaEvaluador::MOTIVOS[$evaluador->motivo] }}</span>
+                                        <span class="rounded-full bg-[#E9F5E1] px-2.5 py-0.5 text-xs font-semibold text-[#001A29]">{{ ConvocatoriaEvaluador::MOTIVOS[$evaluador->motivo] }}</span>
                                     @else
                                         {{ ConvocatoriaEvaluador::MOTIVOS[$evaluador->motivo] }}
                                     @endif
@@ -68,7 +68,7 @@
                                         <form method="POST" action="{{ route('talentohumano.fases.evaluadores.restaurar', [$fase->id, $retirado->id]) }}">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="rounded-full px-3 py-1 text-xs font-semibold text-[#064C3D] hover:bg-[#E8F3EF]">Volver a incluir</button>
+                                            <button type="submit" class="rounded-full px-3 py-1 text-xs font-semibold text-[#001A29] hover:bg-[#E9F5E1]">Volver a incluir</button>
                                         </form>
                                     @endunless
                                 </li>
@@ -84,14 +84,14 @@
                     <form method="POST" action="{{ route('talentohumano.fases.evaluadores.store', $fase->id) }}" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                         @csrf
                         <input type="hidden" name="tipo" value="tecnico">
-                        <h2 class="font-bold text-[#064C3D]">Agregar instructor técnico</h2>
+                        <h2 class="font-bold text-[#001A29]">Agregar instructor técnico</h2>
                         <select name="person_id" required aria-label="Instructor técnico" class="{{ $claseCampo }} mt-3">
                             <option value="">Seleccione…</option>
                             @foreach ($tecnicos as $instructor)
                                 <option value="{{ $instructor->id }}">{{ $instructor->nombre }}{{ $instructor->mismo_programa ? ' · programa de la fase' : '' }}</option>
                             @endforeach
                         </select>
-                        <button type="submit" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#064C3D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                        <button type="submit" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
                             <i class="fas fa-plus" aria-hidden="true"></i> Agregar
                         </button>
                     </form>
@@ -100,7 +100,7 @@
                     <form method="POST" action="{{ route('talentohumano.fases.evaluadores.store', $fase->id) }}" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                         @csrf
                         <input type="hidden" name="tipo" value="psicologico">
-                        <h2 class="font-bold text-[#064C3D]">Agregar evaluador psicológico</h2>
+                        <h2 class="font-bold text-[#001A29]">Agregar evaluador psicológico</h2>
                         @if ($hayPsicologos)
                             <select name="person_id" required aria-label="Evaluador psicológico" class="{{ $claseCampo }} mt-3">
                                 <option value="">Seleccione…</option>
@@ -111,7 +111,7 @@
                         @else
                             <p class="mt-2 text-sm text-amber-800">No hay psicólogos disponibles.</p>
                         @endif
-                        <button type="submit" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#064C3D] ring-1 ring-slate-300 hover:bg-slate-50">
+                        <button type="submit" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-slate-300 hover:bg-slate-50">
                             <i class="fas fa-plus" aria-hidden="true"></i> Agregar evaluador psicológico
                         </button>
                     </form>

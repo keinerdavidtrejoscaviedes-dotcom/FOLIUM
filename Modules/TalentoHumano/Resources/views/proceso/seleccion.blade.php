@@ -31,7 +31,7 @@
             <form method="POST" action="{{ route('talentohumano.fases.seleccion.calcular', $fase->id) }}" class="mb-6">
                 @csrf
                 <button type="submit" @disabled($pendientes->isNotEmpty())
-                        class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#043A2F] disabled:cursor-not-allowed disabled:opacity-50">
+                        class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E] disabled:cursor-not-allowed disabled:opacity-50">
                     <i class="fas fa-calculator" aria-hidden="true"></i> {{ $propuestaGuardada ? 'Volver a calcular selección' : 'Calcular selección' }}
                 </button>
             </form>
@@ -62,7 +62,7 @@
 
         @if ($noEvaluados->isNotEmpty())
             <div class="mt-6 rounded-2xl bg-white p-5 text-sm shadow-sm ring-1 ring-slate-200">
-                <h2 class="font-bold text-[#064C3D]">No evaluados ({{ $noEvaluados->count() }})</h2>
+                <h2 class="font-bold text-[#001A29]">No evaluados ({{ $noEvaluados->count() }})</h2>
                 <p class="text-xs text-slate-500">No presentaron la prueba psicotécnica a tiempo: quedan por fuera de la selección.</p>
                 <p class="mt-2 text-slate-700">{{ $noEvaluados->implode(', ') }}</p>
             </div>

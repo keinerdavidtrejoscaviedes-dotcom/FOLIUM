@@ -5,8 +5,8 @@
     $etiquetas = \Modules\TalentoHumano\Support\PanelInstructor::etiquetas($usuario);
     $actasPorFirmar = \Modules\TalentoHumano\Support\ActaRecibimiento::porFirmar($usuario->person_id)->count();
     $enlace = fn (bool $actual) => $actual
-        ? 'bg-[#064C3D] text-white shadow-md shadow-[#064C3D]/20'
-        : 'text-slate-600 hover:bg-[#E8F3EF] hover:text-[#064C3D]';
+        ? 'bg-[#001A29] text-white shadow-md shadow-[#001A29]/20'
+        : 'text-slate-600 hover:bg-[#E9F5E1] hover:text-[#001A29]';
     $enPanel = request()->routeIs('talentohumano.panel');
     // Sección activa: la de dirección más larga que coincide con la página actual (así «Mi formato» no marca también «Mis entrevistas»)
     $urlActiva = $enPanel ? null : collect($grupos)->flatten(1)->pluck('url')
@@ -18,8 +18,8 @@
     {{-- Menú del instructor técnico --}}
     <aside class="mb-6 lg:mb-0">
         <div class="lg:sticky lg:top-6">
-            <div class="rounded-3xl bg-[#064C3D] p-5 text-white">
-                <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#34D399]">Talento Humano</p>
+            <div class="rounded-3xl bg-[#001A29] p-5 text-white">
+                <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#62E31D]">Talento Humano</p>
                 <p class="mt-1 text-lg font-extrabold leading-tight">{{ \Modules\TalentoHumano\Support\PanelInstructor::titulo($usuario) }}</p>
                 <div class="mt-3 flex flex-wrap gap-1.5">
                     @foreach ($etiquetas as $etiqueta)

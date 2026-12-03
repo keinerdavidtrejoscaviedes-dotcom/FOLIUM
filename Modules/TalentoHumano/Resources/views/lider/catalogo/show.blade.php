@@ -18,18 +18,18 @@
     <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full bg-[#064C3D] px-3 py-0.5 text-xs font-semibold text-white">{{ Cargo::NIVELES[$cargo->nivel] }}</span>
+                <span class="rounded-full bg-[#001A29] px-3 py-0.5 text-xs font-semibold text-white">{{ Cargo::NIVELES[$cargo->nivel] }}</span>
                 <span @class(['rounded-full px-3 py-0.5 text-xs font-semibold', 'bg-emerald-100 text-emerald-800' => $cargo->estado === 'activo', 'bg-slate-200 text-slate-600' => $cargo->estado !== 'activo'])>
                     {{ $cargo->estado === 'activo' ? 'Activo' : 'Inactivo' }}
                 </span>
             </div>
-            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">{{ $cargo->nombre }}</h1>
+            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">{{ $cargo->nombre }}</h1>
             <p class="mt-1 text-sm text-slate-600">{{ $cargo->area?->nombre }} @if ($cargo->subproceso) · {{ $cargo->subproceso }} @endif</p>
         </div>
 
         @if ($esAdministrador)
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('talentohumano.lider.catalogo.edit', $cargo) }}" class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">
+                <a href="{{ route('talentohumano.lider.catalogo.edit', $cargo) }}" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">
                     <i class="fas fa-pen" aria-hidden="true"></i> Editar
                 </a>
                 @if ($cargo->estado === 'activo')
@@ -70,14 +70,14 @@
             @foreach ($manual as $campo => $titulo)
                 @if ($cargo->$campo)
                     <section class="{{ $tarjeta }}">
-                        <h2 class="font-bold text-[#064C3D]">{{ $titulo }}</h2>
+                        <h2 class="font-bold text-[#001A29]">{{ $titulo }}</h2>
                         <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ $cargo->$campo }}</p>
                     </section>
                 @endif
             @endforeach
 
             <section class="{{ $tarjeta }}">
-                <h2 class="font-bold text-[#064C3D]">Requisitos</h2>
+                <h2 class="font-bold text-[#001A29]">Requisitos</h2>
                 @if ($cargo->requisitos)
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ $cargo->requisitos }}</p>
                 @endif
@@ -107,11 +107,11 @@
                 $errorInventario = fn ($i, $campo) => $errors->inventario->has("items.{$i}.{$campo}") ? 'border-red-400 ring-1 ring-red-200' : 'border-slate-200';
                 // Mensaje debajo de cada campo con error (HU-012 esc. 2)
                 $mensajeInventario = fn ($i, $campo) => $errors->inventario->first("items.{$i}.{$campo}");
-                $campoInventario = 'w-full rounded-xl border bg-white px-3 py-2 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+                $campoInventario = 'w-full rounded-xl border bg-white px-3 py-2 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
             @endphp
             <section class="{{ $tarjeta }}" id="inventario">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="font-bold text-[#064C3D]">Inventario actual del cargo</h2>
+                    <h2 class="font-bold text-[#001A29]">Inventario actual del cargo</h2>
                     <span class="text-xs text-slate-500">{{ $inventario->count() }} {{ $inventario->count() === 1 ? 'implemento' : 'implementos' }}</span>
                 </div>
                 <p class="mt-1 text-xs text-slate-500">El acta de recibimiento del primer empalme del cargo se precarga con este inventario; si está vacío, parte de la lista base de la plantilla del área.</p>
@@ -144,8 +144,8 @@
                             </table>
                         </div>
                         <div class="mt-3 flex flex-wrap justify-between gap-2">
-                            <button type="button" id="agregar-implemento" class="rounded-full bg-[#E8F3EF] px-4 py-2 text-sm font-semibold text-[#064C3D] hover:bg-[#d5ebe3]"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar implemento</button>
-                            <button type="submit" class="rounded-full bg-[#064C3D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Guardar inventario</button>
+                            <button type="button" id="agregar-implemento" class="rounded-full bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-[#CDE8BA]"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar implemento</button>
+                            <button type="submit" class="rounded-full bg-[#001A29] px-5 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Guardar inventario</button>
                         </div>
                     </form>
                     <script>
@@ -186,13 +186,13 @@
 
         <aside class="space-y-4">
             <section class="{{ $tarjeta }}">
-                <h2 class="font-bold text-[#064C3D]">Datos del cargo</h2>
+                <h2 class="font-bold text-[#001A29]">Datos del cargo</h2>
                 <dl class="mt-3 space-y-3 text-sm">
-                    <div><dt class="text-xs text-slate-400">Aprendices requeridos</dt><dd class="text-xl font-extrabold text-[#064C3D]">{{ $cargo->numero_aprendices }}</dd></div>
+                    <div><dt class="text-xs text-slate-400">Aprendices requeridos</dt><dd class="text-xl font-extrabold text-[#001A29]">{{ $cargo->numero_aprendices }}</dd></div>
                     <div><dt class="text-xs text-slate-400">Jefe inmediato</dt>
                         <dd class="font-semibold text-slate-700">
                             @if ($cargo->superior)
-                                <a href="{{ route('talentohumano.lider.catalogo.show', $cargo->superior) }}" class="hover:text-[#064C3D] hover:underline">{{ $cargo->superior->nombre }}</a>
+                                <a href="{{ route('talentohumano.lider.catalogo.show', $cargo->superior) }}" class="hover:text-[#001A29] hover:underline">{{ $cargo->superior->nombre }}</a>
                             @else
                                 {{ $cargo->jefe_inmediato_texto ?? 'Sin definir' }}
                                 @if ($cargo->jefe_inmediato_texto) <span class="block text-xs font-normal text-slate-400">Alta dirección</span> @endif
@@ -208,9 +208,9 @@
             </section>
 
             <section class="{{ $tarjeta }}">
-                <h2 class="font-bold text-[#064C3D]">Tecnólogos compatibles</h2>
+                <h2 class="font-bold text-[#001A29]">Tecnólogos compatibles</h2>
                 @forelse ($cargo->programas as $programa)
-                    <div class="mt-3 rounded-2xl bg-[#E8F3EF]/60 px-3 py-2">
+                    <div class="mt-3 rounded-2xl bg-[#E9F5E1]/60 px-3 py-2">
                         <p class="text-sm font-semibold text-slate-700">{{ $programa->name }}</p>
                         <p class="text-xs text-slate-500">SOFIA {{ $programa->sofia_code }} · {{ Cargo::TIPOS_PROGRAMA[$programa->pivot->tipo] }}</p>
                     </div>
@@ -224,10 +224,10 @@
 
             @if ($cargo->subordinados->isNotEmpty())
                 <section class="{{ $tarjeta }}">
-                    <h2 class="font-bold text-[#064C3D]">Cargos a su cargo <span class="text-sm font-normal text-slate-400">({{ $cargo->subordinados->count() }})</span></h2>
+                    <h2 class="font-bold text-[#001A29]">Cargos a su cargo <span class="text-sm font-normal text-slate-400">({{ $cargo->subordinados->count() }})</span></h2>
                     <ul class="mt-3 space-y-1.5 text-sm">
                         @foreach ($cargo->subordinados as $subordinado)
-                            <li><a href="{{ route('talentohumano.lider.catalogo.show', $subordinado) }}" class="text-slate-600 hover:text-[#064C3D] hover:underline">{{ $subordinado->nombre }}</a></li>
+                            <li><a href="{{ route('talentohumano.lider.catalogo.show', $subordinado) }}" class="text-slate-600 hover:text-[#001A29] hover:underline">{{ $subordinado->nombre }}</a></li>
                         @endforeach
                     </ul>
                 </section>

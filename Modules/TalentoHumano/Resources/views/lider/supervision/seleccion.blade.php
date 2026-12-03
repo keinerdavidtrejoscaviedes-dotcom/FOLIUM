@@ -1,7 +1,7 @@
 @use('Modules\TalentoHumano\Http\Controllers\ConvocatoriaController')
 @php
     $persona = fn ($p) => $p ? trim($p->first_name . ' ' . $p->first_last_name) : 'Sin registro';
-    $punto = ['hecho' => 'bg-[#064C3D] ring-[#E8F3EF]', 'actual' => 'bg-amber-400 ring-amber-100', 'pendiente' => 'bg-slate-300 ring-white'];
+    $punto = ['hecho' => 'bg-[#001A29] ring-[#E9F5E1]', 'actual' => 'bg-amber-400 ring-amber-100', 'pendiente' => 'bg-slate-300 ring-white'];
     $color = ['amber' => 'border-amber-200 bg-amber-50 text-amber-900', 'red' => 'border-red-200 bg-red-50 text-red-800'];
     $estadoConvocatoria = ['borrador' => 'bg-slate-100 text-slate-600', 'publicada' => 'bg-emerald-100 text-emerald-800', 'cerrada' => 'bg-slate-100 text-slate-600', 'finalizada' => 'bg-slate-100 text-slate-600'];
     $programas = $fichas->pluck('programa', 'program_id');
@@ -43,7 +43,7 @@
             <div class="min-w-0 space-y-4">
                 @if ($alertas->isNotEmpty())
                     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                        <h2 class="font-bold text-[#064C3D]">Alertas emitidas en la fase</h2>
+                        <h2 class="font-bold text-[#001A29]">Alertas emitidas en la fase</h2>
                         <ul class="mt-3 divide-y divide-slate-100 text-sm">
                             @foreach ($alertas as $alerta)
                                 <li class="flex flex-wrap items-start justify-between gap-2 py-2.5">
@@ -61,14 +61,14 @@
                 @if ($cronograma)
                     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
                         <div class="flex flex-wrap items-center justify-between gap-3">
-                            <h2 class="font-bold text-[#064C3D]">{{ $cronograma->estado === 'aprobado' ? 'Cronograma aprobado' : 'Cronograma' }}</h2>
+                            <h2 class="font-bold text-[#001A29]">{{ $cronograma->estado === 'aprobado' ? 'Cronograma aprobado' : 'Cronograma' }}</h2>
                             @if ($cronograma->estado === 'aprobado')
                                 <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800"><i class="fas fa-check mr-1" aria-hidden="true"></i>Aprobado el {{ $cronograma->fecha_aprobacion?->format('d/m/Y') }} por {{ $persona($cronograma->aprobadoPor) }}</span>
                             @else
                                 <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">{{ ['borrador' => 'Borrador', 'enviado' => 'En aprobación', 'rechazado' => 'Rechazado'][$cronograma->estado] }}</span>
                             @endif
                         </div>
-                        <ol class="relative mt-5 space-y-4 border-l-2 border-[#E8F3EF] pl-6">
+                        <ol class="relative mt-5 space-y-4 border-l-2 border-[#E9F5E1] pl-6">
                             @foreach ($etapas as $etapa)
                                 <li class="relative">
                                     <span class="absolute -left-[31px] top-1 h-3.5 w-3.5 rounded-full ring-4 {{ $punto[$etapa['situacion']] }}" aria-hidden="true"></span>
@@ -93,7 +93,7 @@
                 @if ($convocatoria)
                     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
                         <div class="flex flex-wrap items-center justify-between gap-3">
-                            <h2 class="font-bold text-[#064C3D]">{{ $convocatoria->titulo }}</h2>
+                            <h2 class="font-bold text-[#001A29]">{{ $convocatoria->titulo }}</h2>
                             <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $estadoConvocatoria[$convocatoria->estado] }}">{{ ConvocatoriaController::ESTADOS[$convocatoria->estado] }}</span>
                         </div>
                         <p class="mt-1 text-sm text-slate-500">
@@ -103,7 +103,7 @@
                         </p>
                         <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-4">
                             @foreach (['Fichas habilitadas' => $fichas->count(), 'Cargos ofrecidos' => $convocatoria->convocatoriaCargos->count(), 'Cupos' => $convocatoria->convocatoriaCargos->sum('cupos'), 'Postulados' => $postulados] as $texto => $valor)
-                                <div class="rounded-2xl bg-slate-50 p-3"><dt class="text-xs text-slate-500">{{ $texto }}</dt><dd class="text-lg font-extrabold text-[#064C3D]">{{ $valor }}</dd></div>
+                                <div class="rounded-2xl bg-slate-50 p-3"><dt class="text-xs text-slate-500">{{ $texto }}</dt><dd class="text-lg font-extrabold text-[#001A29]">{{ $valor }}</dd></div>
                             @endforeach
                         </dl>
 
@@ -153,22 +153,22 @@
             @if ($convocatoria)
                 <aside class="space-y-4">
                     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                        <h2 class="font-bold text-[#064C3D]">Avance de la selección</h2>
+                        <h2 class="font-bold text-[#001A29]">Avance de la selección</h2>
                         <div class="mt-4 space-y-4 text-sm">
                             @foreach (array_filter($avance, 'is_int', ARRAY_FILTER_USE_KEY) as [$texto, $hechos, $total])
                                 @php($porcentaje = $total ? round($hechos / $total * 100) : 0)
                                 <div>
-                                    <div class="flex justify-between"><span class="text-slate-600">{{ $texto }}</span><span class="font-bold text-[#064C3D]">{{ $hechos }} / {{ $total }}</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-600">{{ $texto }}</span><span class="font-bold text-[#001A29]">{{ $hechos }} / {{ $total }}</span></div>
                                     <div class="mt-1.5 h-2 rounded-full bg-slate-100" role="progressbar" aria-label="{{ $texto }}" aria-valuenow="{{ $porcentaje }}" aria-valuemin="0" aria-valuemax="100">
-                                        <div class="h-2 rounded-full {{ $porcentaje >= 100 ? 'bg-[#064C3D]' : ($porcentaje >= 50 ? 'bg-emerald-500' : 'bg-amber-400') }}" style="width: {{ $porcentaje }}%"></div>
+                                        <div class="h-2 rounded-full {{ $porcentaje >= 100 ? 'bg-[#001A29]' : ($porcentaje >= 50 ? 'bg-emerald-500' : 'bg-amber-400') }}" style="width: {{ $porcentaje }}%"></div>
                                     </div>
                                 </div>
                             @endforeach
-                            <div class="flex justify-between"><span class="text-slate-600">Aprendices por reubicar</span><span class="font-bold {{ $avance['por_reubicar'] ? 'text-amber-600' : 'text-[#064C3D]' }}">{{ $avance['por_reubicar'] }}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-600">Aprendices por reubicar</span><span class="font-bold {{ $avance['por_reubicar'] ? 'text-amber-600' : 'text-[#001A29]' }}">{{ $avance['por_reubicar'] }}</span></div>
                         </div>
                     </section>
                     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                        <h2 class="font-bold text-[#064C3D]">Evaluadores de la convocatoria</h2>
+                        <h2 class="font-bold text-[#001A29]">Evaluadores de la convocatoria</h2>
                         <ul class="mt-3 space-y-2 text-sm">
                             @forelse ($evaluadores as $evaluador)
                                 <li class="flex items-center justify-between gap-2"><span class="text-slate-700">{{ $evaluador->nombre }}</span><span class="text-xs text-slate-500">{{ $evaluador->funcion }}</span></li>

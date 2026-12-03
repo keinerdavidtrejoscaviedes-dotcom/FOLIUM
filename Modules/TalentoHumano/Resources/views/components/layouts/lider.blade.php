@@ -25,8 +25,8 @@
         $suple ? ['Cargos de la fase', 'fa-briefcase', route('talentohumano.fases.cargos.edit', $faseActual->id)] : null,
     ]);
     $enlace = fn (bool $actual) => $actual
-        ? 'bg-[#064C3D] text-white shadow-md shadow-[#064C3D]/20'
-        : 'text-slate-600 hover:bg-[#E8F3EF] hover:text-[#064C3D]';
+        ? 'bg-[#001A29] text-white shadow-md shadow-[#001A29]/20'
+        : 'text-slate-600 hover:bg-[#E9F5E1] hover:text-[#001A29]';
 @endphp
 
 <x-talentohumano::layouts.master :title="$title" :full-width="true">
@@ -34,8 +34,8 @@
         {{-- Menú del submódulo --}}
         <aside class="mb-6 lg:mb-0">
             <div class="lg:sticky lg:top-6">
-                <div class="rounded-3xl bg-[#064C3D] p-5 text-white">
-                    <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#34D399]">Submódulo</p>
+                <div class="rounded-3xl bg-[#001A29] p-5 text-white">
+                    <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#62E31D]">Submódulo</p>
                     <p class="mt-1 text-lg font-extrabold leading-tight">Instructor Líder de TH</p>
                     <div class="mt-3 flex flex-wrap gap-1.5">
                         @foreach ($funciones as $funcion)
@@ -97,7 +97,7 @@
             <p id="confirmacion-texto" class="mt-2 text-sm text-slate-600"></p>
             <div class="mt-6 flex justify-end gap-2">
                 <button value="cancelar" class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-                <button value="confirmar" id="confirmacion-aceptar" class="rounded-full bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">Confirmar</button>
+                <button value="confirmar" id="confirmacion-aceptar" class="rounded-full bg-[#001A29] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">Confirmar</button>
             </div>
         </form>
     </dialog>
@@ -110,7 +110,7 @@
                     dialogo.querySelector('#confirmacion-titulo').textContent = titulo;
                     dialogo.querySelector('#confirmacion-texto').textContent = texto;
                     dialogo.querySelector('#confirmacion-aceptar').className = 'rounded-full px-4 py-2 text-sm font-semibold text-white '
-                        + (peligro ? 'bg-red-600 hover:bg-red-700' : 'bg-[#064C3D] hover:bg-[#043A2F]');
+                        + (peligro ? 'bg-red-600 hover:bg-red-700' : 'bg-[#001A29] hover:bg-[#00131E]');
                     dialogo.onclose = () => dialogo.returnValue === 'confirmar' && alConfirmar();
                     dialogo.showModal();
                 };

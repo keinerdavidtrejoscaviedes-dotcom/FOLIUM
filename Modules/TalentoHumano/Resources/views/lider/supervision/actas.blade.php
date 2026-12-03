@@ -3,7 +3,7 @@
     $persona = fn ($p) => $p ? trim($p->first_name . ' ' . $p->first_last_name) : 'Sin registro';
     $chipFase = fn ($estado) => $estado === 'cerrada' ? 'bg-slate-100 text-slate-500' : 'bg-emerald-100 text-emerald-800';
     $tarjeta = 'flex items-start gap-3 rounded-2xl p-4 ring-1 ring-slate-200';
-    $icono = fn (bool $listo) => 'grid h-10 w-10 shrink-0 place-items-center rounded-xl ' . ($listo ? 'bg-[#E8F3EF] text-[#064C3D]' : 'bg-slate-100 text-slate-400');
+    $icono = fn (bool $listo) => 'grid h-10 w-10 shrink-0 place-items-center rounded-xl ' . ($listo ? 'bg-[#E9F5E1] text-[#001A29]' : 'bg-slate-100 text-slate-400');
 @endphp
 
 <x-talentohumano::layouts.lider title="Supervisión · Actas e historial" activo="supervision">
@@ -11,7 +11,7 @@
 
     @if ($fase)
         <section class="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-            <h2 class="font-bold text-[#064C3D]">Actas de la {{ $fase->nombre_completo }}</h2>
+            <h2 class="font-bold text-[#001A29]">Actas de la {{ $fase->nombre_completo }}</h2>
             <div class="mt-4 grid gap-3 md:grid-cols-3">
                 <div class="{{ $tarjeta }}">
                     <span class="{{ $icono((bool) $cronograma) }}"><i class="fas fa-calendar-days" aria-hidden="true"></i></span>
@@ -54,7 +54,7 @@
     @endif
 
     <section class="mt-4 rounded-3xl bg-white shadow-sm ring-1 ring-slate-200/70">
-        <h2 class="p-6 pb-0 font-bold text-[#064C3D]">Historial de fases</h2>
+        <h2 class="p-6 pb-0 font-bold text-[#001A29]">Historial de fases</h2>
         @if ($historial->isEmpty())
             <p class="px-6 py-10 text-center text-sm text-slate-500">Aún no hay fases registradas.</p>
         @else
@@ -65,7 +65,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($historial as $fila)
-                            <tr class="hover:bg-[#E8F3EF]/40">
+                            <tr class="hover:bg-[#E9F5E1]/40">
                                 <td class="px-4 py-3">
                                     <p class="font-bold text-slate-800">{{ $fila->fase->nombre_completo }}</p>
                                     <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $chipFase($fila->fase->estado) }}">{{ FaseController::ESTADOS[$fila->fase->estado] ?? $fila->fase->estado }}</span>
@@ -96,10 +96,10 @@
     @if ($actaSeleccionados)
         <dialog id="modal-acta" aria-labelledby="titulo-acta" class="m-auto w-[min(94vw,46rem)] rounded-3xl p-0 shadow-2xl backdrop:bg-slate-900/50">
             <div class="max-h-[85vh] overflow-y-auto p-6 sm:p-8">
-                <div class="flex items-center justify-between gap-3 border-b-2 border-[#064C3D] pb-4">
+                <div class="flex items-center justify-between gap-3 border-b-2 border-[#001A29] pb-4">
                     <div class="flex items-center gap-3">
-                        <span class="grid h-11 w-11 place-items-center rounded-full bg-[#E8F3EF] text-lg text-[#064C3D]"><i class="fas fa-seedling" aria-hidden="true"></i></span>
-                        <div><p class="text-xs font-bold uppercase tracking-[.18em] text-slate-400">SENA Empresa · La Angostura</p><h2 id="titulo-acta" class="text-lg font-extrabold text-[#064C3D]">Acta de seleccionados · {{ $fase->nombre_completo }}</h2></div>
+                        <span class="grid h-11 w-11 place-items-center rounded-full bg-[#E9F5E1] text-lg text-[#001A29]"><i class="fas fa-seedling" aria-hidden="true"></i></span>
+                        <div><p class="text-xs font-bold uppercase tracking-[.18em] text-slate-400">SENA Empresa · La Angostura</p><h2 id="titulo-acta" class="text-lg font-extrabold text-[#001A29]">Acta de seleccionados · {{ $fase->nombre_completo }}</h2></div>
                     </div>
                     <button type="button" data-cerrar class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Cerrar"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                 </div>

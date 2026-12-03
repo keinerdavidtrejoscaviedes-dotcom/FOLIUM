@@ -2,7 +2,7 @@
 @use('Modules\TalentoHumano\Entities\PlantillaActa')
 @php
     // Controles de prueba: muestran cómo se llenará el acta (calendario, números, Sí/No). No se guardan.
-    $control = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40';
+    $control = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
     $numero = 0;
     $idPrevia = 'vp' . $plantilla->id;
 @endphp
@@ -11,7 +11,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[.18em] text-slate-400">SENA Empresa · La Angostura</p>
-            <h3 class="text-lg font-extrabold text-[#064C3D]">Acta de recibimiento del cargo</h3>
+            <h3 class="text-lg font-extrabold text-[#001A29]">Acta de recibimiento del cargo</h3>
         </div>
         <div class="text-right text-xs text-slate-500">
             <p class="font-semibold text-slate-700">{{ $plantilla->area_id ? 'Área ' . $plantilla->nombreArea() : 'Plantilla general' }}</p>
@@ -47,8 +47,8 @@
                                         @break
                                     @case('si_no')
                                         <span class="flex gap-4 py-1">
-                                            <label class="inline-flex items-center gap-1.5"><input type="radio" name="{{ $idCampo }}" id="{{ $idCampo }}" value="si" class="accent-[#064C3D]"> Sí</label>
-                                            <label class="inline-flex items-center gap-1.5"><input type="radio" name="{{ $idCampo }}" value="no" class="accent-[#064C3D]"> No</label>
+                                            <label class="inline-flex items-center gap-1.5"><input type="radio" name="{{ $idCampo }}" id="{{ $idCampo }}" value="si" class="accent-[#001A29]"> Sí</label>
+                                            <label class="inline-flex items-center gap-1.5"><input type="radio" name="{{ $idCampo }}" value="no" class="accent-[#001A29]"> No</label>
                                         </span>
                                         @break
                                     @case('texto_largo')
@@ -82,7 +82,7 @@
                                 <td class="px-3 py-2 font-semibold text-slate-700">{{ $item['item'] }}</td>
                                 @foreach ($plantilla->columnas_inventario as $columna)
                                     <td class="px-3 py-2">
-                                        @php $celda = 'w-full min-w-[7rem] rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:border-[#064C3D] focus:outline-none'; @endphp
+                                        @php $celda = 'w-full min-w-[7rem] rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:border-[#001A29] focus:outline-none'; @endphp
                                         @if (mb_strtolower($columna['nombre']) === 'cantidad') {{ $item['cantidad'] }} {{ $item['unidad'] }}
                                         @elseif ($columna['tipo'] === 'lista')
                                             <select aria-label="{{ $columna['nombre'] }}" class="{{ $celda }}">

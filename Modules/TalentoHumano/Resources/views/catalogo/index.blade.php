@@ -3,18 +3,18 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#064C3D] hover:underline flex items-center gap-1">
+                <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <span class="text-[#064C3D]">Catálogo de cargos</span>
+                <span class="text-[#001A29]">Catálogo de cargos</span>
             </nav>
             <div class="flex items-center gap-3">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#064C3D] text-lg text-[#34D399] shadow-md shadow-[#064C3D]/20">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#001A29] text-lg text-[#62E31D] shadow-md shadow-[#001A29]/20">
                     <i class="fas fa-book-open"></i>
                 </span>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                         Catálogo de Cargos
                     </h1>
                     <p class="text-xs text-slate-500 sm:text-sm">
@@ -24,7 +24,7 @@
             </div>
         </div>
 
-        <span class="rounded-full bg-[#E8F3EF] px-4 py-1.5 text-xs font-bold text-[#064C3D] ring-1 ring-[#34D399]/40 flex items-center gap-2 shadow-xs">
+        <span class="rounded-full bg-[#E9F5E1] px-4 py-1.5 text-xs font-bold text-[#001A29] ring-1 ring-[#62E31D]/40 flex items-center gap-2 shadow-xs">
             <i class="fas fa-sitemap text-emerald-600"></i>
             <span>{{ $totalCargos }} Cargos registrados</span>
         </span>
@@ -85,13 +85,13 @@
                 <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
                 <input type="text" name="buscar" value="{{ request('buscar') }}"
                        placeholder="Buscar por cargo, actividades, palabras clave..."
-                       class="w-full rounded-2xl border border-slate-200 bg-white pl-9 pr-4 py-2.5 text-xs focus:border-[#064C3D] focus:ring-2 focus:ring-[#34D399]/40">
+                       class="w-full rounded-2xl border border-slate-200 bg-white pl-9 pr-4 py-2.5 text-xs focus:border-[#001A29] focus:ring-2 focus:ring-[#62E31D]/40">
             </div>
 
             {{-- Filtro por Área --}}
             <div class="sm:col-span-4">
                 <select name="area_id" onchange="this.form.submit()"
-                        class="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus:border-[#064C3D] focus:ring-2 focus:ring-[#34D399]/40 text-slate-700">
+                        class="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus:border-[#001A29] focus:ring-2 focus:ring-[#62E31D]/40 text-slate-700">
                     <option value="">Todas las áreas (9)</option>
                     @foreach ($areas as $ar)
                         <option value="{{ $ar->id }}" {{ request('area_id') == $ar->id ? 'selected' : '' }}>
@@ -104,7 +104,7 @@
             {{-- Filtro por Programa --}}
             <div class="sm:col-span-3">
                 <select name="program_id" onchange="this.form.submit()"
-                        class="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus:border-[#064C3D] focus:ring-2 focus:ring-[#34D399]/40 text-slate-700">
+                        class="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus:border-[#001A29] focus:ring-2 focus:ring-[#62E31D]/40 text-slate-700">
                     <option value="">Todos los programas afines</option>
                     @foreach ($programas as $prg)
                         <option value="{{ $prg->id }}" {{ request('program_id') == $prg->id ? 'selected' : '' }}>
@@ -120,7 +120,7 @@
             <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
                 <span class="text-slate-400 mr-1 text-[11px] uppercase tracking-wider">Nivel:</span>
                 <a href="{{ route('talentohumano.catalogo.index', array_merge(request()->except('nivel', 'page'), ['nivel' => 'todos'])) }}"
-                   class="rounded-full px-3 py-1 transition {{ !request('nivel') || request('nivel') === 'todos' ? 'bg-[#064C3D] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                   class="rounded-full px-3 py-1 transition {{ !request('nivel') || request('nivel') === 'todos' ? 'bg-[#001A29] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                     Todos
                 </a>
                 <a href="{{ route('talentohumano.catalogo.index', array_merge(request()->except('nivel', 'page'), ['nivel' => 'Gerente'])) }}"
@@ -128,7 +128,7 @@
                     Gerente (3)
                 </a>
                 <a href="{{ route('talentohumano.catalogo.index', array_merge(request()->except('nivel', 'page'), ['nivel' => 'Gestor'])) }}"
-                   class="rounded-full px-3 py-1 transition {{ request('nivel') === 'Gestor' ? 'bg-[#064C3D] text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
+                   class="rounded-full px-3 py-1 transition {{ request('nivel') === 'Gestor' ? 'bg-[#001A29] text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
                     Gestor (10)
                 </a>
                 <a href="{{ route('talentohumano.catalogo.index', array_merge(request()->except('nivel', 'page'), ['nivel' => 'Lider'])) }}"
@@ -142,7 +142,7 @@
             </div>
 
             <button type="submit"
-                    class="rounded-full bg-[#064C3D] hover:bg-[#043A2F] text-white px-5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                    class="rounded-full bg-[#001A29] hover:bg-[#00131E] text-white px-5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
                 <i class="fas fa-filter text-xs"></i> Aplicar filtros
             </button>
         </div>
@@ -159,7 +159,7 @@
                     default => 'bg-sky-100 text-sky-800 ring-1 ring-sky-300',
                 };
             @endphp
-            <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 hover:shadow-md hover:ring-[#34D399]/60 transition flex flex-col justify-between">
+            <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 hover:shadow-md hover:ring-[#62E31D]/60 transition flex flex-col justify-between">
                 <div>
                     {{-- Badges de Nivel y Área --}}
                     <div class="flex items-center justify-between gap-2 mb-3">
@@ -172,7 +172,7 @@
                     </div>
 
                     {{-- Título del Cargo --}}
-                    <h3 class="font-extrabold text-[#064C3D] text-base leading-snug">
+                    <h3 class="font-extrabold text-[#001A29] text-base leading-snug">
                         <a href="{{ route('talentohumano.catalogo.show', $cg->id) }}" class="hover:underline">
                             {{ $cg->nombre }}
                         </a>
@@ -197,7 +197,7 @@
                     </div>
 
                     <a href="{{ route('talentohumano.catalogo.show', $cg->id) }}"
-                       class="w-full rounded-full bg-[#E8F3EF] hover:bg-[#064C3D] hover:text-white text-[#064C3D] text-xs font-bold py-2 px-4 transition flex items-center justify-center gap-1.5 shadow-xs">
+                       class="w-full rounded-full bg-[#E9F5E1] hover:bg-[#001A29] hover:text-white text-[#001A29] text-xs font-bold py-2 px-4 transition flex items-center justify-center gap-1.5 shadow-xs">
                         <span>Ver perfil y funciones</span>
                         <i class="fas fa-arrow-right text-[10px]"></i>
                     </a>
@@ -209,7 +209,7 @@
                 <h3 class="font-bold text-slate-700 text-sm">No se encontraron cargos con los filtros indicados</h3>
                 <p class="text-xs text-slate-400 mt-1">Prueba cambiando el término de búsqueda o seleccionando otra área.</p>
                 <a href="{{ route('talentohumano.catalogo.index') }}"
-                   class="inline-block mt-4 rounded-full bg-[#064C3D] text-white px-5 py-2 text-xs font-bold shadow-xs">
+                   class="inline-block mt-4 rounded-full bg-[#001A29] text-white px-5 py-2 text-xs font-bold shadow-xs">
                     Restablecer filtros
                 </a>
             </div>

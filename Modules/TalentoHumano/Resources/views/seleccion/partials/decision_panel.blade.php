@@ -10,7 +10,7 @@
             <p class="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700" role="alert">{{ $message }}</p>
         @enderror
 
-        <h2 class="font-bold text-[#064C3D] text-lg">Tu decisión</h2>
+        <h2 class="font-bold text-[#001A29] text-lg">Tu decisión</h2>
         <p class="mt-1 text-sm text-slate-600">
             Valida la propuesta tal como está o cambia los candidatos marcados arriba. Todo ajuste exige justificación.
         </p>
@@ -23,7 +23,7 @@
                       name="justificacion"
                       rows="3"
                       placeholder="Escribe aquí los motivos o acuerdos del comité..."
-                      class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#064C3D] focus:outline-none focus:ring-2 focus:ring-[#34D399]/40 @error('justificacion') border-red-500 @enderror">{{ old('justificacion') }}</textarea>
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#001A29] focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40 @error('justificacion') border-red-500 @enderror">{{ old('justificacion') }}</textarea>
             @error('justificacion')
                 <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
             @enderror
@@ -34,7 +34,7 @@
                 <i class="fas fa-clock-rotate-left mr-1"></i> Se registra con tu designación de {{ \Modules\TalentoHumano\Support\AccesoTH::designacionValidadora(auth()->user()) === 'instructor_th' ? 'Instructor de Talento Humano' : 'Líder de la estrategia' }} y queda en la auditoría del sistema. Sin candidatos marcados, el cargo se declara vacante.
             </p>
             <button type="submit"
-                    class="rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F] transition flex items-center gap-2">
+                    class="rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E] transition flex items-center gap-2">
                 <i class="fas fa-check"></i> Validar
             </button>
         </div>
@@ -42,7 +42,7 @@
 @else
     {{-- Cargo Ya Validado (Bloqueo de seguridad INS-03) --}}
     <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 mb-6 border-l-4 border-emerald-500">
-        <h2 class="font-bold text-[#064C3D] text-lg flex items-center gap-2">
+        <h2 class="font-bold text-[#001A29] text-lg flex items-center gap-2">
             <i class="fas fa-circle-check text-emerald-600"></i>
             <span>Validación en firme</span>
         </h2>

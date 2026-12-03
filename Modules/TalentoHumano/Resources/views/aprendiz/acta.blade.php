@@ -1,6 +1,6 @@
 <x-talentohumano::layouts.aprendiz title="Acta de seleccionados" activo="acta" :p="$p">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Acta de seleccionados</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Acta de seleccionados</h1>
         <p class="mt-1 text-sm text-slate-600">Resultado oficial de la selección, en modo de solo lectura.</p>
     </div>
 
@@ -15,11 +15,11 @@
         ])
     @else
         <article class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-8">
-            <header class="flex flex-wrap items-center gap-3 border-b-2 border-[#064C3D] pb-4">
-                <span class="grid h-11 w-11 place-items-center rounded-full bg-[#E8F3EF] text-lg text-[#064C3D]"><i class="fas fa-seedling" aria-hidden="true"></i></span>
+            <header class="flex flex-wrap items-center gap-3 border-b-2 border-[#001A29] pb-4">
+                <span class="grid h-11 w-11 place-items-center rounded-full bg-[#E9F5E1] text-lg text-[#001A29]"><i class="fas fa-seedling" aria-hidden="true"></i></span>
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[.18em] text-slate-400">SENA Empresa · Talento Humano</p>
-                    <h2 class="text-lg font-extrabold text-[#064C3D]">Acta de seleccionados · {{ $p->fase->nombre_completo }}</h2>
+                    <h2 class="text-lg font-extrabold text-[#001A29]">Acta de seleccionados · {{ $p->fase->nombre_completo }}</h2>
                 </div>
                 <p class="ml-auto text-xs text-slate-500">Publicada el {{ $acta->fecha_publicacion?->format('d/m/Y') }}</p>
             </header>
@@ -31,7 +31,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($filas as $fila)
                             @php $propia = $fila->person_id == $p->user->person_id; @endphp
-                            <tr class="{{ $propia ? 'bg-[#E8F3EF] font-semibold' : '' }}">
+                            <tr class="{{ $propia ? 'bg-[#E9F5E1] font-semibold' : '' }}">
                                 <td class="px-3 py-2 text-slate-800">{{ $fila->cargo }}</td>
                                 <td class="px-3 py-2">{{ $fila->aprendiz }}{{ $propia ? ' (tú)' : '' }}</td>
                                 <td class="hidden px-3 py-2 text-slate-500 sm:table-cell">{{ $fila->ficha ?? '—' }}</td>

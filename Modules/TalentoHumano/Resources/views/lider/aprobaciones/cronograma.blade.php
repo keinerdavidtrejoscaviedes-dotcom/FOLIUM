@@ -13,7 +13,7 @@
     <a href="{{ route('talentohumano.lider.aprobaciones.index') }}" class="text-sm font-semibold text-emerald-700 hover:underline"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i> Aprobaciones pendientes</a>
     <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-[#064C3D] sm:text-3xl">Cronograma del proceso de selección</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Cronograma del proceso de selección</h1>
             <p class="mt-1 text-sm text-slate-600">Convocatoria {{ $cronograma->fase->nombre_completo }} · enviado por {{ $persona($cronograma->enviadoPor) }} (Gestor de Talento Humano)</p>
         </div>
         <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $estado[1] }}">{{ $estado[0] }}</span>
@@ -25,7 +25,7 @@
             <span>Es una <strong>modificación</strong> del cronograma aprobado el {{ $vigente->fecha_aprobacion?->format('d/m/Y') }}. Mientras no la apruebes siguen vigentes las fechas anteriores.</span>
         </div>
     @elseif ($cronograma->estado === 'aprobado')
-        <div class="mt-4 flex items-start gap-3 rounded-2xl bg-[#E8F3EF] px-4 py-3 text-sm text-[#064C3D]" role="status">
+        <div class="mt-4 flex items-start gap-3 rounded-2xl bg-[#E9F5E1] px-4 py-3 text-sm text-[#001A29]" role="status">
             <i class="fas fa-circle-check mt-0.5" aria-hidden="true"></i>
             <span><strong>Aprobado</strong> por {{ $persona($cronograma->aprobadoPor) }} el {{ $cronograma->fecha_aprobacion?->format('d/m/Y') }}. Ya se puede publicar la convocatoria.</span>
         </div>
@@ -37,7 +37,7 @@
     @endif
 
     <section class="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-        <h2 class="font-bold text-[#064C3D]">Etapas</h2>
+        <h2 class="font-bold text-[#001A29]">Etapas</h2>
         <div class="mt-4 overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
@@ -78,7 +78,7 @@
             <form method="POST" action="{{ route('talentohumano.lider.aprobaciones.aprobar', $cronograma) }}"
                   data-titulo="¿Aprobar el cronograma?" data-confirmar="Se avisará por correo a los aprendices de las fichas de la fase y el Gestor podrá publicar la convocatoria.">
                 @csrf @method('PATCH')
-                <button class="rounded-full bg-[#064C3D] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#064C3D]/20 hover:bg-[#043A2F]"><i class="fas fa-check mr-1" aria-hidden="true"></i> Aprobar</button>
+                <button class="rounded-full bg-[#001A29] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]"><i class="fas fa-check mr-1" aria-hidden="true"></i> Aprobar</button>
             </form>
         </div>
 
@@ -90,7 +90,7 @@
                 <p class="mt-1 text-sm text-slate-600">Se devolverá al Gestor de Talento Humano para que lo ajuste.</p>
                 <label for="motivo" class="mb-1 mt-4 block text-sm font-semibold text-slate-700">Motivo <span class="text-red-500">*</span></label>
                 <textarea id="motivo" name="motivo" rows="3" maxlength="1000" @if ($errors->has('motivo')) aria-invalid="true" aria-describedby="motivo-error" @endif
-                          class="w-full rounded-xl border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#34D399]/40 {{ $errors->has('motivo') ? 'border-red-400' : 'border-slate-200 focus:border-[#064C3D]' }}">{{ old('motivo') }}</textarea>
+                          class="w-full rounded-xl border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40 {{ $errors->has('motivo') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">{{ old('motivo') }}</textarea>
                 @error('motivo') <p id="motivo-error" class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" data-cerrar class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>

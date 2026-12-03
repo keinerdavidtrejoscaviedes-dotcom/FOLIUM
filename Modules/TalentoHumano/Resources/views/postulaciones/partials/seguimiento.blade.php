@@ -10,7 +10,7 @@
     [$textoPrueba, $colorPrueba, $iconoPrueba] = $estadosPrueba[$seguimiento['prueba']];
 @endphp
 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-    <h2 class="font-bold text-[#064C3D] flex items-center gap-2">
+    <h2 class="font-bold text-[#001A29] flex items-center gap-2">
         <i class="fas fa-list-check text-emerald-600" aria-hidden="true"></i>
         <span>Seguimiento del proceso</span>
     </h2>
