@@ -154,7 +154,7 @@ class ConvocatoriaController extends Controller
                 $correos === [] => ' Las fichas de la fase no tienen aprendices con correo registrado, así que no se envió ningún aviso.',
                 \Modules\TalentoHumano\Support\Correo::enviar($correos, "FOLIUM: convocatoria de SENA Empresa · Fase {$fase->numero}",
                     "FOLIUM · Talento Humano\n\nSe publicó la convocatoria «" . trim($request->titulo) . "» de la Fase {$fase->numero}.\n\n"
-                    . "Postulación: del {$apertura} al {$cierre}. Debe elegir 3 cargos en orden de preferencia y cargar su hoja de vida y una propuesta de trabajo por cargo.\n\n"
+                    . "Postulación: del {$apertura} al {$cierre}. Debe elegir de 1 a 3 cargos en orden de preferencia y cargar su hoja de vida y una propuesta de trabajo por cada cargo.\n\n"
                     . 'Consulte los cargos y postúlese en ' . route('talentohumano.aprendiz.convocatoria'))
                     => ' Se avisó por correo a ' . count($correos) . ' aprendices de las fichas de la fase.',
                 default => ' El correo a los aprendices no se pudo entregar; quedó en «Notificaciones no entregadas».',
