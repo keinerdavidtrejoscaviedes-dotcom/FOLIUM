@@ -19,8 +19,9 @@ class AccesoTH
         // Registrar, modificar y eliminar fases: el Gestor y el Administrador, que entra a todas (HU-011)
         'fases' => ['gestor'],
         'activacion' => ['gestor'],
-        // Consultar el cronograma y la convocatoria de la fase: el Gestor los elabora y el Instructor de TH los acompaña (SRS 2.5)
-        'acompanamiento' => ['gestor', 'instructor_th'],
+        // Consultar el cronograma y la convocatoria de la fase: el Gestor los elabora; el Instructor de TH los acompaña (SRS 2.5)
+        // y el instructor técnico los consulta, sin modificarlos
+        'acompanamiento' => ['gestor', 'instructor_th', 'instructor', 'instructor_tecnico'],
         // Fichas y cargos de la fase: el Gestor, o el Líder de la estrategia cuando no hay Gestor (HU-017C, HU-019D)
         'fichas_cargos' => ['gestor'],
         // Habilitar la prueba, programar entrevistas y publicar el acta de seleccionados (HU-025, HU-027, HU-028)
@@ -50,7 +51,7 @@ class AccesoTH
 
     /** Funciones que en la sección solo consultan: entran, pero no registran ni cambian nada. */
     public const SOLO_CONSULTA_PARA = [
-        'acompanamiento' => ['instructor_th'],
+        'acompanamiento' => ['instructor_th', 'instructor', 'instructor_tecnico'],
         'reubicaciones' => ['instructor_th', 'psicologo', 'instructor_tecnico'],
     ];
 

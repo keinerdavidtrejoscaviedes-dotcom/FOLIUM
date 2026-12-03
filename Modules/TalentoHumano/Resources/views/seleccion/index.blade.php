@@ -1,4 +1,4 @@
-<x-talentohumano::layouts.master title="Selección y actas">
+<x-talentohumano::layouts.master title="Aprobaciones pendientes">
     {{-- Breadcrumbs y Cabecera --}}
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -7,7 +7,7 @@
                     <i class="fas fa-home"></i> Panel
                 </a>
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-                <span class="text-[#064C3D]">Selección y actas</span>
+                <span class="text-[#064C3D]">Aprobaciones pendientes</span>
             </nav>
             <div class="flex items-center gap-3">
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#064C3D] text-lg text-[#34D399] shadow-md shadow-[#064C3D]/20">

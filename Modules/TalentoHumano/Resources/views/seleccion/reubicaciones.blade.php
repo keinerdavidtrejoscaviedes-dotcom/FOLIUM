@@ -16,7 +16,7 @@
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
                 @if (\Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'seleccion'))
                 <a href="{{ route('talentohumano.seleccion.index') }}" class="hover:text-[#064C3D] hover:underline">
-                    Selección y actas
+                    Aprobaciones pendientes
                 </a>
                 @else <span>Comité de reubicación</span> @endif
                 <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>

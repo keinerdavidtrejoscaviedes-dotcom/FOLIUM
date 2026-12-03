@@ -32,6 +32,12 @@
         && request()->routeIs(\Illuminate\Support\Str::beforeLast($seccion['ruta'], '.') . '.*');
 @endphp
 
+{{-- El instructor técnico tiene su propio menú, con las secciones de su rol (ver instructor-menu) --}}
+@if ($rol === 'instructor')
+    <x-talentohumano::instructor-menu>
+        {{ $slot }}
+    </x-talentohumano::instructor-menu>
+@else
 <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8 lg:py-8">
     {{-- Menú del rol --}}
     <aside class="mb-6 lg:mb-0">
@@ -113,3 +119,4 @@
         {{ $slot }}
     </section>
 </div>
+@endif
