@@ -7,7 +7,7 @@
         </h2>
         <p class="text-sm text-slate-600">
             Puntaje de entrevista: <strong class="text-[#001A29]">{{ $entrevistas['puntaje'] ?? '—' }}</strong>
-            <span class="text-xs text-slate-400">(promedio de {{ count($entrevistas['evaluaciones']) }} {{ count($entrevistas['evaluaciones']) === 1 ? 'evaluador' : 'evaluadores' }})</span>
+            <span class="text-xs text-slate-400">(el 100 % se reparte por igual entre sus {{ count($entrevistas['evaluaciones']) }} {{ count($entrevistas['evaluaciones']) === 1 ? 'evaluador' : 'evaluadores' }})</span>
         </p>
     </div>
 

@@ -139,7 +139,7 @@ class EntrevistaController extends Controller
         if (!$cuestionario) {
             // Cada evaluador califica con su propio formato del tipo de la entrevista (HU-040, RN-018)
             return $entrevista->tipo === 'psicologica'
-                ? redirect()->route('talentohumano.formato.edit')->with('warning', 'Primero arme su formato de entrevista psicológica para poder calificar.')
+                ? redirect()->route('talentohumano.formato.edit')->with('warning', 'No se pudo preparar su formato de la entrevista psicológica.')
                 : redirect()->route('talentohumano.entrevistas.formato')->with('warning', 'Primero arme su formato de entrevista técnica para poder calificar.');
         }
         $calificacion = Calificacion::where('entrevista_id', $entrevista->id)
@@ -153,6 +153,14 @@ class EntrevistaController extends Controller
                 ->where('evaluador_id', '!=', $personId)->get()
             : collect();
         $umbral = (float) ($entrevista->convocatoria?->umbral ?? 0);
+
+        // El 100 % de la entrevista se reparte por igual entre los evaluadores del aspirante (el Psicólogo y los instructores técnicos)
+        $totalEvaluadores = max(1, DB::table('th_entrevista_evaluadores as ev')
+            ->join('th_entrevista_aspirantes as ea', 'ea.entrevista_id', '=', 'ev.entrevista_id')
+            ->join('th_entrevistas as e', 'e.id', '=', 'ev.entrevista_id')
+            ->where('ea.postulacion_id', $postulacion->id)->whereNull('e.deleted_at')
+            ->distinct()->count('ev.person_id'));
+        $pesoEvaluador = round(100 / $totalEvaluadores, 1);
 
         // HU-041A esc. 7: la entrevista grupal se califica en un solo formulario, un bloque por cada aprendiz del grupo
         $grupo = $entrevista->modalidad === 'grupal'
@@ -168,6 +176,8 @@ class EntrevistaController extends Controller
             'calificacion',
             'otras',
             'umbral',
+            'totalEvaluadores',
+            'pesoEvaluador',
             'grupo',
             'calificacionesGrupo'
         ));
@@ -212,7 +222,7 @@ class EntrevistaController extends Controller
                 }
             }
             if ($observaciones($id) === '') {
-                $errores[$campo($id, ['observaciones'])] = 'Escriba sus observaciones de la entrevista' . $quien . '.';
+                $errores[$campo($id, ['observaciones'])] = ($entrevista->tipo === 'psicologica' ? 'Escriba su comentario de la entrevista' : 'Escriba sus observaciones de la entrevista') . $quien . '.';
             }
         }
         if ($errores) {

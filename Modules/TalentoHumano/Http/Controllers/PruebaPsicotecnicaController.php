@@ -25,6 +25,11 @@ class PruebaPsicotecnicaController extends Controller
      */
     public function index()
     {
+        // La prueba «Test de personalidad» ya viene hecha: se deja publicada la primera vez que el Psicólogo entra
+        if (in_array('psicologo', \Modules\TalentoHumano\Support\AccesoTH::funciones(auth()->user()))) {
+            $this->cuestionarios->asegurarPruebaPersonalidad($this->personaId());
+        }
+
         $pruebas = DB::table('th_cuestionarios as c')
             ->join('people as p', 'p.id', '=', 'c.autor_id')
             ->where('c.tipo', self::TIPO)

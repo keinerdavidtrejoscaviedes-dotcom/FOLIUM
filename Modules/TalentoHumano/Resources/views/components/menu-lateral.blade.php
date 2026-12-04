@@ -101,7 +101,7 @@
                     @php $faseAbierta = $enResumenFase || $pasoActivo !== false; @endphp
                     <details id="menu-fase-{{ $fase->id }}" data-menu-fase @if ($faseAbierta) open data-en-fase @endif
                              class="group shrink-0 rounded-2xl lg:border-t lg:border-slate-200 lg:pt-4">
-                        <summary class="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-[#E8F3EF] hover:text-[#001A29] [&::-webkit-details-marker]:hidden">
+                        <summary class="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-[#E9F5E1] hover:text-[#001A29] [&::-webkit-details-marker]:hidden">
                             <i class="fas fa-layer-group w-4 text-center text-[#001A29]" aria-hidden="true"></i>
                             <span class="flex-1 whitespace-nowrap lg:whitespace-normal">Fase {{ $fase->numero }}</span>
                             <i class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true"></i>

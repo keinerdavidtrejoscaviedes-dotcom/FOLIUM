@@ -367,7 +367,15 @@ class PostulacionController extends Controller
             ->where('p.cuestionario_id', $aplicacion->cuestionario_id)->orderBy('p.orden')
             ->get(['p.enunciado', 'p.tipo', 'p.puntaje_maximo', 'r.puntaje', 'r.respuesta']);
 
+        // Si es el test de personalidad (40 afirmaciones de escala) presentado, se arma el perfil
+        $esPersonalidad = DB::table('th_cuestionarios')->where('id', $aplicacion->cuestionario_id)->value('titulo') === \Modules\TalentoHumano\Services\CuestionarioService::TITULO_PERSONALIDAD
+            && $preguntas->count() === \Modules\TalentoHumano\Support\PerfilPersonalidad::PREGUNTAS && $preguntas->every(fn ($p) => $p->tipo === 'escala');
+        $perfil = $esPersonalidad && $aplicacion->estado === 'presentada'
+            ? \Modules\TalentoHumano\Support\PerfilPersonalidad::calcular($preguntas->pluck('respuesta')->all())
+            : null;
+
         return [
+            'perfil' => $perfil,
             'estado' => $aplicacion->estado,
             'puntaje' => $aplicacion->puntaje !== null ? (float) $aplicacion->puntaje : null,
             'maximo' => (float) $preguntas->where('tipo', '!=', 'abierta')->sum('puntaje_maximo'),

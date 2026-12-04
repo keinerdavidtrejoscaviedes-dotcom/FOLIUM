@@ -34,7 +34,7 @@
             @if ($calificacion)
                 <div class="rounded-2xl bg-emerald-50 px-4 py-2 ring-1 ring-emerald-200 text-right">
                     <p class="text-xs text-emerald-700 font-semibold uppercase">Calificación actual</p>
-                    <p class="text-2xl font-extrabold text-[#001A29]">{{ (int)$calificacion->puntaje }} <span class="text-xs text-slate-400">/ 100</span></p>
+                                            <p class="text-2xl font-extrabold text-[#001A29]">{{ (int)$calificacion->puntaje }} <span class="text-xs text-slate-400">/ 100</span></p>
                 </div>
             @endif
         </div>
@@ -58,10 +58,17 @@
         </section>
     @endif
 
+    {{-- El 100 % de la entrevista se reparte por igual entre los evaluadores del aspirante --}}
+    <p class="mt-6 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 ring-1 ring-sky-200">
+        <i class="fas fa-scale-balanced mr-1" aria-hidden="true"></i>
+        Su calificación vale el <strong>{{ rtrim(rtrim(number_format($pesoEvaluador, 1, ',', ''), '0'), ',') }} %</strong> de la entrevista de este aspirante:
+        el 100 % se reparte por igual entre sus {{ $totalEvaluadores }} {{ $totalEvaluadores === 1 ? 'evaluador' : 'evaluadores' }} (siempre el Psicólogo y mínimo dos instructores técnicos).
+    </p>
+
     <x-talentohumano::errores />
 
     {{-- Formulario de Calificación (HU-041 · RF-009). En la entrevista grupal, un bloque por aprendiz y se guarda todo el grupo (HU-041A esc. 7) --}}
-    @php $esGrupal = $entrevista->modalidad === 'grupal'; @endphp
+    @php $esGrupal = $entrevista->modalidad === 'grupal'; $esPsico = $entrevista->tipo === 'psicologica'; @endphp
     <form method="POST" action="{{ route('talentohumano.entrevistas.calificar.guardar', ['entrevista' => $entrevista->id, 'postulacion' => $postulacion->id]) }}" class="mt-6 space-y-6">
         @csrf
         <input type="hidden" name="cuestionario_id" value="{{ $cuestionario->id }}">
@@ -87,9 +94,9 @@
                         <div>
                             <h2 class="font-bold text-base text-[#001A29]">
                                 @if ($esGrupal) {{ $aspirante->nombre_completo }} · @endif
-                                Preguntas del formato {{ $entrevista->tipo === 'psicologica' ? 'psicológico' : 'técnico' }}
+                                {{ $esPsico ? 'Nota de la entrevista psicológica' : 'Preguntas del formato técnico' }}
                             </h2>
-                            <p class="text-xs text-slate-500">Asigna la puntuación individual para cada aspecto evaluado (HU-041).</p>
+                            <p class="text-xs text-slate-500">{{ $esPsico ? 'Asigne una nota de 0 a 10 y escriba su comentario de la conversación.' : 'Asigna la puntuación individual para cada aspecto evaluado (HU-041).' }}</p>
                         </div>
                         <div class="text-right">
                             <p class="text-xs font-semibold text-slate-400">Puntaje total:</p>
@@ -139,7 +146,7 @@
 
                         <div>
                             <label for="observaciones-{{ $aspirante->id }}" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Observaciones / Justificación de la evaluación <span class="text-red-500">*</span>:
+                                {{ $esPsico ? 'Comentario de la entrevista' : 'Observaciones / Justificación de la evaluación' }} <span class="text-red-500">*</span>:
                             </label>
                             <textarea id="observaciones-{{ $aspirante->id }}" name="{{ $nombreObs }}" rows="3" required placeholder="Escribe tus observaciones sobre la entrevista..."
                                       @class(['w-full rounded-xl border bg-white p-2.5 text-xs text-slate-800 focus:border-[#001A29] focus:ring-1 focus:ring-[#62E31D]', 'border-red-400' => $errors->has($claveObs), 'border-slate-200' => !$errors->has($claveObs)])>{{ old($claveObs, $previa->observaciones ?? '') }}</textarea>
@@ -177,7 +184,7 @@
                         maximo += parseFloat(input.dataset.maximo) || 0;
                     });
                     const escala = maximo > 0 ? Math.round(total * 10000 / maximo) / 100 : 0;
-                    bloque.querySelector('[data-total]').innerHTML = `${escala} <span class="text-xs text-slate-400">/ 100</span>`;
+                    if (bloque.querySelector('[data-total]')) bloque.querySelector('[data-total]').innerHTML = `${escala} <span class="text-xs text-slate-400">/ 100</span>`;
                     bloque.querySelector('[data-concepto]').textContent = escala >= {{ $umbral }} ? 'Apto' : 'No apto';
                 });
             }

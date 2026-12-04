@@ -14,7 +14,7 @@
         subtitulo="Agregue las preguntas con su tipo y su puntaje. Las preguntas pueden ser de selección, de escala o de respuesta abierta, y pueden llevar una imagen." />
 
     @if (!$prueba && !empty($plantilla))
-        <div class="mb-6 rounded-2xl bg-[#E8F3EF] p-4 text-sm text-[#064C3D]">
+        <div class="mb-6 rounded-2xl bg-[#E9F5E1] p-4 text-sm text-[#001A29]">
             <i class="fas fa-circle-info mr-1" aria-hidden="true"></i>
             Se cargó la plantilla del <strong>test de personalidad</strong>: 40 afirmaciones en cinco dimensiones de 8 cada una
             (1–8 mente, 9–16 energía, 17–24 naturaleza, 25–32 tácticas y 33–40 identidad), que el aprendiz responde de 1 a 7.
@@ -22,9 +22,9 @@
         </div>
     @elseif (!$prueba)
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-sm text-slate-600 shadow-sm ring-1 ring-slate-200">
-            <span><i class="fas fa-brain mr-1 text-[#064C3D]" aria-hidden="true"></i> ¿Quiere partir de un test de personalidad ya armado?</span>
+            <span><i class="fas fa-brain mr-1 text-[#001A29]" aria-hidden="true"></i> ¿Quiere partir de un test de personalidad ya armado?</span>
             <a href="{{ route('talentohumano.pruebas.create', ['plantilla' => 'personalidad']) }}"
-               class="inline-flex items-center gap-2 rounded-full bg-[#064C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#043A2F]">
+               class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00131E]">
                 <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Usar plantilla de personalidad
             </a>
         </div>

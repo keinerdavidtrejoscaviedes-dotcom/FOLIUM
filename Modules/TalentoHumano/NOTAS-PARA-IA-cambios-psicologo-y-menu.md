@@ -6,25 +6,22 @@ Este documento explica **qué se cambió, por qué y qué falta por hacer** para
 
 ## 1. Qué se cambió
 
-### 1.1 La entrevista psicológica se califica con una sola nota (0 a 10)
+### 1.1 Entrevista: 100 % repartido por igual entre Psicólogo y mínimo dos instructores técnicos
 
-Contexto: la psicóloga del centro evalúa la entrevista en conjunto (la idea de mejora o innovación que eligió el aprendiz, cómo reaccionaría ante situaciones y los aspectos personales), así que no necesita un formato de varias preguntas.
+Decisión del cliente (04/12/2026): siempre evalúan el Psicólogo y mínimo dos instructores técnicos; la nota de entrevista del aprendiz es el 100 % dividido por igual entre las personas evaluadoras (3 evaluadores = 33,3 % cada uno; 4 = 25 %). Esto **reemplaza** la versión anterior de este documento (visto bueno que no sumaba).
 
-- El formato de entrevista **del Psicólogo** es ahora siempre una sola pregunta: `Nota de la entrevista psicológica`, tipo `escala`, `puntaje_maximo = 10`.
-- No se arma ni se edita: se crea solo (`CuestionarioService::formatoNotaUnica`). Si el Psicólogo tenía un formato con otras preguntas, se reemplaza; si ya tenía calificaciones, se crea una **versión nueva** y se conservan las anteriores (regla de versiones existente).
-- La calificación sigue el flujo de siempre: el sistema lleva la nota a 0–100 y la promedia con los demás evaluadores (RN-019). En la entrevista grupal se pone una nota por aprendiz.
-- `GET /talento-humano/formato-entrevista` (Psicólogo) muestra la pantalla informativa `formatos/nota.blade.php`; `PUT` redirige con un aviso (no hay nada que modificar).
-- El formato de la **entrevista técnica** (instructores) **no cambió**.
+- Psicólogo: una sola pregunta automática `Nota de la entrevista psicológica` (escala 0–10) + comentario obligatorio. La entrevista técnica no cambió de formato.
+- `Support/PropuestaSeleccion::totales`: promedia todas las calificaciones de entrevista (cada evaluador pesa igual).
+- `ProgramacionEntrevistasController::store`: la entrevista técnica exige al menos 2 evaluadores técnicos (el Instructor Líder cuenta).
+- `EntrevistaController::calificar` calcula `totalEvaluadores` y `pesoEvaluador` y `calificar.blade.php` muestra «Su calificación vale el X %».
+- Pendiente: pruebas automatizadas (ver sección 2) que asumían un solo evaluador técnico o la nota psicológica fuera del promedio; confirmar con el cliente qué hacer si falta un evaluador (hoy el cálculo se bloquea por calificaciones pendientes).
 
-Archivos: `Services/CuestionarioService.php` (`formatoNotaUnica`, constantes `NOTA_PSICOLOGICA*`), `Http/Controllers/FormatoEntrevistaController.php`, `Http/Controllers/EntrevistaController.php` (`resolverCuestionarioVigente` prepara el formato del Psicólogo), `Resources/views/formatos/nota.blade.php` (nuevo).
+### 1.2 Test de personalidad ya hecho, con análisis de perfil
 
-### 1.2 Plantilla del test de personalidad (prueba psicotécnica)
-
-- En «Nueva prueba» aparece el botón **Usar plantilla de personalidad** (`?plantilla=personalidad`). Carga en el editor, **sin guardar**, 40 afirmaciones propias (no copiadas de 16personalities) en 5 dimensiones de 8: 1–8 mente, 9–16 energía, 17–24 naturaleza, 25–32 tácticas, 33–40 identidad.
-- Cada afirmación es de tipo `escala` de 1 a 7 y vale hasta 0,25 puntos (10 en total). **Decisión del usuario: suma puntaje** a la prueba (RN-019). Ojo: en un test de personalidad no hay respuestas correctas, así que marcar 7 en todo da más puntos; si se quiere neutralidad, habría que permitir puntaje 0 (informativo), que hoy el validador no permite (`esPuntaje(..., true)` exige > 0 en `escala`).
-- La psicóloga puede editar, quitar o agregar afirmaciones antes de guardar y publicar.
-
-Archivos: `Services/CuestionarioService.php` (`plantillaPersonalidad`, `TITULO_PERSONALIDAD`, `PUNTAJE_PERSONALIDAD`), `Http/Controllers/PruebaPsicotecnicaController.php` (`create`), `Resources/views/pruebas/form.blade.php`.
+- **Ya viene hecho**: la primera vez que el Psicólogo abre «Pruebas psicotécnicas» se crea y publica (vigente) `Test de personalidad` si no existe ninguno (`CuestionarioService::asegurarPruebaPersonalidad`): 40 afirmaciones propias (no copiadas de 16personalities) en 5 dimensiones de 8 (1–8 mente, 9–16 energía, 17–24 naturaleza, 25–32 tácticas, 33–40 identidad), escala 1–7, 0,25 puntos cada una (10 en total; **decisión del usuario: suma puntaje**, aunque en un test de personalidad no hay respuestas correctas). El botón «Usar plantilla de personalidad» sigue en «Nueva prueba».
+- **Análisis**: `Support/PerfilPersonalidad::calcular` calcula, por dimensión, la suma de las 8 respuestas; ≥ 32 va al primer polo (Extrovertido, Observador, Pensador, Planificador, Seguro) y menos al segundo (Introvertido, Intuitivo, Sentimental, Flexible, Sensible). Da un código como `ENTJ-A`, el porcentaje hacia el polo que predomina y un texto por dimensión. Los textos son propios. Ojo: todas las afirmaciones apuntan al mismo polo (no hay ítems invertidos); si se quiere más rigor, agregar ítems invertidos.
+- Se muestra en la postulación (`postulaciones/partials/prueba_psicotecnica.blade.php`, bloque «Perfil de personalidad») solo si la prueba se llama `Test de personalidad`, tiene exactamente 40 preguntas de escala y está presentada. **El aprendiz no ve su resultado** (regla existente de la prueba).
+- Las pruebas son individuales (una por postulante); si cambia, se corrige después.
 
 ### 1.3 Menú lateral y diseño (`Resources/views/components/menu-lateral.blade.php`)
 
@@ -34,15 +31,15 @@ Archivos: `Services/CuestionarioService.php` (`plantillaPersonalidad`, `TITULO_P
 
 ## 2. Lo que otras IA deben hacer (pendiente)
 
-1. **Actualizar la documentación a la nueva regla de la entrevista psicológica**: SRS (RF-009 y RN-016 dicen que cada evaluador arma sus preguntas y que no hay preguntas fijas; para el Psicólogo ya no aplica), y las historias de usuario HU-040A y HU-040B (formato propio y edición del formato) y los criterios de HU-041A (calificación con una sola nota). Las HU del Drive «DOCUMENTACIÓN FOLIUM» ya fueron actualizadas en este sentido (ver `Historias de Usuario FOLIUM v3.1.xlsx`: HU-039A con la plantilla, HU-040A/B solo del evaluador técnico y HU-040C nueva).
-2. **Pruebas automatizadas** (`Modules/TalentoHumano/Tests`): no se ejecutaron (la base `testing` no existe en este equipo). Revisar `test_formatos_de_entrevista_por_evaluador` y cualquier prueba que arme el formato del Psicólogo con varias preguntas; agregar pruebas para `formatoNotaUnica` (crear, no duplicar, reemplazar, versión nueva con calificaciones) y para la plantilla de personalidad (40 preguntas, 10 puntos).
-3. **Texto del menú**: la opción del Psicólogo se sigue llamando «Mi formato de entrevista psicológica»; podría renombrarse a «Mi entrevista psicológica» (ruta `talentohumano.formato.edit`, ver `TalentoHumanoController::seccionesDe`).
-4. **Decidir el puntaje del test de personalidad** (suma o informativo, ver 1.2) y, si el aprendiz debe ver o no su resultado.
+1. **Documentación**: SRS (RF-009, RN-016, RN-019: el Psicólogo ya no arma preguntas ni suma al puntaje; RF-007: test de personalidad listo y perfil). Las HU del Drive (carpeta de la v4) ya están en `Historias de Usuario FOLIUM v4.2.xlsx` (HU-027A con 2 técnicos, HU-039A con test listo, HU-039D perfil, HU-040C nota única y comentario, HU-041A con el reparto del 100 %).
+2. **Pruebas automatizadas** (`Modules/TalentoHumano/Tests`): no se ejecutaron (no existe la base `testing`). Revisar `test_formatos_de_entrevista_por_evaluador` y pruebas que califiquen la entrevista psicológica con puntaje; agregar pruebas de `formatoNotaUnica`, `asegurarPruebaPersonalidad`, `PerfilPersonalidad::calcular` y del reparto igual entre evaluadores (`PropuestaSeleccion`) y de la exigencia de 2 técnicos.
+4. Renombrar la opción del menú «Mi formato de entrevista psicológica» (p. ej. «Mi entrevista psicológica»; `TalentoHumanoController::seccionesDe`).
+5. Definir con el cliente: si el test de personalidad suma puntos o es informativo (hoy el validador no admite puntaje 0).
 
 ## 3. Cómo verificar
 
-- Psicólogo (`th.psicologo`, cuentas de prueba en `cuentas_prueba_folium.txt` del proyecto formativo): «Mi formato de entrevista psicológica» debe mostrar «Una nota de 0 a 10 por aspirante» y no tener botones de preguntas.
-- Psicólogo → Prueba psicotécnica → Nueva prueba → «Usar plantilla de personalidad»: 40 preguntas de escala 1–7; al guardar, 40 preguntas y 10 puntos.
+- Psicólogo (`th.psicologo`, cuentas de prueba en `cuentas_prueba_folium.txt` del proyecto formativo): «Mi formato de entrevista psicológica» debe mostrar «Una nota de 0 a 10 y un comentario por aspirante», sin botones de preguntas. Al calificar: nota + comentario y el aviso «Su calificación vale el X %».
+- Psicólogo → Pruebas psicotécnicas: aparece «Test de personalidad» vigente (40 preguntas, 10 puntos). Con un postulante que lo presentó, la postulación muestra el «Perfil de personalidad».
 - Gestor (`th.gestor`): el menú muestra «Mi trabajo» arriba, la fase como acordeón al final y la barrita de ancho en su borde derecho.
 
 ## 4. Qué NO está en este commit
