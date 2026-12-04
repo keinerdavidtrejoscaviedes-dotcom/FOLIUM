@@ -101,7 +101,7 @@ class TalentoHumanoController extends Controller
             );
         }
 
-        // El Gestor, el Psicólogo y el Instructor tienen su panel con el menú lateral
+        // El Gestor y el Psicólogo tienen su panel con el menú lateral
         return view(AccesoTH::usaMenuLateral($user) ? 'talentohumano::panel-instructor' : 'talentohumano::panel', [
             'user' => $user,
             'roles' => $roles->pluck('name'),
