@@ -398,12 +398,12 @@ class PostulacionController extends Controller
             ->get();
 
         return [
-            'puntaje' => $evaluaciones->where('tipo', 'tecnica')->isNotEmpty() ? round($evaluaciones->where('tipo', 'tecnica')->avg('puntaje'), 2) : null,
+            'puntaje' => $evaluaciones->isNotEmpty() ? round($evaluaciones->avg('puntaje'), 2) : null,
             'evaluaciones' => $evaluaciones->map(fn ($e) => [
                 'evaluador' => $e->evaluador ?: 'Evaluador',
                 'rol' => ($e->tipo === 'psicologica' ? 'psicológica' : 'técnica') . ' ' . $e->modalidad,
-                'puntaje' => $e->tipo === 'psicologica' ? null : (float) $e->puntaje,
-                'concepto' => $e->tipo === 'psicologica' ? ($e->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno') : ($e->concepto === 'apto' ? 'Apto' : 'No apto'),
+                'puntaje' => (float) $e->puntaje,
+                'concepto' => $e->concepto === 'apto' ? 'Apto' : 'No apto',
                 'comentarios' => $e->observaciones,
             ])->all(),
         ];

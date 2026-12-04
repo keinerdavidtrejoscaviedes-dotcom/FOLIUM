@@ -6,15 +6,15 @@ Este documento explica **qué se cambió, por qué y qué falta por hacer** para
 
 ## 1. Qué se cambió
 
-### 1.1 Entrevista psicológica: el Psicólogo es mediador y deja visto bueno + comentario (reemplaza la «nota de 0 a 10»)
+### 1.1 Entrevista: 100 % repartido por igual entre Psicólogo y mínimo dos instructores técnicos
 
-Contexto (decisión del usuario, 03/12/2026): en la entrevista la psicóloga es mediadora, para que el aprendiz se sienta bien. Lo único que hace en el sistema es dejar un **visto bueno** (con / sin) y un **comentario**. **No suma puntos** al puntaje total. Cuánto pesa en la decisión final queda por definir con el cliente: hoy es solo apoyo para quien valida la selección.
+Decisión del cliente (04/12/2026): siempre evalúan el Psicólogo y mínimo dos instructores técnicos; la nota de entrevista del aprendiz es el 100 % dividido por igual entre las personas evaluadoras (3 evaluadores = 33,3 % cada uno; 4 = 25 %). Esto **reemplaza** la versión anterior de este documento (visto bueno que no sumaba).
 
-- El formato del Psicólogo es una sola pregunta automática: `Visto bueno de la entrevista psicológica` (`escala`, `puntaje_maximo = 1`; 1 = con visto bueno, 0 = sin). Se crea sola (`CuestionarioService::formatoNotaUnica`, el nombre se conservó); formatos anteriores (varias preguntas o la «nota 0–10») se reemplazan, con versión nueva si ya tenían calificaciones.
-- Calificar (`entrevistas/calificar.blade.php`): para `tipo = psicologica` se muestran dos opciones (Con / Sin visto bueno) y el comentario obligatorio; no hay puntaje total. En la grupal, uno por aprendiz. Se guarda como siempre en `th_calificaciones` (`puntaje` 100 o 0, `concepto` apto/no_apto, `observaciones` = comentario) para no cambiar el esquema.
-- **No suma**: `Support/PropuestaSeleccion::totales` promedia solo las calificaciones de entrevistas `tecnica`. Es elegible quien presentó la prueba y tiene al menos una entrevista técnica calificada. Las pantallas de postulación (`PostulacionController::prepararEvaluacionesEntrevista`, `postulaciones/partials/entrevistas`) muestran «Con/Sin visto bueno» en vez de puntaje para la psicológica.
-- Pendiente: `SeleccionActasController::evaluacionDe` y `seleccion/reubicaciones.blade.php` todavía muestran el puntaje (100/0) de la entrevista psicológica; mostrar «visto bueno» como en la postulación.
-- La pantalla `formatos/nota.blade.php` explica el rol de mediadora. La entrevista técnica no cambió.
+- Psicólogo: una sola pregunta automática `Nota de la entrevista psicológica` (escala 0–10) + comentario obligatorio. La entrevista técnica no cambió de formato.
+- `Support/PropuestaSeleccion::totales`: promedia todas las calificaciones de entrevista (cada evaluador pesa igual).
+- `ProgramacionEntrevistasController::store`: la entrevista técnica exige al menos 2 evaluadores técnicos (el Instructor Líder cuenta).
+- `EntrevistaController::calificar` calcula `totalEvaluadores` y `pesoEvaluador` y `calificar.blade.php` muestra «Su calificación vale el X %».
+- Pendiente: pruebas automatizadas (ver sección 2) que asumían un solo evaluador técnico o la nota psicológica fuera del promedio; confirmar con el cliente qué hacer si falta un evaluador (hoy el cálculo se bloquea por calificaciones pendientes).
 
 ### 1.2 Test de personalidad ya hecho, con análisis de perfil
 
@@ -31,15 +31,14 @@ Contexto (decisión del usuario, 03/12/2026): en la entrevista la psicóloga es 
 
 ## 2. Lo que otras IA deben hacer (pendiente)
 
-1. **Documentación**: SRS (RF-009, RN-016, RN-019: el Psicólogo ya no arma preguntas ni suma al puntaje; RF-007: test de personalidad listo y perfil). Las HU del Drive ya están en `Historias de Usuario FOLIUM v3.2.xlsx` (HU-039A con test listo, HU-039D nueva con el perfil, HU-040C visto bueno y comentario, HU-041A y HU-034 ajustadas).
-2. **Pruebas automatizadas** (`Modules/TalentoHumano/Tests`): no se ejecutaron (no existe la base `testing`). Revisar `test_formatos_de_entrevista_por_evaluador` y pruebas que califiquen la entrevista psicológica con puntaje; agregar pruebas de `formatoNotaUnica`, `asegurarPruebaPersonalidad`, `PerfilPersonalidad::calcular` y de que el visto bueno no suma (`PropuestaSeleccion`).
-3. Mostrar «visto bueno» en `SeleccionActasController::evaluacionDe` y `seleccion/reubicaciones.blade.php` (ver 1.1).
+1. **Documentación**: SRS (RF-009, RN-016, RN-019: el Psicólogo ya no arma preguntas ni suma al puntaje; RF-007: test de personalidad listo y perfil). Las HU del Drive (carpeta de la v4) ya están en `Historias de Usuario FOLIUM v4.2.xlsx` (HU-027A con 2 técnicos, HU-039A con test listo, HU-039D perfil, HU-040C nota única y comentario, HU-041A con el reparto del 100 %).
+2. **Pruebas automatizadas** (`Modules/TalentoHumano/Tests`): no se ejecutaron (no existe la base `testing`). Revisar `test_formatos_de_entrevista_por_evaluador` y pruebas que califiquen la entrevista psicológica con puntaje; agregar pruebas de `formatoNotaUnica`, `asegurarPruebaPersonalidad`, `PerfilPersonalidad::calcular` y del reparto igual entre evaluadores (`PropuestaSeleccion`) y de la exigencia de 2 técnicos.
 4. Renombrar la opción del menú «Mi formato de entrevista psicológica» (p. ej. «Mi entrevista psicológica»; `TalentoHumanoController::seccionesDe`).
-5. Definir con el cliente: si el test de personalidad suma puntos o es informativo (hoy el validador no admite puntaje 0), y cuánto pesa el visto bueno en la selección.
+5. Definir con el cliente: si el test de personalidad suma puntos o es informativo (hoy el validador no admite puntaje 0).
 
 ## 3. Cómo verificar
 
-- Psicólogo (`th.psicologo`, cuentas de prueba en `cuentas_prueba_folium.txt` del proyecto formativo): «Mi formato de entrevista psicológica» debe mostrar «Un visto bueno y un comentario por aspirante», sin botones de preguntas. Al calificar una entrevista psicológica: Con/Sin visto bueno + comentario y sin puntaje total.
+- Psicólogo (`th.psicologo`, cuentas de prueba en `cuentas_prueba_folium.txt` del proyecto formativo): «Mi formato de entrevista psicológica» debe mostrar «Una nota de 0 a 10 y un comentario por aspirante», sin botones de preguntas. Al calificar: nota + comentario y el aviso «Su calificación vale el X %».
 - Psicólogo → Pruebas psicotécnicas: aparece «Test de personalidad» vigente (40 preguntas, 10 puntos). Con un postulante que lo presentó, la postulación muestra el «Perfil de personalidad».
 - Gestor (`th.gestor`): el menú muestra «Mi trabajo» arriba, la fase como acordeón al final y la barrita de ancho en su borde derecho.
 

@@ -157,10 +157,10 @@ class ProgramacionEntrevistasController extends Controller
         $evaluadores = $convocatoria->evaluadores()->activos()->with('persona')
             ->where('tipo', $tipo === 'psicologica' ? 'psicologico' : 'tecnico')
             ->whereIn('person_id', array_map('intval', $datos['evaluadores'] ?? []))->get();
-        if ($evaluadores->isEmpty()) {
+        if ($tipo === 'psicologica' ? $evaluadores->isEmpty() : $evaluadores->count() < 2) {
             $errores->add('evaluadores', $tipo === 'psicologica'
                 ? 'Asigne al menos un Evaluador psicológico.'
-                : 'Asigne al menos un instructor técnico o al Instructor Líder.');
+                : 'Asigne al menos dos instructores técnicos (el Instructor Líder cuenta como técnico).');
         }
 
         // Escenario 6: dentro del rango de entrevistas del cronograma aprobado

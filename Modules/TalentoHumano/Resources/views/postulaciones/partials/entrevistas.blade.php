@@ -7,7 +7,7 @@
         </h2>
         <p class="text-sm text-slate-600">
             Puntaje de entrevista: <strong class="text-[#001A29]">{{ $entrevistas['puntaje'] ?? '—' }}</strong>
-            <span class="text-xs text-slate-400">(promedio de la entrevista técnica; el visto bueno psicológico no suma)</span>
+            <span class="text-xs text-slate-400">(el 100 % se reparte por igual entre sus {{ count($entrevistas['evaluaciones']) }} {{ count($entrevistas['evaluaciones']) === 1 ? 'evaluador' : 'evaluadores' }})</span>
         </p>
     </div>
 
@@ -20,7 +20,7 @@
                         <span class="text-xs font-normal text-slate-500">· {{ $eval['rol'] }}</span>
                     </p>
                     <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $eval['concepto'] === 'Apto' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700' }}">
-                        {{ $eval['puntaje'] !== null ? $eval['puntaje'] . ' · ' : '' }}{{ $eval['concepto'] }}
+                        {{ $eval['puntaje'] }} · {{ $eval['concepto'] }}
                     </span>
                 </div>
                 @if ($eval['comentarios'])

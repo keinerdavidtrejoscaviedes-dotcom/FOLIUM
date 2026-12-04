@@ -154,6 +154,14 @@ class EntrevistaController extends Controller
             : collect();
         $umbral = (float) ($entrevista->convocatoria?->umbral ?? 0);
 
+        // El 100 % de la entrevista se reparte por igual entre los evaluadores del aspirante (el Psicólogo y los instructores técnicos)
+        $totalEvaluadores = max(1, DB::table('th_entrevista_evaluadores as ev')
+            ->join('th_entrevista_aspirantes as ea', 'ea.entrevista_id', '=', 'ev.entrevista_id')
+            ->join('th_entrevistas as e', 'e.id', '=', 'ev.entrevista_id')
+            ->where('ea.postulacion_id', $postulacion->id)->whereNull('e.deleted_at')
+            ->distinct()->count('ev.person_id'));
+        $pesoEvaluador = round(100 / $totalEvaluadores, 1);
+
         // HU-041A esc. 7: la entrevista grupal se califica en un solo formulario, un bloque por cada aprendiz del grupo
         $grupo = $entrevista->modalidad === 'grupal'
             ? $entrevista->postulaciones()->with(['person', 'course'])->orderBy('th_postulaciones.id')->get()
@@ -168,6 +176,8 @@ class EntrevistaController extends Controller
             'calificacion',
             'otras',
             'umbral',
+            'totalEvaluadores',
+            'pesoEvaluador',
             'grupo',
             'calificacionesGrupo'
         ));
@@ -208,9 +218,7 @@ class EntrevistaController extends Controller
             foreach ($cuestionario->preguntas as $pregunta) {
                 $valor = $puntajes($id)[$pregunta->id] ?? null;
                 if (!is_numeric($valor) || $valor < 0 || $valor > $pregunta->puntaje_maximo) {
-                    $errores[$campo($id, ['puntajes', $pregunta->id])] = $entrevista->tipo === 'psicologica'
-                        ? "Marque si da o no su visto bueno{$quien}."
-                        : "Califique la pregunta «{$pregunta->enunciado}»{$quien} con un puntaje entre 0 y " . (float) $pregunta->puntaje_maximo . '.';
+                    $errores[$campo($id, ['puntajes', $pregunta->id])] = "Califique la pregunta «{$pregunta->enunciado}»{$quien} con un puntaje entre 0 y " . (float) $pregunta->puntaje_maximo . '.';
                 }
             }
             if ($observaciones($id) === '') {
@@ -236,14 +244,9 @@ class EntrevistaController extends Controller
 
         if ($grupal) {
             return redirect()->route('talentohumano.entrevistas.index')
-                ->with('success', (($entrevista->tipo === 'psicologica') ? 'Vistos buenos y comentarios del grupo guardados (' : 'Calificaciones del grupo guardadas (') . count($ids) . ' aprendices).');
+                ->with('success', 'Calificaciones del grupo guardadas (' . count($ids) . ' aprendices).');
         }
         $total = $resultados[(int) $postulacionId];
-
-        if ($entrevista->tipo === 'psicologica') {
-            return redirect()->route('talentohumano.entrevistas.index')
-                ->with('success', 'Visto bueno y comentario guardados (' . ($total >= 100 ? 'con visto bueno' : 'sin visto bueno') . ').');
-        }
 
         return redirect()->route('talentohumano.entrevistas.index')
             ->with('success', "Calificación guardada exitosamente ({$total} de 100 · " . ($total >= (float) ($entrevista->convocatoria?->umbral ?? 0) ? 'Apto' : 'No apto') . ').');

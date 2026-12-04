@@ -33,12 +33,8 @@
 
             @if ($calificacion)
                 <div class="rounded-2xl bg-emerald-50 px-4 py-2 ring-1 ring-emerald-200 text-right">
-                    <p class="text-xs text-emerald-700 font-semibold uppercase">{{ $entrevista->tipo === 'psicologica' ? 'Visto bueno actual' : 'Calificación actual' }}</p>
-                    @if ($entrevista->tipo === 'psicologica')
-                        <p class="text-lg font-extrabold text-[#001A29]">{{ $calificacion->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno' }}</p>
-                    @else
-                        <p class="text-2xl font-extrabold text-[#001A29]">{{ (int)$calificacion->puntaje }} <span class="text-xs text-slate-400">/ 100</span></p>
-                    @endif
+                    <p class="text-xs text-emerald-700 font-semibold uppercase">Calificación actual</p>
+                                            <p class="text-2xl font-extrabold text-[#001A29]">{{ (int)$calificacion->puntaje }} <span class="text-xs text-slate-400">/ 100</span></p>
                 </div>
             @endif
         </div>
@@ -55,12 +51,19 @@
                             <span class="font-semibold text-slate-800">{{ trim(($otra->evaluador->first_name ?? '') . ' ' . ($otra->evaluador->first_last_name ?? '')) }}</span>
                             <span class="block text-xs text-slate-500">{{ $otra->observaciones }}</span>
                         </span>
-                        <span class="text-xs font-semibold text-[#001A29]">{{ $entrevista->tipo === 'psicologica' ? ($otra->concepto === 'apto' ? 'Con visto bueno' : 'Sin visto bueno') : (float) $otra->puntaje . ' / 100 · ' . ($otra->concepto === 'apto' ? 'Apto' : 'No apto') }}</span>
+                        <span class="text-xs font-semibold text-[#001A29]">{{ (float) $otra->puntaje }} / 100 · {{ $otra->concepto === 'apto' ? 'Apto' : 'No apto' }}</span>
                     </li>
                 @endforeach
             </ul>
         </section>
     @endif
+
+    {{-- El 100 % de la entrevista se reparte por igual entre los evaluadores del aspirante --}}
+    <p class="mt-6 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 ring-1 ring-sky-200">
+        <i class="fas fa-scale-balanced mr-1" aria-hidden="true"></i>
+        Su calificación vale el <strong>{{ rtrim(rtrim(number_format($pesoEvaluador, 1, ',', ''), '0'), ',') }} %</strong> de la entrevista de este aspirante:
+        el 100 % se reparte por igual entre sus {{ $totalEvaluadores }} {{ $totalEvaluadores === 1 ? 'evaluador' : 'evaluadores' }} (siempre el Psicólogo y mínimo dos instructores técnicos).
+    </p>
 
     <x-talentohumano::errores />
 
@@ -91,30 +94,16 @@
                         <div>
                             <h2 class="font-bold text-base text-[#001A29]">
                                 @if ($esGrupal) {{ $aspirante->nombre_completo }} · @endif
-                                {{ $esPsico ? 'Visto bueno de la entrevista' : 'Preguntas del formato técnico' }}
+                                {{ $esPsico ? 'Nota de la entrevista psicológica' : 'Preguntas del formato técnico' }}
                             </h2>
-                            <p class="text-xs text-slate-500">{{ $esPsico ? 'Deje su visto bueno y un comentario sobre la conversación (HU-041C).' : 'Asigna la puntuación individual para cada aspecto evaluado (HU-041).' }}</p>
+                            <p class="text-xs text-slate-500">{{ $esPsico ? 'Asigne una nota de 0 a 10 y escriba su comentario de la conversación.' : 'Asigna la puntuación individual para cada aspecto evaluado (HU-041).' }}</p>
                         </div>
-                        <div class="text-right" @if ($esPsico) hidden @endif>
+                        <div class="text-right">
                             <p class="text-xs font-semibold text-slate-400">Puntaje total:</p>
                             <p data-total class="text-2xl font-extrabold text-[#001A29]">0 <span class="text-xs text-slate-400">/ 100</span></p>
                         </div>
                     </div>
 
-                    @if ($esPsico)
-                        @php
-                            $preg = $cuestionario->preguntas->first();
-                            $valorVb = old("{$clave}.{$preg->id}", isset($previa->detalle[$preg->id]) ? (string) (int) $previa->detalle[$preg->id] : (isset($calificacion->detalle[$preg->id]) && !$esGrupal ? (string) (int) $calificacion->detalle[$preg->id] : ''));
-                        @endphp
-                        <div class="mt-4 rounded-2xl bg-slate-50/40 p-4 ring-1 {{ $errors->has("{$clave}.{$preg->id}") ? 'ring-red-300 bg-red-50' : 'ring-slate-200' }}">
-                            <p class="text-sm font-semibold text-slate-800">{{ $preg->enunciado }}</p>
-                            <p class="mt-1 text-xs text-slate-500">Su visto bueno no suma puntos al puntaje total del aspirante.</p>
-                            <div class="mt-3 flex flex-wrap gap-4 text-sm">
-                                <label class="inline-flex items-center gap-2"><input type="radio" name="{{ $base }}[{{ $preg->id }}]" value="1" class="input-vb" data-maximo="1" required @checked($valorVb === '1') onchange="sumarTotal()"> Con visto bueno</label>
-                                <label class="inline-flex items-center gap-2"><input type="radio" name="{{ $base }}[{{ $preg->id }}]" value="0" class="input-vb" data-maximo="1" required @checked($valorVb === '0') onchange="sumarTotal()"> Sin visto bueno</label>
-                            </div>
-                        </div>
-                    @else
                     <div class="mt-4 space-y-4">
                         @foreach ($cuestionario->preguntas as $idx => $preg)
                             @php
@@ -141,7 +130,6 @@
                             </div>
                         @endforeach
                     </div>
-                    @endif
                 </section>
 
                 {{-- Concepto y Observaciones --}}
@@ -151,9 +139,9 @@
                     <div class="grid gap-4 sm:grid-cols-2">
                         {{-- HU-041A esc. 1 y RN-017: el concepto lo calcula el sistema con el umbral de la convocatoria --}}
                         <div>
-                            <p class="block text-xs font-semibold text-slate-700 mb-2">{{ $esPsico ? 'Visto bueno' : 'Concepto' }}</p>
+                            <p class="block text-xs font-semibold text-slate-700 mb-2">Concepto</p>
                             <p data-concepto class="rounded-2xl bg-slate-50 p-3 text-sm font-bold text-slate-800 ring-1 ring-slate-200">—</p>
-                            <p class="mt-1 text-[11px] text-slate-500">{{ $esPsico ? 'Es el visto bueno que marcó arriba; no suma puntos.' : 'Apto si el puntaje llega al umbral de la convocatoria (' . $umbral . ' de 100).' }}</p>
+                            <p class="mt-1 text-[11px] text-slate-500">Apto si el puntaje llega al umbral de la convocatoria ({{ $umbral }} de 100).</p>
                         </div>
 
                         <div>
@@ -197,12 +185,6 @@
                     });
                     const escala = maximo > 0 ? Math.round(total * 10000 / maximo) / 100 : 0;
                     if (bloque.querySelector('[data-total]')) bloque.querySelector('[data-total]').innerHTML = `${escala} <span class="text-xs text-slate-400">/ 100</span>`;
-                    const vb = bloque.querySelector('.input-vb');
-                    if (vb) {
-                        const marcado = bloque.querySelector('.input-vb:checked');
-                        bloque.querySelector('[data-concepto]').textContent = marcado ? (marcado.value === '1' ? 'Con visto bueno' : 'Sin visto bueno') : '—';
-                        return;
-                    }
                     bloque.querySelector('[data-concepto]').textContent = escala >= {{ $umbral }} ? 'Apto' : 'No apto';
                 });
             }

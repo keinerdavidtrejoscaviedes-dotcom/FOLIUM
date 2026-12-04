@@ -343,13 +343,13 @@ class CuestionarioService
         DB::table('th_cuestionarios')->where('id', $resultado['id'])->update(['estado' => 'vigente', 'updated_at' => now()]);
     }
 
-    public const NOTA_PSICOLOGICA = 'Visto bueno de la entrevista psicológica';
-    public const NOTA_PSICOLOGICA_MAXIMO = 1.0;
+    public const NOTA_PSICOLOGICA = 'Nota de la entrevista psicológica';
+    public const NOTA_PSICOLOGICA_MAXIMO = 10.0;
 
     /**
-     * En la entrevista psicológica el Psicólogo es mediador: deja un visto bueno (sí = 1, no = 0) y un comentario; no suma
-     * puntos al puntaje total. El formato del Psicólogo es siempre esa única pregunta: si no existe se crea, y si tenía otras
-     * preguntas o una nota de 0 a 10 se reemplaza (con versión nueva si ya tenía calificaciones).
+     * En la entrevista psicológica el Psicólogo deja una sola nota de 0 a 10 y un comentario. Su nota vale lo mismo que la de
+     * cada instructor técnico (100 % entre los evaluadores). El formato del Psicólogo es siempre esa única pregunta: si no existe
+     * se crea, y si tenía otras preguntas o el visto bueno se reemplaza (con versión nueva si ya tenía calificaciones).
      */
     public function formatoNotaUnica(int $personaId, string $nombre): object
     {

@@ -9,7 +9,7 @@ use Modules\TalentoHumano\Entities\Convocatoria;
 /**
  * Propuesta de selección de una convocatoria (RF-010, RN-019, RN-020).
  *
- * Puntaje total = prueba psicotécnica + entrevista técnica (promedio de sus evaluadores; el visto bueno psicológico no suma). Para cada cargo se toman primero
+ * Puntaje total = prueba psicotécnica + entrevista (el 100 % se reparte por igual entre los evaluadores: el Psicólogo y mínimo dos instructores técnicos, p. ej. 33,3 % cada uno si son tres). Para cada cargo se toman primero
  * los candidatos de 1.ª opción por puntaje total, luego los de 2.ª y los de 3.ª, solo si alcanzan el umbral. Si nadie lo
  * alcanza, se aplica la política de la convocatoria. Los cargos ya validados quedan en firme y sus seleccionados no
  * compiten por otros cargos.
@@ -156,18 +156,17 @@ class PropuestaSeleccion
     }
 
     /**
-     * Puntajes de cada postulación: prueba presentada + promedio de las calificaciones de la entrevista técnica.
-     * Es elegible quien presentó la prueba y tiene al menos una entrevista técnica calificada (RN-013, RN-015).
+     * Puntajes de cada postulación: prueba presentada + promedio de las calificaciones de la entrevista (cada evaluador pesa igual).
+     * Es elegible quien presentó la prueba y tiene al menos una entrevista calificada (RN-013, RN-015).
      */
     private static function totales(Convocatoria $convocatoria): Collection
     {
         $postulaciones = DB::table('th_postulaciones')->where('convocatoria_id', $convocatoria->id)->whereNull('deleted_at')->get(['id', 'estado']);
         $ids = $postulaciones->pluck('id');
         $pruebas = DB::table('th_aplicaciones_prueba')->whereIn('postulacion_id', $ids)->where('estado', 'presentada')->pluck('puntaje', 'postulacion_id');
-        // El visto bueno de la entrevista psicológica es un apoyo: no suma puntos, el puntaje de entrevista es el de la técnica
-        $entrevistas = DB::table('th_calificaciones as c')->join('th_entrevistas as e', 'e.id', '=', 'c.entrevista_id')
-            ->whereIn('c.postulacion_id', $ids)->where('e.tipo', 'tecnica')
-            ->selectRaw('c.postulacion_id, avg(c.puntaje) as promedio, count(*) as evaluadores')->groupBy('c.postulacion_id')->get()->keyBy('postulacion_id');
+        // El 100 % de la entrevista se reparte por igual entre los evaluadores (el Psicólogo y los instructores técnicos): el promedio de sus notas
+        $entrevistas = DB::table('th_calificaciones')->whereIn('postulacion_id', $ids)
+            ->selectRaw('postulacion_id, avg(puntaje) as promedio, count(*) as evaluadores')->groupBy('postulacion_id')->get()->keyBy('postulacion_id');
 
         return $postulaciones->mapWithKeys(function ($p) use ($pruebas, $entrevistas) {
             $prueba = isset($pruebas[$p->id]) ? (float) $pruebas[$p->id] : null;
