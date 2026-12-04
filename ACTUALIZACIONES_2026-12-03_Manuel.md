@@ -34,6 +34,9 @@
 - 40 afirmaciones propias (no copiadas de 16personalities), 5 dimensiones de 8, 0,25 puntos cada una (10 en total).
 - `Support/PerfilPersonalidad.php` calcula el perfil (código como `ENTJ-A`, porcentaje por dimensión y descripción) y se muestra en `postulaciones/partials/prueba_psicotecnica.blade.php` solo si la prueba se llama `Test de personalidad`, tiene exactamente 40 preguntas de escala y fue presentada. El aprendiz no ve su resultado.
 
+### B2. Prueba psicotécnica del aprendiz en páginas de 10
+- `Resources/views/aprendiz/prueba.blade.php`: las preguntas se muestran de 10 en 10, con «‹ Anterior · 1 2 3 4 · Siguiente ›» como la paginación de Google y el texto «Preguntas 11 a 20 de 40». «Enviar prueba» solo aparece en la última página; si faltan preguntas, el aviso lleva a la página de la primera pendiente. El guardado automático y la barra de progreso no cambian.
+
 ### C. Menú lateral
 - `Resources/views/components/menu-lateral.blade.php`. El ancho se guarda en el navegador. Se eliminó `components/instructor-menu.blade.php` (lo reemplaza el menú lateral; no tenía referencias).
 

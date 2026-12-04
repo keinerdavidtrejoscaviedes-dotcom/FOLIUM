@@ -70,7 +70,11 @@
                     </fieldset>
                 @endforeach
 
-                <div class="flex justify-end">
+                {{-- Paginación de 10 en 10, como los resultados de Google: Anterior, 1 2 3 … y Siguiente --}}
+                <nav id="paginas" class="flex flex-wrap items-center justify-center gap-1.5 pt-2 text-sm" aria-label="Páginas de la prueba" hidden></nav>
+                <p id="rango" class="text-center text-xs text-slate-500" aria-live="polite" hidden></p>
+
+                <div id="enviar" class="flex justify-end">
                     <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E]"><i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar prueba</button>
                 </div>
             </form>
@@ -112,12 +116,54 @@
                             fieldset.querySelector('textarea')?.addEventListener('input', () => { contar(); clearTimeout(espera); espera = setTimeout(() => guardar(fieldset), 800); });
                         });
 
+                        // Páginas de 10 preguntas: se muestran de a 10 y se salta con Anterior / números / Siguiente
+                        const POR_PAGINA = 10;
+                        const preguntas = [...form.querySelectorAll('[data-pregunta]')];
+                        const paginas = Math.ceil(preguntas.length / POR_PAGINA);
+                        const nav = document.getElementById('paginas');
+                        const rango = document.getElementById('rango');
+                        const enviar = document.getElementById('enviar');
+                        let actual = 1;
+                        const clase = (activo) => 'grid h-9 min-w-9 place-items-center rounded-full px-3 font-semibold transition ' + (activo
+                            ? 'bg-[#001A29] text-white'
+                            : 'text-slate-600 ring-1 ring-slate-200 hover:bg-[#E9F5E1] hover:text-[#001A29]');
+                        const dibujar = () => {
+                            preguntas.forEach((f, i) => { f.hidden = Math.floor(i / POR_PAGINA) + 1 !== actual; });
+                            if (paginas <= 1) return;
+                            nav.hidden = false; rango.hidden = false;
+                            enviar.hidden = actual !== paginas;
+                            const desde = (actual - 1) * POR_PAGINA + 1, hasta = Math.min(actual * POR_PAGINA, preguntas.length);
+                            rango.textContent = 'Preguntas ' + desde + ' a ' + hasta + ' de ' + preguntas.length + ' · página ' + actual + ' de ' + paginas;
+                            nav.innerHTML = '';
+                            const boton = (texto, pagina, activo, desactivado, etiqueta) => {
+                                const b = document.createElement('button');
+                                b.type = 'button'; b.textContent = texto; b.className = clase(activo) + (desactivado ? ' pointer-events-none opacity-40' : '');
+                                if (etiqueta) b.setAttribute('aria-label', etiqueta);
+                                if (activo) b.setAttribute('aria-current', 'page');
+                                b.addEventListener('click', () => ir(pagina));
+                                nav.appendChild(b);
+                            };
+                            boton('‹ Anterior', actual - 1, false, actual === 1, 'Página anterior');
+                            for (let n = 1; n <= paginas; n++) boton(String(n), n, n === actual, false, 'Página ' + n);
+                            boton('Siguiente ›', actual + 1, false, actual === paginas, 'Página siguiente');
+                        };
+                        const ir = (pagina, sinDesplazar) => {
+                            actual = Math.max(1, Math.min(paginas, pagina));
+                            dibujar();
+                            if (!sinDesplazar) window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 130, behavior: 'smooth' });
+                        };
+                        const paginaDe = (fieldset) => Math.floor(preguntas.indexOf(fieldset) / POR_PAGINA) + 1;
+                        // Si el servidor marcó una pregunta pendiente, se abre su página
+                        const marcada = preguntas.find((f) => f.classList.contains('ring-2'));
+                        ir(marcada ? paginaDe(marcada) : 1, true);
+
                         // Preguntas sin responder: no se envía y se lleva a la primera pendiente (HU-047, esc. 5)
                         form.addEventListener('submit', (e) => {
                             const pendiente = [...form.querySelectorAll('[data-pregunta]')].find((f) => valor(f) === '');
                             if (!pendiente) { enviando = true; return; }
                             e.preventDefault();
                             form.querySelectorAll('[data-pregunta]').forEach((f) => f.classList.replace('ring-red-400', 'ring-slate-200/70'));
+                            ir(paginaDe(pendiente), true);
                             pendiente.classList.replace('ring-slate-200/70', 'ring-red-400');
                             pendiente.classList.add('ring-2');
                             pendiente.scrollIntoView({ behavior: 'smooth' });
