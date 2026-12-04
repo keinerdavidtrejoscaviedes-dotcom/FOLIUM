@@ -49,6 +49,38 @@
             </a>
         @endif
 
+        {{-- Cargos de la fase que acompaña como instructor técnico (los vincula el Administrador en Designaciones) --}}
+        @isset($misCargos)
+        <section class="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70" aria-labelledby="titulo-mis-cargos">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="titulo-mis-cargos" class="font-bold text-[#001A29]">
+                    <i class="fas fa-briefcase mr-2 text-emerald-600" aria-hidden="true"></i>Mis cargos @if (!empty($fase)) en la Fase {{ $fase->numero }} @endif
+                </h2>
+                <span class="rounded-full bg-[#E8F3EF] px-2.5 py-0.5 text-xs font-semibold text-[#001A29]">{{ $misCargos->count() }}</span>
+            </div>
+            @if ($misCargos->isEmpty())
+                <p class="mt-3 text-sm text-slate-500">
+                    Aún no tienes cargos vinculados en esta fase. El Administrador los vincula en Designaciones según los cargos que se activen.
+                </p>
+            @else
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($misCargos as $cargoActivado)
+                        <div class="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-slate-200">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#E8F3EF] text-[#001A29]"><i class="fas fa-user-gear" aria-hidden="true"></i></span>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-slate-800">{{ $cargoActivado->cargo?->nombre }}</p>
+                                <p class="text-xs text-slate-500">
+                                    {{ $cargoActivado->cargo?->area?->nombre ?? $cargoActivado->cargo?->nivel }}
+                                    · {{ $cargoActivado->numero_aprendices }} {{ $cargoActivado->numero_aprendices === 1 ? 'cupo' : 'cupos' }}
+                                </p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+        @endisset
+
         {{-- Indicadores de mis entrevistas --}}
         <dl class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([
