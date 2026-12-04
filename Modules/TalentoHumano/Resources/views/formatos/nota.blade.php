@@ -19,7 +19,7 @@
 
             <p class="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
                 <i class="fas fa-scale-balanced mr-1" aria-hidden="true"></i>
-                Su nota <strong>pesa lo mismo que la de cada instructor técnico</strong>: el 100 % de la entrevista se reparte por igual entre los evaluadores (con usted y dos instructores técnicos, 33,3 % cada uno; con tres técnicos, 25 %).
+                Su nota <strong>pesa lo mismo que la de cada instructor técnico</strong>: el 100 % de la entrevista se reparte por igual entre los evaluadores (con usted y un instructor técnico, 50 % cada uno; con dos técnicos, 33,3 % cada uno).
             </p>
 
             <p class="mt-5 rounded-2xl bg-[#E9F5E1] p-4 text-sm text-[#001A29]">

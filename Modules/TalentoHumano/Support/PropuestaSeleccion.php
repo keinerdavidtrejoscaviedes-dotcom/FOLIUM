@@ -9,7 +9,7 @@ use Modules\TalentoHumano\Entities\Convocatoria;
 /**
  * Propuesta de selección de una convocatoria (RF-010, RN-019, RN-020).
  *
- * Puntaje total = prueba psicotécnica + entrevista (el 100 % se reparte por igual entre los evaluadores: el Psicólogo y mínimo dos instructores técnicos, p. ej. 33,3 % cada uno si son tres). Para cada cargo se toman primero
+ * Puntaje total = prueba psicotécnica + entrevista (el 100 % se reparte por igual entre los evaluadores: el Psicólogo y al menos un instructor técnico, p. ej. 33,3 % cada uno si son tres). Para cada cargo se toman primero
  * los candidatos de 1.ª opción por puntaje total, luego los de 2.ª y los de 3.ª, solo si alcanzan el umbral. Si nadie lo
  * alcanza, se aplica la política de la convocatoria. Los cargos ya validados quedan en firme y sus seleccionados no
  * compiten por otros cargos.

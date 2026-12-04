@@ -6,9 +6,9 @@ Este documento explica **qué se cambió, por qué y qué falta por hacer** para
 
 ## 1. Qué se cambió
 
-### 1.1 Entrevista: 100 % repartido por igual entre Psicólogo y mínimo dos instructores técnicos
+### 1.1 Entrevista: 100 % repartido por igual entre Psicólogo y al menos un instructor técnico
 
-Decisión del cliente (04/12/2026): siempre evalúan el Psicólogo y mínimo dos instructores técnicos; la nota de entrevista del aprendiz es el 100 % dividido por igual entre las personas evaluadoras (3 evaluadores = 33,3 % cada uno; 4 = 25 %). Esto **reemplaza** la versión anterior de este documento (visto bueno que no sumaba).
+Decisión del cliente (04/12/2026): evalúan el Psicólogo y **al menos un instructor técnico** (4/12/2026: se ajustó de «mínimo dos» a «mínimo uno» para coincidir con HU-027A y RN-015); la nota de entrevista del aprendiz es el 100 % dividido por igual entre las personas evaluadoras (3 evaluadores = 33,3 % cada uno; 4 = 25 %). Esto **reemplaza** la versión anterior de este documento (visto bueno que no sumaba).
 
 - Psicólogo: una sola pregunta automática `Nota de la entrevista psicológica` (escala 0–10) + comentario obligatorio. La entrevista técnica no cambió de formato.
 - `Support/PropuestaSeleccion::totales`: promedia todas las calificaciones de entrevista (cada evaluador pesa igual).
