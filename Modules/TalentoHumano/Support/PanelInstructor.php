@@ -162,8 +162,21 @@ class PanelInstructor
             $comite = ComiteReubicacion::pendientes($convocatoria)->count();
         }
 
+        // Cargos activados de la fase que el instructor técnico acompaña (los vincula el Administrador en Designaciones)
+        $misCargos = $personId && $fase
+            ? \Modules\TalentoHumano\Entities\CargoActivado::with('cargo.area')
+                ->where('fase_id', $fase->id)
+                ->whereIn('id', \Illuminate\Support\Facades\DB::table('th_designacion_cargos as dc')
+                    ->join('th_designaciones as d', 'd.id', '=', 'dc.designacion_id')
+                    ->where('d.person_id', $personId)->where('d.tipo', 'instructor_tecnico')
+                    ->whereNull('d.fecha_retiro')->whereNull('d.deleted_at')
+                    ->select('dc.cargo_activado_id'))
+                ->get()->sortBy(fn ($c) => $c->cargo?->nombre)->values()
+            : collect();
+
         return [
             'fase' => $fase,
+            'misCargos' => $misCargos,
             'asignados' => $asignados,
             'calificados' => $calificados,
             'porCalificar' => $asignados - $calificados,
