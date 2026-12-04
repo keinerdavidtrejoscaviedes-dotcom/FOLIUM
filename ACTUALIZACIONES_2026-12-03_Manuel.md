@@ -37,8 +37,8 @@
 ### B2. Prueba psicotécnica del aprendiz en páginas de 10
 - `Resources/views/aprendiz/prueba.blade.php`: las preguntas se muestran de 10 en 10, con «‹ Anterior · 1 2 3 4 · Siguiente ›» como la paginación de Google y el texto «Preguntas 11 a 20 de 40». «Enviar prueba» solo aparece en la última página; si faltan preguntas, el aviso lleva a la página de la primera pendiente. El guardado automático y la barra de progreso no cambian.
 
-### B3. Panel y menú del Gestor sin «Postulaciones» ni «Prueba psicotécnica»
-- `TalentoHumanoController::SECCIONES` marca esas dos tarjetas con `oculta_al_gestor`; `seccionesDe` las oculta cuando el usuario llega a ellas solo por ser Gestor (el instructor, el Líder y el psicólogo las siguen viendo). **Los permisos no cambiaron** (`AccesoTH::PERMISOS` conserva `gestor` en `postulaciones` y `pruebas`, por HU-024A, HU-032 y HU-039C): el Gestor ya no las ve, pero podría abrirlas por URL. El paso «Prueba psicotécnica» dentro de la fase (habilitar la prueba, HU-025A) no cambió.
+### B3. Gestor: Postulaciones y Prueba psicotécnica se mantienen
+- Se había ocultado del panel del Gestor y se restauró. Según GTH-P-002 (documento oficial de SENA Empresa) los Gestores de TH reciben y analizan las hojas de vida (con el Instructor líder) y son responsables de aplicar los test de selección; el Psicólogo hace la entrevista psicológica. También lo dicen el SRS (RF-006, RF-007, RN-063, matriz 2.5) y las HU-024A, HU-032 y HU-039C. Solo se ajustó el texto de la tarjeta «Prueba psicotécnica» (el Psicólogo diseña; el Gestor apoya, habilita y verifica).
 
 ### C. Menú lateral
 - `Resources/views/components/menu-lateral.blade.php`. El ancho se guarda en el navegador. Se eliminó `components/instructor-menu.blade.php` (lo reemplaza el menú lateral; no tenía referencias).

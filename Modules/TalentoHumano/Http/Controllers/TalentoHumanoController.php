@@ -17,8 +17,8 @@ class TalentoHumanoController extends Controller
     private const SECCIONES = [
         ['icono' => 'fa-calendar-days', 'titulo' => 'Fases', 'texto' => 'Registra la fase, elige las fichas participantes, activa los cargos y elabora el cronograma.', 'roles' => ['gestor'], 'ruta' => 'talentohumano.fases.index', 'seccion' => 'activacion'],
         ['icono' => 'fa-bullhorn', 'titulo' => 'Convocatoria y cronograma', 'texto' => 'Define las fechas de cada etapa y publica la convocatoria, desde la página de cada fase.', 'roles' => ['gestor'], 'ruta' => 'talentohumano.fases.index', 'seccion' => 'activacion'],
-        ['icono' => 'fa-file-signature', 'titulo' => 'Postulaciones', 'texto' => 'Revisa a los aspirantes y analiza sus hojas de vida.', 'roles' => ['instructor', 'gestor'], 'ruta' => 'talentohumano.postulaciones.index', 'seccion' => 'postulaciones', 'oculta_al_gestor' => true],
-        ['icono' => 'fa-brain', 'titulo' => 'Prueba psicotécnica', 'texto' => 'Diseña las pruebas que presentan los postulantes, con sus preguntas y puntajes.', 'roles' => ['psicologo', 'gestor'], 'ruta' => 'talentohumano.pruebas.index', 'seccion' => 'pruebas', 'oculta_al_gestor' => true],
+        ['icono' => 'fa-file-signature', 'titulo' => 'Postulaciones', 'texto' => 'Revisa a los aspirantes y analiza sus hojas de vida.', 'roles' => ['instructor', 'gestor'], 'ruta' => 'talentohumano.postulaciones.index', 'seccion' => 'postulaciones'],
+        ['icono' => 'fa-brain', 'titulo' => 'Prueba psicotécnica', 'texto' => 'Pruebas que presentan los postulantes: el Psicólogo las diseña; el Gestor las apoya, las habilita y verifica que todos las presenten.', 'roles' => ['psicologo', 'gestor'], 'ruta' => 'talentohumano.pruebas.index', 'seccion' => 'pruebas'],
         ['icono' => 'fa-list-check', 'titulo' => 'Mi formato de entrevista psicológica', 'texto' => 'Tus preguntas de la entrevista psicológica con su puntaje, para calificar a los aspirantes.', 'roles' => ['psicologo'], 'ruta' => 'talentohumano.formato.edit', 'seccion' => 'formato'],
         ['icono' => 'fa-user-tie', 'titulo' => 'Evaluadores de la convocatoria', 'texto' => 'Instructores y psicólogos que apoyarán las entrevistas de la fase.', 'roles' => ['instructor', 'gestor'], 'ruta' => 'talentohumano.evaluadores.actual', 'seccion' => 'evaluadores'],
         ['icono' => 'fa-comments', 'titulo' => 'Entrevistas', 'texto' => 'Programa entrevistas, asigna evaluadores y registra calificaciones.', 'roles' => ['instructor', 'psicologo', 'gestor'], 'ruta' => 'talentohumano.entrevistas.index', 'seccion' => 'entrevistas'],
@@ -132,8 +132,6 @@ class TalentoHumanoController extends Controller
 
         return collect(self::SECCIONES)
             ->filter(fn ($seccion) => isset($seccion['seccion']) ? AccesoTH::puede($user, $seccion['seccion']) : array_intersect($seccion['roles'], $tipos))
-            // Postulaciones y Prueba psicotécnica no van en el panel ni en el menú del Gestor: son del instructor y del psicólogo
-            ->reject(fn ($seccion) => !empty($seccion['oculta_al_gestor']) && self::soloComoGestor($user, $seccion['seccion']))
             ->values();
     }
 
@@ -160,16 +158,5 @@ class TalentoHumanoController extends Controller
             : collect();
 
         return $roles->merge($designaciones)->unique()->values();
-    }
-
-    /**
-     * ¿El usuario llega a la sección únicamente por ser Gestor (sin otro rol o designación que también la habilite)?
-     */
-    private static function soloComoGestor(User $user, string $seccion): bool
-    {
-        $funciones = AccesoTH::funciones($user);
-        $otras = array_diff(AccesoTH::PERMISOS[$seccion] ?? [], ['gestor']);
-
-        return in_array('gestor', $funciones) && !array_intersect($funciones, $otras) && !AccesoTH::esAdministrador($user);
     }
 }
