@@ -128,7 +128,7 @@ class AsignacionesController extends Controller
             'documento' => $documento,
             'aprendiz' => $aprendiz,
             'ocupada' => $aprendiz && $fase ? GestionAsignaciones::ocupada($aprendiz->id, $fase->id) : null,
-            'cargos' => Cargo::where('estado', 'activo')->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider', 'Equipo')")->orderBy('nombre')->get(['id', 'nombre', 'nivel', 'numero_aprendices']),
+            'cargos' => Cargo::where('estado', 'activo')->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider', 'Equipo')")->orderBy('nombre')->with('area:id,nombre')->get(['id', 'nombre', 'nivel', 'numero_aprendices', 'area_id']),
             'ocupados' => $fase ? Asignacion::where('fase_id', $fase->id)->whereIn('estado', Asignacion::OCUPAN)->selectRaw('cargo_id, count(*) as total')->groupBy('cargo_id')->pluck('total', 'cargo_id') : collect(),
             'unidades' => DB::table('productive_units')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id'),
             'sinGestor' => $fase && !$this->hayGestorVigente($fase),

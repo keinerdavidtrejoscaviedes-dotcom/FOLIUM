@@ -80,8 +80,9 @@ class FaseService
      */
     public function programasTecnologo(): Collection
     {
-        return DB::table('programs')->where('program_type', 'Tecnólogo')->where('modality', 'Presencial')
-            ->whereNull('deleted_at')->orderBy('name')->get(['id', 'name', 'quarter_number']);
+        return DB::table('programs')->leftJoin('knowledge_networks as kn', 'kn.id', '=', 'programs.knowledge_network_id')
+            ->where('programs.program_type', 'Tecnólogo')->where('programs.modality', 'Presencial')
+            ->whereNull('programs.deleted_at')->orderBy('programs.name')->get(['programs.id', 'programs.name', 'programs.quarter_number', 'kn.name as red']);
     }
 
     /**

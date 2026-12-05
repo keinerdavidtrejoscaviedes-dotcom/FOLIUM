@@ -340,7 +340,7 @@ class EmpalmesFaseController extends Controller
     {
         return DB::table('th_asignaciones as a')->join('people as p', 'p.id', '=', 'a.person_id')->join('th_cargos as c', 'c.id', '=', 'a.cargo_id')
             ->where('a.fase_id', $fase->id)->whereIn('a.estado', ['asignada', 'vigente'])
-            ->selectRaw("p.id, CONCAT(TRIM(CONCAT_WS(' ', p.first_name, p.first_last_name, p.second_last_name)), ' · ', c.nombre) as nombre")
+            ->selectRaw("p.id, c.nombre as cargo, CONCAT(TRIM(CONCAT_WS(' ', p.first_name, p.first_last_name, p.second_last_name)), ' · ', c.nombre) as nombre")
             ->orderBy('p.first_name')->get()->unique('id')->values();
     }
 

@@ -85,10 +85,10 @@
                         @csrf
                         <input type="hidden" name="tipo" value="tecnico">
                         <h2 class="font-bold text-[#001A29]">Agregar instructor técnico</h2>
-                        <select name="person_id" required aria-label="Instructor técnico" class="{{ $claseCampo }} mt-3">
+                        <select name="person_id" required aria-label="Instructor técnico" data-filtros="programa:Programa" class="{{ $claseCampo }} mt-3">
                             <option value="">Seleccione…</option>
                             @foreach ($tecnicos as $instructor)
-                                <option value="{{ $instructor->id }}">{{ $instructor->nombre }}{{ $instructor->mismo_programa ? ' · programa de la fase' : '' }}</option>
+                                <option value="{{ $instructor->id }}" data-f-programa="{{ $instructor->mismo_programa ? 'Programa de la fase' : 'Otros programas' }}">{{ $instructor->nombre }}{{ $instructor->mismo_programa ? ' · programa de la fase' : '' }}</option>
                             @endforeach
                         </select>
                         <button type="submit" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">

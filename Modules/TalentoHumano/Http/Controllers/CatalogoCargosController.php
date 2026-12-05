@@ -245,9 +245,9 @@ class CatalogoCargosController extends Controller
             'cargo' => $cargo,
             'areas' => Area::orderBy('nombre')->pluck('nombre', 'id'),
             'jefes' => Cargo::where('estado', 'activo')->where('nivel', '!=', 'Equipo')->when($cargo->exists, fn ($q) => $q->where('id', '!=', $cargo->id))
-                ->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider')")->orderBy('nombre')->get(['id', 'nombre', 'nivel']),
+                ->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider')")->orderBy('nombre')->get(['id', 'nombre', 'nivel', 'area_id']),
             'programas' => Program::where('program_type', 'Tecnólogo')->orWhereIn('id', $vinculados)
-                ->orderBy('name')->orderBy('sofia_code')->get(['id', 'name', 'sofia_code']),
+                ->with('knowledge_network:id,name')->orderBy('name')->orderBy('sofia_code')->get(['id', 'name', 'sofia_code', 'modality', 'knowledge_network_id']),
         ];
     }
 }

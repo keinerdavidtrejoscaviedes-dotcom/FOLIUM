@@ -69,10 +69,10 @@
                                         <span class="font-semibold text-amber-700">Sin programa de formación</span>
                                         @unless ($bloqueada || $soloConsulta)
                                             <span class="mt-1 flex gap-1">
-                                                <select form="datos-ficha-{{ $ficha->id }}" name="program_id" aria-label="Programa de formación de la ficha {{ $ficha->code }}" class="max-w-56 rounded-lg border-0 px-2 py-1 text-xs ring-1 ring-amber-300">
+                                                <select form="datos-ficha-{{ $ficha->id }}" name="program_id" data-filtros="red:Red de conocimiento" aria-label="Programa de formación de la ficha {{ $ficha->code }}" class="max-w-56 rounded-lg border-0 px-2 py-1 text-xs ring-1 ring-amber-300">
                                                     <option value="">Programa de formación…</option>
                                                     @foreach ($programas as $programa)
-                                                        <option value="{{ $programa->id }}">{{ $programa->name }}</option>
+                                                        <option value="{{ $programa->id }}" data-f-red="{{ $programa->red }}">{{ $programa->name }}</option>
                                                     @endforeach
                                                 </select>
                                                 <button type="submit" form="datos-ficha-{{ $ficha->id }}" class="rounded-lg bg-[#001A29] px-2 py-1 text-xs font-semibold text-white">Guardar</button>

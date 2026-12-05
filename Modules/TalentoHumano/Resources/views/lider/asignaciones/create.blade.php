@@ -89,13 +89,13 @@
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label for="cargo_id" class="mb-1 block text-sm font-semibold text-slate-700">Cargo <span class="text-red-500">*</span></label>
-                                    <select id="cargo_id" name="cargo_id" class="{{ $campo }} {{ $borde('cargo_id') }}">
+                                    <select id="cargo_id" name="cargo_id" data-filtros="area:Área,nivel:Nivel,cupo:Cupos" class="{{ $campo }} {{ $borde('cargo_id') }}">
                                         <option value="">Selecciona…</option>
                                         @foreach ($cargos->groupBy('nivel') as $nivel => $grupo)
                                             <optgroup label="{{ Cargo::NIVELES[$nivel] }}">
                                                 @foreach ($grupo as $cargo)
                                                     @php $usados = $ocupados[$cargo->id] ?? 0; @endphp
-                                                    <option value="{{ $cargo->id }}" @selected((string) old('cargo_id') === (string) $cargo->id)>
+                                                    <option value="{{ $cargo->id }}" data-f-area="{{ $cargo->area?->nombre }}" data-f-nivel="{{ Cargo::NIVELES[$cargo->nivel] ?? $cargo->nivel }}" data-f-cupo="{{ $usados < $cargo->numero_aprendices ? 'Con cupos disponibles' : 'Sin cupos' }}" @selected((string) old('cargo_id') === (string) $cargo->id)>
                                                         {{ $cargo->nombre }} · {{ $usados }} de {{ $cargo->numero_aprendices }} {{ $cargo->numero_aprendices === 1 ? 'cupo ocupado' : 'cupos ocupados' }}
                                                     </option>
                                                 @endforeach

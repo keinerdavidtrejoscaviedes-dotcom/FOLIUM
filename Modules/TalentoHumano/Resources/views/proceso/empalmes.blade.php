@@ -169,10 +169,10 @@
                                     @endif
                                     @if (isset($empalme->externos['jefe_inmediato']))
                                         <label class="block text-xs font-semibold text-slate-600">Jefe inmediato
-                                            <select name="jefe_inmediato_id" class="mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#001A29]">
+                                            <select name="jefe_inmediato_id" data-filtros="cargo:Cargo" class="mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#001A29]">
                                                 <option value="">Propuesto por el sistema</option>
                                                 @foreach ($aprendicesFase as $aprendiz)
-                                                    <option value="{{ $aprendiz->id }}" @selected($empalme->jefe_inmediato_id == $aprendiz->id)>{{ $aprendiz->nombre }}</option>
+                                                    <option value="{{ $aprendiz->id }}" data-f-cargo="{{ $aprendiz->cargo }}" @selected($empalme->jefe_inmediato_id == $aprendiz->id)>{{ $aprendiz->nombre }}</option>
                                                 @endforeach
                                             </select>
                                         </label>

@@ -278,7 +278,7 @@ class DesignacionesController extends Controller
      */
     private function programas()
     {
-        return Program::whereIn('id', DB::table('th_cargo_programas')->select('program_id'))->orderBy('name')->orderBy('sofia_code')->get(['id', 'name', 'sofia_code']);
+        return Program::whereIn('id', DB::table('th_cargo_programas')->select('program_id'))->with('knowledge_network:id,name')->orderBy('name')->orderBy('sofia_code')->get(['id', 'name', 'sofia_code', 'modality', 'knowledge_network_id']);
     }
 
     private function nombre(Designacion $designacion): string

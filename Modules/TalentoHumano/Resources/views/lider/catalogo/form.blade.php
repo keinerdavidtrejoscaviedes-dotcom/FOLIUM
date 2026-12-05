@@ -14,7 +14,9 @@
     $requisitosForm = old('requisitos_adicionales', $cargo->exists
         ? $cargo->requisitosAdicionales->map(fn ($r) => ['descripcion' => $r->descripcion, 'exige_soporte' => $r->exige_soporte])->all()
         : []);
+    $filtrosProgramas = $programas->mapWithKeys(fn ($p) => [$p->id => ['red' => $p->knowledge_network?->name, 'modalidad' => $p->modality]]);
     $nombresProgramas = $programas->mapWithKeys(fn ($p) => [$p->id => $p->name . ' · SOFIA ' . $p->sofia_code]);
+    $conError = fn (array $patrones) => collect($errors->keys())->contains(fn ($k) => \Illuminate\Support\Str::is($patrones, $k));
     $faltanObligatorios = collect($errors->getMessages())->flatten()->contains('Este campo es obligatorio');
 @endphp
 
@@ -30,15 +32,26 @@
         <i class="fas fa-circle-exclamation mr-1" aria-hidden="true"></i> Debe completar los campos obligatorios
     </div>
 
+    <div class="mt-4 flex justify-end gap-3 text-sm font-semibold text-emerald-700">
+        <button type="button" id="expandir-secciones" class="hover:underline"><i class="fas fa-angles-down mr-1" aria-hidden="true"></i> Expandir todo</button>
+        <button type="button" id="contraer-secciones" class="hover:underline"><i class="fas fa-angles-up mr-1" aria-hidden="true"></i> Contraer todo</button>
+    </div>
+
     <form id="form-cargo" method="POST" novalidate
           action="{{ $editando ? route('talentohumano.lider.catalogo.update', $cargo) : route('talentohumano.lider.catalogo.store') }}"
-          class="mt-6 space-y-4">
+          class="mt-3 space-y-3">
         @csrf
         @if ($editando) @method('PUT') @endif
 
         {{-- Datos básicos --}}
-        <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#001A29]">Datos del cargo</h2>
+        <details class="group {{ $tarjeta }} !p-0" data-seccion @if ($conError(['nombre','nivel','area_id','numero_aprendices'])) open @endif>
+            <summary class="flex cursor-pointer list-none items-center gap-3 px-6 py-4 [&::-webkit-details-marker]:hidden">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E9F5E1] text-xs font-bold text-[#001A29]">1</span>
+                <span class="flex-1"><h2 class="font-bold text-[#001A29]">Datos del cargo</h2><span class="block text-xs font-normal text-slate-500">Nombre, nivel, área y número de aprendices</span></span>
+                <span class="{{ $conError(['nombre','nivel','area_id','numero_aprendices']) ? '' : 'hidden' }}" data-aviso-seccion><i class="fas fa-circle-exclamation text-red-500" role="img" aria-label="Tiene campos por corregir"></i></span>
+                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+            </summary>
+            <div class="px-6 pb-6">
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label for="nombre" class="{{ $etiqueta }}">Nombre del cargo {!! $obligatorio !!}</label>
@@ -72,11 +85,18 @@
                     @error('numero_aprendices') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
                 </div>
             </div>
-        </section>
+        </div>
+        </details>
 
         {{-- Jefe inmediato --}}
-        <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#001A29]">Jefe inmediato {!! $obligatorio !!}</h2>
+        <details class="group {{ $tarjeta }} !p-0" data-seccion @if ($conError(['jefe_tipo','cargo_superior_id','jefe_inmediato_texto'])) open @endif>
+            <summary class="flex cursor-pointer list-none items-center gap-3 px-6 py-4 [&::-webkit-details-marker]:hidden">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E9F5E1] text-xs font-bold text-[#001A29]">2</span>
+                <span class="flex-1"><h2 class="font-bold text-[#001A29]">Jefe inmediato {!! $obligatorio !!}</h2><span class="block text-xs font-normal text-slate-500">A quién reporta este cargo</span></span>
+                <span class="{{ $conError(['jefe_tipo','cargo_superior_id','jefe_inmediato_texto']) ? '' : 'hidden' }}" data-aviso-seccion><i class="fas fa-circle-exclamation text-red-500" role="img" aria-label="Tiene campos por corregir"></i></span>
+                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+            </summary>
+            <div class="px-6 pb-6">
             <p id="jefe-gerente" class="mt-3 hidden rounded-2xl bg-[#E9F5E1] px-4 py-3 text-sm text-[#001A29]">
                 <i class="fas fa-circle-info mr-1" aria-hidden="true"></i>
                 Todo Gerente queda bajo el <strong>{{ Cargo::JEFE_GERENTE }}</strong>; el sistema lo registra automáticamente.
@@ -86,18 +106,40 @@
                     <input type="radio" name="jefe_tipo" value="cargo" @checked($jefeTipo === 'cargo') class="mt-1 accent-[#001A29]">
                     <span class="flex-1">
                         <span class="text-sm font-semibold text-slate-700">Un cargo del catálogo</span>
+                        <span class="mt-2 grid gap-2 sm:grid-cols-2" id="filtros-jefe">
+                            <span>
+                                <span class="mb-1 block text-xs font-semibold text-slate-500">Filtrar por área</span>
+                                <select id="filtro-jefe-area" aria-label="Filtrar jefe inmediato por área" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
+                                    <option value="">Todas las áreas</option>
+                                    @foreach ($areas as $id => $nombre)
+                                        @if ($jefes->contains('area_id', $id))
+                                            <option value="{{ $id }}">{{ $nombre }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            </span>
+                            <span>
+                                <span class="mb-1 block text-xs font-semibold text-slate-500">Filtrar por nivel</span>
+                                <select id="filtro-jefe-nivel" aria-label="Filtrar jefe inmediato por nivel" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
+                                    <option value="">Todos los niveles</option>
+                                    @foreach ($jefes->pluck('nivel')->unique() as $n)
+                                        <option value="{{ $n }}">{{ Cargo::NIVELES[$n] }}</option>
+                                    @endforeach
+                                </select>
+                            </span>
+                        </span>
                         <select name="cargo_superior_id" id="cargo_superior_id" aria-label="Cargo jefe inmediato" data-obligatorio
                                 class="mt-2 {{ $campo }} {{ $borde('cargo_superior_id') }}">
                             <option value="">Selecciona el jefe inmediato…</option>
                             @foreach ($jefes->groupBy('nivel') as $nivel => $grupo)
                                 <optgroup label="{{ Cargo::NIVELES[$nivel] }}">
                                     @foreach ($grupo as $jefe)
-                                        <option value="{{ $jefe->id }}" data-rango="{{ Cargo::rango($jefe->nivel) }}" @selected((string) old('cargo_superior_id', $cargo->cargo_superior_id) === (string) $jefe->id)>{{ $jefe->nombre }}</option>
+                                        <option value="{{ $jefe->id }}" data-rango="{{ Cargo::rango($jefe->nivel) }}" data-area="{{ $jefe->area_id }}" data-nivel="{{ $jefe->nivel }}" @selected((string) old('cargo_superior_id', $cargo->cargo_superior_id) === (string) $jefe->id)>{{ $jefe->nombre }}</option>
                                     @endforeach
                                 </optgroup>
                             @endforeach
                         </select>
-                        <span class="mt-1 block text-xs text-slate-500">Solo se muestran los cargos de nivel superior al elegido.</span>
+                        <span class="mt-1 block text-xs text-slate-500">Solo se muestran los cargos de nivel superior al elegido. <span id="jefe-conteo" aria-live="polite"></span></span>
                         @error('cargo_superior_id') <span class="mt-1 block text-xs font-semibold text-red-600">{{ $message }}</span> @enderror
                     </span>
                 </label>
@@ -113,27 +155,55 @@
                 </label>
                 @error('jefe_tipo') <p class="text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
             </div>
-        </section>
+        </div>
+        </details>
 
         {{-- Tecnólogos compatibles --}}
-        <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#001A29]">Tecnólogos compatibles</h2>
+        <details class="group {{ $tarjeta }} !p-0" data-seccion @if ($conError(['programas','programas.*'])) open @endif>
+            <summary class="flex cursor-pointer list-none items-center gap-3 px-6 py-4 [&::-webkit-details-marker]:hidden">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E9F5E1] text-xs font-bold text-[#001A29]">3</span>
+                <span class="flex-1"><h2 class="font-bold text-[#001A29]">Tecnólogos compatibles</h2><span class="block text-xs font-normal text-slate-500">Programas que pueden postularse</span></span>
+                <span class="{{ $conError(['programas','programas.*']) ? '' : 'hidden' }}" data-aviso-seccion><i class="fas fa-circle-exclamation text-red-500" role="img" aria-label="Tiene campos por corregir"></i></span>
+                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+            </summary>
+            <div class="px-6 pb-6">
             <p class="mt-1 text-sm text-slate-600">
                 <strong>Principal</strong> y <strong>alterno</strong> pueden postularse. <strong>Exclusivo si hay ficha en la fase</strong>:
                 si en la fase hay una ficha de ese tecnólogo, solo sus aprendices pueden postularse (por ejemplo, Gestión Documental con SIG).
             </p>
-            <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+            <div class="mt-4 grid gap-2 sm:grid-cols-2" id="filtros-programa">
+                <div>
+                    <label for="filtro-programa-red" class="mb-1 block text-xs font-semibold text-slate-500">Filtrar por red de conocimiento</label>
+                    <select id="filtro-programa-red" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
+                        <option value="">Todas las redes</option>
+                        @foreach ($filtrosProgramas->pluck('red')->filter()->unique()->sort()->values() as $red)
+                            <option value="{{ $red }}">{{ $red }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="filtro-programa-modalidad" class="mb-1 block text-xs font-semibold text-slate-500">Filtrar por modalidad</label>
+                    <select id="filtro-programa-modalidad" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
+                        <option value="">Todas las modalidades</option>
+                        @foreach ($filtrosProgramas->pluck('modalidad')->filter()->unique()->sort()->values() as $modalidad)
+                            <option value="{{ $modalidad }}">{{ $modalidad }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
                 <label for="agregar-programa" class="sr-only">Tecnólogo a agregar</label>
                 <select id="agregar-programa" class="{{ $campo }} border-slate-200 focus:border-[#001A29]">
                     <option value="">Selecciona un tecnólogo para agregar…</option>
                     @foreach ($nombresProgramas as $id => $nombre)
-                        <option value="{{ $id }}">{{ $nombre }}</option>
+                        <option value="{{ $id }}" data-f-red="{{ $filtrosProgramas[$id]['red'] ?? '' }}" data-f-modalidad="{{ $filtrosProgramas[$id]['modalidad'] ?? '' }}">{{ $nombre }}</option>
                     @endforeach
                 </select>
                 <button type="button" id="boton-agregar-programa" class="shrink-0 rounded-xl bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-emerald-100">
                     <i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar
                 </button>
             </div>
+            <p id="programa-conteo" class="mt-1 text-xs text-slate-500" aria-live="polite"></p>
             <ul id="lista-programas" class="mt-3 space-y-2">
                 @foreach ($programasForm as $i => $programa)
                     <li class="flex flex-col gap-2 rounded-2xl bg-[#E9F5E1]/60 p-3 sm:flex-row sm:items-center" data-programa="{{ $programa['program_id'] }}">
@@ -153,11 +223,18 @@
                 Sin tecnólogos compatibles, el cargo no se propondrá automáticamente en la activación y solo podrá agregarse de forma manual.
             </p>
             @error('programas.*') <p class="mt-2 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
-        </section>
+        </div>
+        </details>
 
         {{-- Requisitos --}}
-        <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#001A29]">Requisitos</h2>
+        <details class="group {{ $tarjeta }} !p-0" data-seccion @if ($conError(['requisitos','requisitos_adicionales','requisitos_adicionales.*'])) open @endif>
+            <summary class="flex cursor-pointer list-none items-center gap-3 px-6 py-4 [&::-webkit-details-marker]:hidden">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E9F5E1] text-xs font-bold text-[#001A29]">4</span>
+                <span class="flex-1"><h2 class="font-bold text-[#001A29]">Requisitos</h2><span class="block text-xs font-normal text-slate-500">Requisitos del manual y soportes</span></span>
+                <span class="{{ $conError(['requisitos','requisitos_adicionales','requisitos_adicionales.*']) ? '' : 'hidden' }}" data-aviso-seccion><i class="fas fa-circle-exclamation text-red-500" role="img" aria-label="Tiene campos por corregir"></i></span>
+                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+            </summary>
+            <div class="px-6 pb-6">
             <label for="requisitos" class="{{ $etiqueta }} mt-4">Requisitos del manual</label>
             <textarea id="requisitos" name="requisitos" rows="3" class="{{ $campo }} {{ $borde('requisitos') }}">{{ old('requisitos', $cargo->requisitos) }}</textarea>
 
@@ -177,11 +254,18 @@
             <button type="button" id="boton-agregar-requisito" class="mt-3 rounded-xl bg-[#E9F5E1] px-4 py-2 text-sm font-semibold text-[#001A29] hover:bg-emerald-100">
                 <i class="fas fa-plus mr-1" aria-hidden="true"></i> Agregar requisito
             </button>
-        </section>
+        </div>
+        </details>
 
         {{-- Descripción del manual --}}
-        <section class="{{ $tarjeta }}">
-            <h2 class="font-bold text-[#001A29]">Descripción del cargo</h2>
+        <details class="group {{ $tarjeta }} !p-0" data-seccion @if ($conError(['macroproceso','proceso','subproceso','rol_principal','actividades','responsabilidades_sig','documentacion'])) open @endif>
+            <summary class="flex cursor-pointer list-none items-center gap-3 px-6 py-4 [&::-webkit-details-marker]:hidden">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E9F5E1] text-xs font-bold text-[#001A29]">5</span>
+                <span class="flex-1"><h2 class="font-bold text-[#001A29]">Descripción del cargo</h2><span class="block text-xs font-normal text-slate-500">Macroproceso, rol, actividades y documentación</span></span>
+                <span class="{{ $conError(['macroproceso','proceso','subproceso','rol_principal','actividades','responsabilidades_sig','documentacion']) ? '' : 'hidden' }}" data-aviso-seccion><i class="fas fa-circle-exclamation text-red-500" role="img" aria-label="Tiene campos por corregir"></i></span>
+                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+            </summary>
+            <div class="px-6 pb-6">
             <div class="mt-4 grid gap-4 sm:grid-cols-3">
                 @foreach (['macroproceso' => 'Macroproceso', 'proceso' => 'Proceso', 'subproceso' => 'Subproceso'] as $nombre => $texto)
                     <div>
@@ -194,7 +278,8 @@
                 <label for="{{ $nombre }}" class="{{ $etiqueta }} mt-4">{{ $texto }}</label>
                 <textarea id="{{ $nombre }}" name="{{ $nombre }}" rows="{{ $nombre === 'rol_principal' ? 3 : 5 }}" class="{{ $campo }} {{ $borde($nombre) }}">{{ old($nombre, $cargo->$nombre) }}</textarea>
             @endforeach
-        </section>
+        </div>
+        </details>
 
         <div class="flex flex-wrap justify-end gap-2 pb-4">
             <a href="{{ $editando ? route('talentohumano.lider.catalogo.show', $cargo) : route('talentohumano.lider.catalogo.index') }}" data-confirmar-salida="#form-cargo"
@@ -246,13 +331,32 @@
                     document.getElementById('jefe-opciones').classList.toggle('hidden', esGerente);
                     const rango = rangos[nivel.value];
                     jefe.querySelectorAll('option[data-rango]').forEach((opcion) => {
-                        opcion.hidden = opcion.disabled = rango !== undefined && Number(opcion.dataset.rango) >= rango;
+                        opcion.disabled = rango !== undefined && Number(opcion.dataset.rango) >= rango;
                     });
                     if (jefe.selectedOptions[0]?.disabled) jefe.value = '';
+                    filtrarJefes();
                 };
+                // Filtros del desplegable de jefe inmediato (área y nivel); no se envían con el formulario
+                const filtroArea = document.getElementById('filtro-jefe-area');
+                const filtroNivel = document.getElementById('filtro-jefe-nivel');
+                function filtrarJefes() {
+                    let visibles = 0, total = 0;
+                    jefe.querySelectorAll('option[data-rango]').forEach((opcion) => {
+                        if (opcion.disabled) { opcion.hidden = true; return; }
+                        total++;
+                        opcion.hidden = (filtroArea.value !== '' && opcion.dataset.area !== filtroArea.value)
+                            || (filtroNivel.value !== '' && opcion.dataset.nivel !== filtroNivel.value);
+                        if (!opcion.hidden) visibles++;
+                    });
+                    document.getElementById('jefe-conteo').textContent = visibles < total ? `Mostrando ${visibles} de ${total} cargos.` : '';
+                }
+                document.getElementById('filtros-jefe').addEventListener('input', (e) => e.stopPropagation());
+                filtroArea.addEventListener('change', filtrarJefes);
+                filtroNivel.addEventListener('change', filtrarJefes);
                 const actualizarTipoJefe = () => {
                     const tipo = form.querySelector('input[name="jefe_tipo"]:checked')?.value;
                     jefe.disabled = tipo !== 'cargo';
+                    filtroArea.disabled = filtroNivel.disabled = tipo !== 'cargo';
                     document.getElementById('jefe_inmediato_texto').disabled = tipo !== 'alta_direccion';
                 };
                 nivel.addEventListener('change', actualizarJefe);
@@ -263,6 +367,22 @@
                 // Tecnólogos compatibles
                 const listaProgramas = document.getElementById('lista-programas');
                 const selectorPrograma = document.getElementById('agregar-programa');
+                // Filtros del desplegable de tecnólogos (red de conocimiento y modalidad); no se envían con el formulario
+                const filtroRed = document.getElementById('filtro-programa-red');
+                const filtroModalidad = document.getElementById('filtro-programa-modalidad');
+                const filtrarProgramas = () => {
+                    let visibles = 0, total = 0;
+                    selectorPrograma.querySelectorAll('option[data-f-red]').forEach((o) => {
+                        total++;
+                        o.hidden = (filtroRed.value !== '' && o.dataset.fRed !== filtroRed.value)
+                            || (filtroModalidad.value !== '' && o.dataset.fModalidad !== filtroModalidad.value);
+                        if (!o.hidden) visibles++;
+                    });
+                    document.getElementById('programa-conteo').textContent = visibles < total ? `Mostrando ${visibles} de ${total} tecnólogos.` : '';
+                };
+                document.getElementById('filtros-programa').addEventListener('input', (e) => e.stopPropagation());
+                filtroRed.addEventListener('change', filtrarProgramas);
+                filtroModalidad.addEventListener('change', filtrarProgramas);
                 const avisoSinProgramas = () => document.getElementById('sin-programas').classList.toggle('hidden', listaProgramas.children.length > 0);
                 document.getElementById('boton-agregar-programa').addEventListener('click', () => {
                     const id = selectorPrograma.value;
@@ -298,10 +418,22 @@
                     avisoSinProgramas();
                 });
 
+                // Expandir / contraer todas las secciones
+                const secciones = [...form.querySelectorAll('[data-seccion]')];
+                document.getElementById('expandir-secciones').addEventListener('click', () => secciones.forEach((d) => { d.open = true; }));
+                document.getElementById('contraer-secciones').addEventListener('click', () => secciones.forEach((d) => { d.open = false; }));
+
                 // Verificación de campos obligatorios antes de enviar (HU-003, esc. 2)
                 form.addEventListener('submit', (e) => {
+                    // Un campo dentro de una sección contraída cuenta como visible (se despliega al marcarlo)
+                    const visible = (c) => c.offsetParent !== null || (c.closest('details:not([open])') && !c.closest('.hidden'));
                     const faltantes = [...form.querySelectorAll('[data-obligatorio]')]
-                        .filter((c) => !c.disabled && c.offsetParent !== null && !c.value.trim());
+                        .filter((c) => !c.disabled && visible(c) && !c.value.trim());
+                    form.querySelectorAll('[data-seccion]').forEach((d) => {
+                        const falta = faltantes.some((c) => d.contains(c));
+                        if (falta) d.open = true;
+                        d.querySelector('[data-aviso-seccion]').classList.toggle('hidden', !falta);
+                    });
                     form.querySelectorAll('[data-obligatorio]').forEach((c) => c.classList.toggle('border-red-400', faltantes.includes(c)));
                     document.getElementById('aviso-obligatorios').classList.toggle('hidden', faltantes.length === 0);
                     if (faltantes.length) {
