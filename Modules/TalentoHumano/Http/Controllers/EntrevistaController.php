@@ -134,9 +134,19 @@ class EntrevistaController extends Controller
         }
         $postulacion = Postulacion::with(['person', 'course.program', 'opciones.convocatoriaCargo.cargoActivado.cargo'])->findOrFail($postulacionId);
 
-        // Bloques: Cuestionario aplicable y calificación previa
-        $cuestionario = $this->resolverCuestionarioVigente($personId, $entrevista);
-        if (!$cuestionario) {
+        // Bloques: calificaciones ya registradas (solo lectura) y cuestionario para lo que falte por calificar
+        // HU-041A esc. 7: la entrevista grupal se califica en un solo formulario, un bloque por cada aprendiz del grupo
+        $grupo = $entrevista->modalidad === 'grupal'
+            ? $entrevista->postulaciones()->with(['person', 'course'])->orderBy('th_postulaciones.id')->get()
+            : collect([$postulacion]);
+        // Cada calificación se muestra con el formato con el que se hizo, aunque después haya una versión nueva
+        $calificacionesGrupo = Calificacion::where('entrevista_id', $entrevista->id)->where('evaluador_id', $personId)
+            ->whereIn('postulacion_id', $grupo->pluck('id'))->get()->keyBy('postulacion_id');
+        $formatosUsados = Cuestionario::with('preguntas')->whereIn('id', $calificacionesGrupo->pluck('cuestionario_id'))->get()->keyBy('id');
+        $hayPendientes = $grupo->contains(fn ($p) => !$calificacionesGrupo->has($p->id));
+
+        $cuestionario = $hayPendientes ? $this->resolverCuestionarioVigente($personId, $entrevista) : null;
+        if ($hayPendientes && !$cuestionario) {
             // Cada evaluador califica con su propio formato del tipo de la entrevista (HU-040, RN-018)
             return $entrevista->tipo === 'psicologica'
                 ? redirect()->route('talentohumano.formato.edit')->with('warning', 'No se pudo preparar su formato de la entrevista psicológica.')
@@ -152,7 +162,6 @@ class EntrevistaController extends Controller
             ? Calificacion::with('evaluador')->where('entrevista_id', $entrevista->id)->where('postulacion_id', $postulacion->id)
                 ->where('evaluador_id', '!=', $personId)->get()
             : collect();
-        $umbral = (float) ($entrevista->convocatoria?->umbral ?? 0);
 
         // El 100 % de la entrevista se reparte por igual entre los evaluadores del aspirante (el Psicólogo y los instructores técnicos)
         $totalEvaluadores = max(1, DB::table('th_entrevista_evaluadores as ev')
@@ -162,24 +171,18 @@ class EntrevistaController extends Controller
             ->distinct()->count('ev.person_id'));
         $pesoEvaluador = round(100 / $totalEvaluadores, 1);
 
-        // HU-041A esc. 7: la entrevista grupal se califica en un solo formulario, un bloque por cada aprendiz del grupo
-        $grupo = $entrevista->modalidad === 'grupal'
-            ? $entrevista->postulaciones()->with(['person', 'course'])->orderBy('th_postulaciones.id')->get()
-            : collect([$postulacion]);
-        $calificacionesGrupo = Calificacion::where('entrevista_id', $entrevista->id)->where('evaluador_id', $personId)
-            ->whereIn('postulacion_id', $grupo->pluck('id'))->get()->keyBy('postulacion_id');
-
         return view('talentohumano::entrevistas.calificar', compact(
             'entrevista',
             'postulacion',
             'cuestionario',
             'calificacion',
             'otras',
-            'umbral',
             'totalEvaluadores',
             'pesoEvaluador',
             'grupo',
-            'calificacionesGrupo'
+            'calificacionesGrupo',
+            'formatosUsados',
+            'hayPendientes'
         ));
     }
 
@@ -198,14 +201,22 @@ class EntrevistaController extends Controller
             return redirect()->route('talentohumano.entrevistas.index')->with('error', 'El proceso de selección terminó: ya no se pueden registrar calificaciones.');
         }
 
+        // Una calificación registrada no se modifica: solo se reciben los aspirantes que este evaluador no ha calificado
+        $grupal = $entrevista->modalidad === 'grupal';
+        $ids = $grupal ? $entrevista->aspirantes()->pluck('postulacion_id')->map(fn ($id) => (int) $id)->all() : [(int) $postulacionId];
+        $yaCalificados = Calificacion::where('entrevista_id', $entrevista->id)->where('evaluador_id', $personId)
+            ->whereIn('postulacion_id', $ids)->pluck('postulacion_id')->map(fn ($id) => (int) $id)->all();
+        $ids = array_values(array_diff($ids, $yaCalificados));
+        if (!$ids) {
+            return redirect()->route('talentohumano.entrevistas.index')->with('error', 'Ya registró esta calificación: no se puede modificar.');
+        }
+
         // La calificación se registra con el formato vigente del evaluador para ese tipo de entrevista
         $cuestionario = $this->resolverCuestionarioVigente($personId, $entrevista);
         abort_unless($cuestionario && (int) $request->cuestionario_id === $cuestionario->id, 422, 'El formato de la entrevista cambió; vuelva a abrir la calificación.');
 
         // HU-041A esc. 7: la entrevista grupal se califica completa, cada aprendiz con sus puntajes y observaciones;
         // la individual, solo el aspirante. Los datos llegan como puntajes[postulación][pregunta] y observaciones[postulación]
-        $grupal = $entrevista->modalidad === 'grupal';
-        $ids = $grupal ? $entrevista->aspirantes()->pluck('postulacion_id')->map(fn ($id) => (int) $id)->all() : [(int) $postulacionId];
         $nombres = $grupal ? Postulacion::with('person')->whereIn('id', $ids)->get()->mapWithKeys(fn ($p) => [$p->id => $p->nombre_completo])->all() : [];
         $puntajes = fn ($id) => $grupal ? (array) $request->input("puntajes.{$id}", []) : (array) $request->input('puntajes', []);
         $observaciones = fn ($id) => trim((string) ($grupal ? $request->input("observaciones.{$id}") : $request->input('observaciones')));
@@ -249,7 +260,7 @@ class EntrevistaController extends Controller
         $total = $resultados[(int) $postulacionId];
 
         return redirect()->route('talentohumano.entrevistas.index')
-            ->with('success', "Calificación guardada exitosamente ({$total} de 100 · " . ($total >= (float) ($entrevista->convocatoria?->umbral ?? 0) ? 'Apto' : 'No apto') . ').');
+            ->with('success', "Calificación guardada exitosamente ({$total} de 100).");
     }
 
     // =========================================================================
@@ -454,7 +465,7 @@ class EntrevistaController extends Controller
     }
 
     /**
-     * Registra o actualiza la calificación del aspirante.
+     * Registra la calificación del aspirante.
      */
     private function registrarCalificacionAspirante(array $puntajes, string $observaciones, Cuestionario $cuestionario, Entrevista $entrevista, int $postulacionId, int $personId): float
     {

@@ -117,7 +117,6 @@
                                     @if ($entrevista)
                                         <p class="text-lg font-extrabold text-[#001A29] mt-0.5">
                                             {{ $puntos($entrevista['puntaje']) }}
-                                            <span @class(['text-xs font-semibold', 'text-emerald-700' => $entrevista['concepto'] === 'Apto', 'text-amber-700' => $entrevista['concepto'] !== 'Apto'])>· {{ $entrevista['concepto'] }}</span>
                                         </p>
                                         @if ($entrevista['observacion']) <p class="text-xs text-slate-500 mt-1">«{{ \Illuminate\Support\Str::limit($entrevista['observacion'], 80) }}»</p> @endif
                                     @else

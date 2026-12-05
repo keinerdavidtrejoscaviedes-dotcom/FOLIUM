@@ -113,7 +113,7 @@ class DescripcionAuditoria
             'programa_asignado' => "Asignó el programa {$nuevo('programa')} a la ficha {$nuevo('ficha')}",
             'analisis_hv_guardado' => "Analizó la hoja de vida de {$nuevo('aspirante')}",
             'formato_entrevista_guardado' => "Guardó su formato de entrevista ({$nuevo('preguntas')} preguntas)",
-            'calificacion_registrada' => "Calificó una entrevista ({$nuevo('puntaje')} puntos, " . str_replace('_', ' ', $nuevo('concepto')) . ')',
+            'calificacion_registrada' => "Calificó una entrevista ({$nuevo('puntaje')} puntos)",
             'seleccion_validada' => "Validó la selección del cargo «{$nuevo('cargo')}»",
             'cronograma_aprobado' => "Aprobó el cronograma de la {$nuevo('fase')}",
             'cronograma_rechazado' => "Rechazó el cronograma de la {$nuevo('fase')}",

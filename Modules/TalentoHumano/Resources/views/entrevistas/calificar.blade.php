@@ -1,4 +1,4 @@
-<x-talentohumano::layouts.master title="Calificar entrevista">
+<x-talentohumano::layouts.master :title="$hayPendientes ? 'Calificar entrevista' : 'Mi calificación'">
     <div>
         <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
             <a href="{{ route('talentohumano.panel') }}" class="hover:text-[#001A29] hover:underline flex items-center gap-1">
@@ -9,7 +9,7 @@
                 Mis entrevistas
             </a>
             <i class="fas fa-chevron-right text-[10px] text-slate-400"></i>
-            <span class="text-[#001A29]">Calificar</span>
+            <span class="text-[#001A29]">{{ $hayPendientes ? 'Calificar' : 'Mi calificación' }}</span>
         </nav>
 
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -20,9 +20,9 @@
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">
                         @if ($entrevista->modalidad === 'grupal')
-                            Calificar grupo ({{ $grupo->count() }} aprendices)
+                            {{ $hayPendientes ? 'Calificar grupo' : 'Mi calificación del grupo' }} ({{ $grupo->count() }} aprendices)
                         @else
-                            Calificar: {{ $postulacion->nombre_completo }}
+                            {{ $hayPendientes ? 'Calificar' : 'Mi calificación' }}: {{ $postulacion->nombre_completo }}
                         @endif
                     </h1>
                     <p class="text-xs text-slate-500 sm:text-sm">
@@ -51,7 +51,7 @@
                             <span class="font-semibold text-slate-800">{{ trim(($otra->evaluador->first_name ?? '') . ' ' . ($otra->evaluador->first_last_name ?? '')) }}</span>
                             <span class="block text-xs text-slate-500">{{ $otra->observaciones }}</span>
                         </span>
-                        <span class="text-xs font-semibold text-[#001A29]">{{ (float) $otra->puntaje }} / 100 · {{ $otra->concepto === 'apto' ? 'Apto' : 'No apto' }}</span>
+                        <span class="text-xs font-semibold text-[#001A29]">{{ (float) $otra->puntaje }} / 100</span>
                     </li>
                 @endforeach
             </ul>
@@ -71,22 +71,27 @@
     @php $esGrupal = $entrevista->modalidad === 'grupal'; $esPsico = $entrevista->tipo === 'psicologica'; @endphp
     <form method="POST" action="{{ route('talentohumano.entrevistas.calificar.guardar', ['entrevista' => $entrevista->id, 'postulacion' => $postulacion->id]) }}" class="mt-6 space-y-6">
         @csrf
-        <input type="hidden" name="cuestionario_id" value="{{ $cuestionario->id }}">
+        @if ($hayPendientes)
+            <input type="hidden" name="cuestionario_id" value="{{ $cuestionario->id }}">
+        @endif
 
-        @if ($esGrupal)
+        @if ($esGrupal && $hayPendientes)
             <p class="rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 ring-1 ring-sky-200">
                 <i class="fas fa-users mr-1" aria-hidden="true"></i> Entrevista grupal: califique a cada aprendiz y escriba sus observaciones. La calificación se guarda cuando todo el grupo está completo.
             </p>
         @endif
 
         @foreach ($grupo as $aspirante)
+            @if ($previa = $calificacionesGrupo[$aspirante->id] ?? null)
+                @include('talentohumano::entrevistas.partials.calificacion_registrada', ['formato' => $formatosUsados[$previa->cuestionario_id] ?? null])
+                @continue
+            @endif
             @php
                 // Nombres de los campos: puntajes[pregunta] en la individual; puntajes[postulación][pregunta] en la grupal
                 $base = $esGrupal ? "puntajes[{$aspirante->id}]" : 'puntajes';
                 $clave = $esGrupal ? "puntajes.{$aspirante->id}" : 'puntajes';
                 $nombreObs = $esGrupal ? "observaciones[{$aspirante->id}]" : 'observaciones';
                 $claveObs = $esGrupal ? "observaciones.{$aspirante->id}" : 'observaciones';
-                $previa = $calificacionesGrupo[$aspirante->id] ?? null;
             @endphp
             <div class="space-y-6" data-bloque>
                 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
@@ -108,7 +113,7 @@
                         @foreach ($cuestionario->preguntas as $idx => $preg)
                             @php
                                 // Sin valor por defecto: cada pregunta se califica (HU-041A esc. 2)
-                                $detallePuntaje = old("{$clave}.{$preg->id}", $previa->detalle[$preg->id] ?? '');
+                                $detallePuntaje = old("{$clave}.{$preg->id}", '');
                                 $faltaPuntaje = $errors->has("{$clave}.{$preg->id}");
                             @endphp
                             <div @class(['rounded-2xl p-4 ring-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3', 'ring-red-300 bg-red-50' => $faltaPuntaje, 'ring-slate-200 bg-slate-50/40' => !$faltaPuntaje])>
@@ -132,26 +137,17 @@
                     </div>
                 </section>
 
-                {{-- Concepto y Observaciones --}}
+                {{-- Observaciones --}}
                 <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70">
-                    <h2 class="font-bold text-base text-[#001A29] mb-4">Concepto y observaciones finales @if ($esGrupal)· {{ $aspirante->nombre_completo }}@endif</h2>
+                    <h2 class="font-bold text-base text-[#001A29] mb-4">Observaciones finales @if ($esGrupal)· {{ $aspirante->nombre_completo }}@endif</h2>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        {{-- HU-041A esc. 1 y RN-017: el concepto lo calcula el sistema con el umbral de la convocatoria --}}
-                        <div>
-                            <p class="block text-xs font-semibold text-slate-700 mb-2">Concepto</p>
-                            <p data-concepto class="rounded-2xl bg-slate-50 p-3 text-sm font-bold text-slate-800 ring-1 ring-slate-200">—</p>
-                            <p class="mt-1 text-[11px] text-slate-500">Apto si el puntaje llega al umbral de la convocatoria ({{ $umbral }} de 100).</p>
-                        </div>
-
-                        <div>
+                    <div>
                             <label for="observaciones-{{ $aspirante->id }}" class="block text-xs font-semibold text-slate-700 mb-1">
                                 {{ $esPsico ? 'Comentario de la entrevista' : 'Observaciones / Justificación de la evaluación' }} <span class="text-red-500">*</span>:
                             </label>
                             <textarea id="observaciones-{{ $aspirante->id }}" name="{{ $nombreObs }}" rows="3" required placeholder="Escribe tus observaciones sobre la entrevista..."
-                                      @class(['w-full rounded-xl border bg-white p-2.5 text-xs text-slate-800 focus:border-[#001A29] focus:ring-1 focus:ring-[#62E31D]', 'border-red-400' => $errors->has($claveObs), 'border-slate-200' => !$errors->has($claveObs)])>{{ old($claveObs, $previa->observaciones ?? '') }}</textarea>
+                                      @class(['w-full rounded-xl border bg-white p-2.5 text-xs text-slate-800 focus:border-[#001A29] focus:ring-1 focus:ring-[#62E31D]', 'border-red-400' => $errors->has($claveObs), 'border-slate-200' => !$errors->has($claveObs)])>{{ old($claveObs) }}</textarea>
                             @error($claveObs) <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
-                        </div>
                     </div>
                 </section>
             </div>
@@ -161,21 +157,23 @@
             <div class="flex justify-end gap-3">
                 <a href="{{ route('talentohumano.entrevistas.index') }}"
                    class="rounded-full px-5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-                    Cancelar
+                    {{ $hayPendientes ? 'Cancelar' : 'Volver a mis entrevistas' }}
                 </a>
+                @if ($hayPendientes)
                 <button type="submit"
                         class="rounded-full bg-[#001A29] px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#001A29]/20 hover:bg-[#00131E] flex items-center gap-2 transition">
                     <i class="fas fa-check text-[#62E31D]"></i>
                     <span>Registrar calificación</span>
                 </button>
+                @endif
             </div>
         </section>
     </form>
 
     @push('scripts')
         <script>
-            // Puntaje en escala de 0 a 100 (RF-009) y concepto con el umbral de la convocatoria (RN-017)
-            // Un total y un concepto por bloque (en la grupal, uno por aprendiz)
+            // Puntaje en escala de 0 a 100 (RF-009). El apto se decide en la selección con el puntaje total (RN-017)
+            // Un total por bloque (en la grupal, uno por aprendiz)
             function sumarTotal() {
                 document.querySelectorAll('[data-bloque]').forEach(bloque => {
                     let total = 0, maximo = 0;
@@ -185,7 +183,6 @@
                     });
                     const escala = maximo > 0 ? Math.round(total * 10000 / maximo) / 100 : 0;
                     if (bloque.querySelector('[data-total]')) bloque.querySelector('[data-total]').innerHTML = `${escala} <span class="text-xs text-slate-400">/ 100</span>`;
-                    bloque.querySelector('[data-concepto]').textContent = escala >= {{ $umbral }} ? 'Apto' : 'No apto';
                 });
             }
 

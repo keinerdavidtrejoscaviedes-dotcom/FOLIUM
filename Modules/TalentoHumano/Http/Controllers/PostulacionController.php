@@ -403,7 +403,6 @@ class PostulacionController extends Controller
                 'evaluador' => $e->evaluador ?: 'Evaluador',
                 'rol' => ($e->tipo === 'psicologica' ? 'psicológica' : 'técnica') . ' ' . $e->modalidad,
                 'puntaje' => (float) $e->puntaje,
-                'concepto' => $e->concepto === 'apto' ? 'Apto' : 'No apto',
                 'comentarios' => $e->observaciones,
             ])->all(),
         ];

@@ -27,7 +27,7 @@
         @if ($convocatoria)
             <div class="rounded-2xl bg-white px-4 py-2 shadow-sm ring-1 ring-slate-200 text-xs">
                 <p class="font-bold text-slate-700">{{ $convocatoria->titulo }}</p>
-                <p class="text-slate-500">Umbral mínimo: <span class="font-extrabold text-[#001A29]">{{ (int)$convocatoria->umbral }} pts</span></p>
+                <p class="text-slate-500">Umbral mínimo (prueba psicotécnica + entrevista): <span class="font-extrabold text-[#001A29]">{{ (int)$convocatoria->umbral }} pts</span></p>
             </div>
         @endif
     </div>

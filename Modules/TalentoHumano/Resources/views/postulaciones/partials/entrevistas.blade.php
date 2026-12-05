@@ -19,8 +19,8 @@
                         {{ $eval['evaluador'] }}
                         <span class="text-xs font-normal text-slate-500">· {{ $eval['rol'] }}</span>
                     </p>
-                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $eval['concepto'] === 'Apto' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700' }}">
-                        {{ $eval['puntaje'] }} · {{ $eval['concepto'] }}
+                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-700">
+                        {{ $eval['puntaje'] }}
                     </span>
                 </div>
                 @if ($eval['comentarios'])

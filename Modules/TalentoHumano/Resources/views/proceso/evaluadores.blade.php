@@ -85,13 +85,27 @@
                         @csrf
                         <input type="hidden" name="tipo" value="tecnico">
                         <h2 class="font-bold text-[#001A29]">Agregar instructor técnico</h2>
-                        <select name="person_id" required aria-label="Instructor técnico" class="{{ $claseCampo }} mt-3">
-                            <option value="">Seleccione…</option>
-                            @foreach ($tecnicos as $instructor)
-                                <option value="{{ $instructor->id }}">{{ $instructor->nombre }}{{ $instructor->mismo_programa ? ' · programa de la fase' : '' }}</option>
-                            @endforeach
-                        </select>
-                        <button type="submit" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
+                        {{-- Lista extensa: se busca por nombre y solo se muestran unas pocas coincidencias --}}
+                        <div data-buscador-instructor>
+                            <input type="search" id="buscar-instructor" data-validar="libre" autocomplete="off" placeholder="Escriba nombre o apellido…" aria-label="Buscar instructor técnico" class="{{ $claseCampo }} mt-3">
+                            @if ($tecnicos->contains('mismo_programa', true))
+                                <label class="mt-2 flex items-center gap-2 text-xs text-slate-600">
+                                    <input type="checkbox" data-solo-programa> Solo del programa de la fase
+                                </label>
+                            @endif
+                            <ul class="mt-2 max-h-72 divide-y divide-slate-100 overflow-y-auto">
+                                @foreach ($tecnicos as $instructor)
+                                    <li hidden data-nombre="{{ $instructor->nombre }}" data-programa="{{ $instructor->mismo_programa ? '1' : '0' }}">
+                                        <label class="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
+                                            <input type="radio" name="person_id" value="{{ $instructor->id }}" class="mt-1">
+                                            <span>{{ $instructor->nombre }}@if ($instructor->mismo_programa)<span class="block text-xs text-slate-500">Programa de la fase</span>@endif</span>
+                                        </label>
+                                    </li>
+                                @endforeach
+                            </ul>
+                            <p data-aviso class="mt-2 text-xs text-slate-500" aria-live="polite">Escriba al menos 2 letras para buscar.</p>
+                        </div>
+                        <button type="submit" data-agregar disabled class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E] disabled:cursor-not-allowed disabled:opacity-50">
                             <i class="fas fa-plus" aria-hidden="true"></i> Agregar
                         </button>
                     </form>
@@ -119,4 +133,50 @@
             @endunless
         </div>
     @endif
+    @push('scripts')
+        <script>
+            document.querySelectorAll('[data-buscador-instructor]').forEach(function (caja) {
+                var MAXIMO = 8;
+                var buscar = caja.querySelector('input[type="search"]');
+                var soloPrograma = caja.querySelector('[data-solo-programa]');
+                var aviso = caja.querySelector('[data-aviso]');
+                var boton = caja.closest('form').querySelector('[data-agregar]');
+                // Sin mayúsculas ni tildes, para que "nustez" encuentre "ÑUSTEZ"
+                var normalizar = function (t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+                var filas = Array.from(caja.querySelectorAll('li')).map(function (li) {
+                    return { li: li, nombre: normalizar(li.dataset.nombre), radio: li.querySelector('input') };
+                });
+
+                function filtrar() {
+                    var texto = normalizar(buscar.value);
+                    var palabras = texto.split(/\s+/);
+                    var programa = soloPrograma ? soloPrograma.checked : false;
+                    var activo = texto.length >= 2 || programa;
+                    var total = 0;
+
+                    filas.forEach(function (f) {
+                        var coincide = activo
+                            && (!programa || f.li.dataset.programa === '1')
+                            && palabras.every(function (p) { return f.nombre.includes(p); });
+                        if (coincide) total++;
+                        f.li.hidden = !coincide || total > MAXIMO;
+                        // Lo que deja de verse no queda seleccionado
+                        if (f.li.hidden) f.radio.checked = false;
+                    });
+
+                    aviso.textContent = !activo ? 'Escriba al menos 2 letras para buscar.'
+                        : total === 0 ? 'No se encontraron instructores.'
+                        : total > MAXIMO ? 'Mostrando ' + MAXIMO + ' de ' + total + '. Escriba más para precisar.'
+                        : total + (total === 1 ? ' resultado.' : ' resultados.');
+                    boton.disabled = !filas.some(function (f) { return f.radio.checked; });
+                }
+
+                buscar.addEventListener('input', filtrar);
+                buscar.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+                if (soloPrograma) soloPrograma.addEventListener('change', filtrar);
+                caja.addEventListener('change', function (e) { if (e.target.type === 'radio') boton.disabled = false; });
+                filtrar();
+            });
+        </script>
+    @endpush
 </x-talentohumano::layouts.master>

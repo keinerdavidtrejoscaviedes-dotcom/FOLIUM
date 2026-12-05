@@ -265,7 +265,6 @@ No quedaste seleccionado en ninguna de tus tres opciones de la convocatoria, "
             'prueba' => DB::table('th_aplicaciones_prueba')->where('postulacion_id', $postulacion->id)->first(['estado', 'puntaje']),
             'entrevistas' => $calificaciones->groupBy('tipo')->map(fn ($c) => [
                 'puntaje' => round($c->avg('puntaje'), 1),
-                'concepto' => $c->every(fn ($x) => $x->concepto === 'apto') ? 'Apto' : ($c->contains('concepto', 'apto') ? 'Dividido' : 'No apto'),
                 'observacion' => $c->pluck('observaciones')->filter()->first(),
             ]),
             'opciones' => $postulacion->opciones()->with('convocatoriaCargo.cargoActivado.cargo')->get(),

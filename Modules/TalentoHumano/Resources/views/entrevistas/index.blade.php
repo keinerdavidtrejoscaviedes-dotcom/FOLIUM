@@ -153,7 +153,7 @@
                 @foreach ($terminadas as $calificacion)
                     <li class="flex flex-wrap justify-between gap-2 py-2">
                         <span>Entrevista {{ $calificacion->entrevista?->tipo === 'psicologica' ? 'psicológica' : 'técnica' }} del {{ $calificacion->entrevista?->fecha_hora?->format('d/m/Y') }}</span>
-                        <span class="font-semibold text-[#001A29]">{{ (float) $calificacion->puntaje }} / 100 · {{ $calificacion->concepto === 'apto' ? 'Apto' : 'No apto' }}</span>
+                        <span class="font-semibold text-[#001A29]">{{ (float) $calificacion->puntaje }} / 100</span>
                     </li>
                 @endforeach
             </ul>
