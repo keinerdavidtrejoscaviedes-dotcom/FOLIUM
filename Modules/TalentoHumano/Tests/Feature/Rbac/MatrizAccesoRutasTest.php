@@ -86,6 +86,9 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
             ['DELETE', 'talento-humano/lider/catalogo/{cargo}', self::ADMINS],
             ['PUT', 'talento-humano/lider/catalogo/{cargo}/inventario', self::ADMINS],
             ['GET', 'talento-humano/lider/catalogo/{cargo}', self::SUB_LIDER],
+            ['GET', 'talento-humano/lider/parametros', self::SUB_LIDER],
+            ['PATCH', 'talento-humano/lider/parametros/niveles/{clave}', self::ADMINS],
+            ['PATCH', 'talento-humano/lider/parametros/areas/{area}', self::ADMINS],
             ['GET', 'talento-humano/lider/designaciones', self::SUB_LIDER],
             ['POST', 'talento-humano/lider/designaciones', self::ADMINS],
             ['POST', 'talento-humano/lider/designaciones/{designacion}/reasignar', self::ADMINS],
@@ -290,6 +293,8 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
                 'destinatarios' => json_encode(['qa@folium.test']), 'asunto' => 'QA', 'cuerpo' => 'QA', 'error' => 'QA', 'intentos' => 3,
                 'created_at' => now(), 'updated_at' => now(),
             ]),
+            'clave' => 'Equipo',
+            'area' => DB::table('th_areas')->orderBy('id')->value('id'),
             'x' => 999999,
         ];
     }

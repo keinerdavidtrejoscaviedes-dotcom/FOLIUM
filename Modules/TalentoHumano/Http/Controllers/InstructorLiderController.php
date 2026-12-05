@@ -40,6 +40,11 @@ class InstructorLiderController extends Controller
             'texto' => 'Las funciones de los instructores en el proceso.',
             'items' => ['Designar al Líder de la estrategia, a los Instructores de Talento Humano y a los instructores técnicos.', 'Retirar o reasignar designaciones conservando el historial.'],
         ],
+        'parametros' => [
+            'titulo' => 'Niveles y áreas', 'icono' => 'fa-sliders', 'hu' => 'HU-003', 'ruta' => 'talentohumano.lider.parametros.index',
+            'texto' => 'Los niveles jerárquicos y las áreas funcionales que se ofrecen al crear cargos.',
+            'items' => ['Consultar los niveles y las áreas con los cargos que tiene cada uno.', 'Activar o desactivar un nivel o un área sin perder los cargos que ya lo usan.'],
+        ],
         'plantillas' => [
             'titulo' => 'Plantillas de acta', 'icono' => 'fa-file-signature', 'hu' => 'HU-007, HU-008', 'ruta' => 'talentohumano.lider.plantillas.index',
             'texto' => 'Las actas de recibimiento del cargo por área.',

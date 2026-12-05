@@ -62,7 +62,7 @@
                     <label for="nivel" class="{{ $etiqueta }}">Nivel jerárquico {!! $obligatorio !!}</label>
                     <select id="nivel" name="nivel" data-obligatorio class="{{ $campo }} {{ $borde('nivel') }}">
                         <option value="">Selecciona…</option>
-                        @foreach (Cargo::NIVELES as $valor => $texto)
+                        @foreach ($niveles as $valor => $texto)
                             <option value="{{ $valor }}" @selected(old('nivel', $cargo->nivel) === $valor)>{{ $texto }}</option>
                         @endforeach
                     </select>

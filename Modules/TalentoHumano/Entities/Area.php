@@ -14,7 +14,17 @@ class Area extends Model
 
     protected $table = 'th_areas';
 
-    protected $fillable = ['nombre', 'descripcion'];
+    protected $fillable = ['nombre', 'descripcion', 'activa'];
+
+    protected $casts = ['activa' => 'boolean'];
+
+    /**
+     * Áreas que se ofrecen al crear cargos o plantillas; opcionalmente se conserva la que ya tiene el registro que se edita.
+     */
+    public function scopeDisponibles($query, ?int $conservar = null)
+    {
+        return $query->where(fn ($q) => $q->where('activa', true)->when($conservar, fn ($q2) => $q2->orWhere('id', $conservar)));
+    }
 
     public function cargos()
     {
