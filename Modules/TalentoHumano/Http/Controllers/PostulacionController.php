@@ -348,7 +348,7 @@ class PostulacionController extends Controller
 
         return [
             'fichas' => Course::whereIn('id', Postulacion::pluck('course_id')->unique())->with('program')->get(),
-            'cargos' => Cargo::whereIn('id', $cargosConvocatoria)->orderBy('nombre')->get(),
+            'cargos' => Cargo::whereIn('id', $cargosConvocatoria)->with('area:id,nombre')->orderBy('nombre')->get(),
         ];
     }
 

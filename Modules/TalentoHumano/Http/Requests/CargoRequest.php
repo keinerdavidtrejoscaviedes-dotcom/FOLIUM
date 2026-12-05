@@ -33,8 +33,8 @@ class CargoRequest extends FormRequest
 
         return [
             'nombre' => ['required', 'string', 'max:150', 'not_regex:/\d/', 'regex:/\pL/u', Rule::unique('th_cargos', 'nombre')->ignore($cargo?->id)],
-            'nivel' => ['required', Rule::in(array_keys(Cargo::NIVELES))],
-            'area_id' => ['required', Rule::exists('th_areas', 'id')->whereNull('deleted_at')],
+            'nivel' => ['required', Rule::in(array_keys(Cargo::nivelesDisponibles($cargo?->nivel)))],
+            'area_id' => ['required', Rule::exists('th_areas', 'id')->whereNull('deleted_at')->where(fn ($q) => $q->where('activa', true)->when($cargo?->area_id, fn ($q2) => $q2->orWhere('id', $cargo->area_id)))],
             'jefe_tipo' => [Rule::requiredIf(!$esGerente), 'nullable', Rule::in(['cargo', 'alta_direccion'])],
             'cargo_superior_id' => [Rule::requiredIf(!$esGerente && $this->input('jefe_tipo') === 'cargo'), 'nullable',
                 Rule::exists('th_cargos', 'id')->whereNull('deleted_at'), Rule::notIn([$cargo?->id])],
@@ -79,6 +79,8 @@ class CargoRequest extends FormRequest
     {
         return [
             'required' => 'Este campo es obligatorio',
+            'nivel.in' => 'El nivel seleccionado no está disponible',
+            'area_id.exists' => 'El área seleccionada no está disponible',
             'nombre.unique' => 'Ya existe un cargo con ese nombre en el catálogo',
             'nombre.not_regex' => 'El nombre del cargo no puede contener números',
             'nombre.regex' => 'El nombre del cargo debe contener letras',

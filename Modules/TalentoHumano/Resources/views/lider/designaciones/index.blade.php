@@ -236,10 +236,10 @@
                                             <span class="mt-1 block text-xs font-semibold text-amber-700"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Ya está asignada a {{ $nombre($liderActual->persona) }}. Retírela o reasígnela para cambiar de Líder.</span>
                                         @endif
                                         @if ($tipo === 'instructor_tecnico')
-                                            <select name="program_id" aria-label="Programa de formación" class="mt-2 {{ $campo }} {{ $error('designar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
+                                            <select name="program_id" aria-label="Programa de formación" data-filtros="red:Red de conocimiento,modalidad:Modalidad" class="mt-2 {{ $campo }} {{ $error('designar', 'program_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
                                                 <option value="">Programa de formación…</option>
                                                 @foreach ($programas as $programa)
-                                                    <option value="{{ $programa->id }}" @selected((string) old('program_id') === (string) $programa->id)>{{ $programa->name }} · SOFIA {{ $programa->sofia_code }}</option>
+                                                    <option value="{{ $programa->id }}" data-f-red="{{ $programa->knowledge_network?->name }}" data-f-modalidad="{{ $programa->modality }}" @selected((string) old('program_id') === (string) $programa->id)>{{ $programa->name }} · SOFIA {{ $programa->sofia_code }}</option>
                                                 @endforeach
                                             </select>
                                             @if ($error('designar', 'program_id')) <span class="mt-1 block text-xs font-semibold text-red-600">{{ $error('designar', 'program_id') }}</span> @endif

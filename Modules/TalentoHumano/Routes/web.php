@@ -8,6 +8,7 @@ use Modules\TalentoHumano\Http\Controllers\AprendizController;
 use Modules\TalentoHumano\Http\Controllers\AprobacionesController;
 use Modules\TalentoHumano\Http\Controllers\AsignacionesController;
 use Modules\TalentoHumano\Http\Controllers\AuditoriaController;
+use Modules\TalentoHumano\Http\Controllers\ParametrosCatalogoController;
 use Modules\TalentoHumano\Http\Controllers\CalculoSeleccionController;
 use Modules\TalentoHumano\Http\Controllers\CatalogoCargoController;
 use Modules\TalentoHumano\Http\Controllers\CatalogoCargosController;
@@ -74,6 +75,15 @@ Route::prefix('talento-humano')
                         Route::put('{cargo}/inventario', 'guardarInventario')->whereNumber('cargo')->name('inventario');
                     });
                     Route::get('{cargo}', 'show')->whereNumber('cargo')->name('show');
+                });
+
+                // Niveles y áreas del catálogo de cargos: lo consultan ambos; solo el Administrador los activa o desactiva
+                Route::prefix('parametros')->name('parametros.')->controller(ParametrosCatalogoController::class)->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::middleware(AdministradorTH::class)->group(function () {
+                        Route::patch('niveles/{clave}', 'nivel')->name('nivel');
+                        Route::patch('areas/{area}', 'area')->whereNumber('area')->name('area');
+                    });
                 });
 
                 // Designaciones de instructores: solo el Administrador las modifica (HU-009, HU-010)

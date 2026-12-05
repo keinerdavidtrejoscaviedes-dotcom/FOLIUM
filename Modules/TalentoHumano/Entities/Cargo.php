@@ -59,6 +59,16 @@ class Cargo extends Model
     }
 
     /**
+     * Niveles que se ofrecen al crear o editar un cargo: los activos y, al editar, el que el cargo ya tiene.
+     */
+    public static function nivelesDisponibles(?string $conservar = null): array
+    {
+        $inactivos = NivelCargo::where('activo', false)->pluck('clave')->all();
+
+        return array_filter(self::NIVELES, fn ($texto, $clave) => !in_array($clave, $inactivos, true) || $clave === $conservar, ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
      * Posición del nivel en la jerarquía: 0 es el más alto (Gerente).
      */
     public static function rango(string $nivel): int

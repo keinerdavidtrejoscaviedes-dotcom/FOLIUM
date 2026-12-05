@@ -27,8 +27,8 @@ class PlantillasActaController extends Controller
             'vigentes' => $vigentes,
             'actasPorArea' => $actas,
             'totalActas' => $actas->sum(),
-            'areasSinPlantilla' => Area::whereNotIn('id', $vigentes->pluck('area_id')->filter())->orderBy('nombre')->pluck('nombre'),
-            'totalAreas' => Area::count(),
+            'areasSinPlantilla' => Area::disponibles()->whereNotIn('id', $vigentes->pluck('area_id')->filter())->orderBy('nombre')->pluck('nombre'),
+            'totalAreas' => Area::disponibles()->count(),
             'hayGeneral' => $vigentes->contains(fn ($p) => !$p->area_id),
         ]);
     }
@@ -40,7 +40,7 @@ class PlantillasActaController extends Controller
         return view('talentohumano::lider.plantillas.form', [
             'plantilla' => $plantilla,
             'areaInicial' => $request->query('area', ''),
-            'areas' => Area::orderBy('nombre')->pluck('nombre', 'id'),
+            'areas' => Area::disponibles()->orderBy('nombre')->pluck('nombre', 'id'),
             'actas' => 0,
             'siguienteVersion' => null,
         ]);
@@ -84,7 +84,7 @@ class PlantillasActaController extends Controller
         return view('talentohumano::lider.plantillas.form', [
             'plantilla' => $plantilla,
             'areaInicial' => $plantilla->area_id ?? 'general',
-            'areas' => Area::orderBy('nombre')->pluck('nombre', 'id'),
+            'areas' => Area::disponibles($plantilla->area_id)->orderBy('nombre')->pluck('nombre', 'id'),
             'actas' => $actas,
             'siguienteVersion' => $actas ? PlantillaActa::deLaMismaArea($plantilla->area_id)->withTrashed()->max('version') + 1 : null,
         ]);

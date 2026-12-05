@@ -95,11 +95,11 @@
 
             {{-- Filtro Cargo --}}
             <div class="lg:col-span-3">
-                <select name="cargo_id" onchange="this.form.submit()"
+                <select name="cargo_id" data-filtros="area:Área,nivel:Nivel" onchange="this.form.submit()"
                         class="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2 px-3 text-xs text-slate-700 focus:border-[#001A29] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40">
                     <option value="">Todos los cargos postulados</option>
                     @foreach ($cargos as $c)
-                        <option value="{{ $c->id }}" {{ request('cargo_id') == $c->id ? 'selected' : '' }}>
+                        <option value="{{ $c->id }}" data-f-area="{{ $c->area?->nombre }}" data-f-nivel="{{ \Modules\TalentoHumano\Entities\Cargo::NIVELES[$c->nivel] ?? $c->nivel }}" {{ request('cargo_id') == $c->id ? 'selected' : '' }}>
                             {{ $c->nombre }}
                         </option>
                     @endforeach

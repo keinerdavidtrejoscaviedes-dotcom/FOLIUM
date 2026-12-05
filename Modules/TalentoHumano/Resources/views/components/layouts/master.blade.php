@@ -83,5 +83,6 @@
 
     @stack('scripts')
     <x-talentohumano::validacion-formularios />
+    <x-talentohumano::selector-filtrable />
 </body>
 </html>

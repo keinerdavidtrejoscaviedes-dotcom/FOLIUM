@@ -49,6 +49,7 @@ class DescripcionAuditoria
     /** Acciones que se registran sobre un cargo pero pertenecen a otra sección. */
     public const EVENTOS_DE_SECCION = [
         'activacion' => ['cargo_activado', 'cargo_desactivado', 'cupos_actualizados'],
+        'catalogo' => ['nivel_activado', 'nivel_desactivado', 'area_funcional_activada', 'area_funcional_desactivada'],
     ];
 
     private const ETIQUETAS = [
@@ -132,6 +133,10 @@ class DescripcionAuditoria
             'satisfaccion_registrada' => "Diligenció el Formulario de Satisfacción del empalme del cargo «{$nuevo('cargo')}»",
             'designacion_modificada' => "Modificó la designación {$nuevo('designacion')} de {$nuevo('instructor')}",
             'inventario_cargo_guardado' => "Registró el inventario actual del cargo «{$nombre()}» ({$nuevo('items')} implementos)",
+            'nivel_activado' => "Activó el nivel «{$nuevo('nombre')}» del catálogo de cargos",
+            'nivel_desactivado' => "Desactivó el nivel «{$nuevo('nombre')}» del catálogo de cargos",
+            'area_funcional_activada' => "Activó el área funcional «{$nuevo('nombre')}»",
+            'area_funcional_desactivada' => "Desactivó el área funcional «{$nuevo('nombre')}»",
             'acceso_denegado' => 'Intentó una acción sin permiso',
             default => Str::ucfirst(str_replace('_', ' ', $registro->event)),
         };
