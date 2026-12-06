@@ -5,7 +5,10 @@
     $chip = ['lider_estrategia' => 'bg-[#001A29] text-white', 'instructor_th' => 'bg-emerald-100 text-emerald-800', 'instructor_tecnico' => 'bg-slate-100 text-slate-600'];
     $nombre = fn ($persona) => trim($persona->first_name . ' ' . $persona->first_last_name . ' ' . $persona->second_last_name);
     $iniciales = fn (string $texto) => collect(explode(' ', $texto))->take(2)->map(fn ($p) => mb_substr($p, 0, 1))->implode('');
-    $opcionInstructor = fn ($i) => $i->nombre . ' · CC ' . number_format((float) $i->documento, 0, ',', '.');
+    // Funciones vigentes de cada instructor, para avisarlas en la lista antes de elegirlo
+    $funcionesVigentes = $vigentes->groupBy('person_id')->map(fn ($filas) => $filas->map(fn ($d) => $d->nombreTipo())->unique()->implode(', '));
+    $opcionInstructor = fn ($i) => $i->nombre . ' · CC ' . $i->documento . ($i->correo ? ' · ' . $i->correo : '')
+        . (isset($funcionesVigentes[$i->id]) ? ' — ya es: ' . $funcionesVigentes[$i->id] : '');
     $sinLider = !$vigentes->contains('tipo', 'lider_estrategia');
     $pestanas = ['vigentes' => ['Vigentes', $vigentes->count()], 'historial' => ['Historial', $historial->count()], 'psicologos' => ['Psicólogos', $psicologos->count()]];
     $error = fn (string $bolsa, string $campo) => $errors->getBag($bolsa)->first($campo);
@@ -207,15 +210,14 @@
                 <div class="mt-5 space-y-4">
                     <div>
                         <label for="instructor" class="mb-1 block text-sm font-semibold text-slate-700">Instructor <span class="text-red-500">*</span></label>
-                        <div class="relative">
-                            <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400" aria-hidden="true"></i>
-                            <input id="instructor" list="lista-instructores" data-persona="#designar-persona" autocomplete="off" placeholder="Busca por nombre o documento…"
-                                   value="{{ ($i = $instructores->firstWhere('id', (int) old('person_id'))) && $errors->designar->any() ? $opcionInstructor($i) : '' }}"
-                                   class="{{ $campo }} pl-8 {{ $error('designar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
-                            <input type="hidden" name="person_id" id="designar-persona" value="{{ $errors->designar->any() ? old('person_id') : '' }}">
-                        </div>
+                        <select id="instructor" name="person_id" class="{{ $campo }} {{ $error('designar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
+                            <option value="">Busca por nombre, documento o correo…</option>
+                            @foreach ($instructores as $instructor)
+                                <option value="{{ $instructor->id }}" @selected($errors->designar->any() && (int) old('person_id') === $instructor->id)>{{ $opcionInstructor($instructor) }}</option>
+                            @endforeach
+                        </select>
                         @if ($error('designar', 'person_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('designar', 'person_id') }}</p>
-                        @else <p class="mt-1 text-xs text-slate-500">{{ $instructores->count() }} instructores disponibles. Los psicólogos no aparecen en esta lista.</p> @endif
+                        @else <p class="mt-1 text-xs text-slate-500">{{ $instructores->count() }} instructores disponibles. Si ya tiene funciones vigentes, se indican junto a su nombre. Los psicólogos no aparecen en esta lista.</p> @endif
                     </div>
 
                     <fieldset>
@@ -324,10 +326,12 @@
                 <div class="mt-4 space-y-4">
                     <div>
                         <label for="reasignar-instructor" class="mb-1 block text-sm font-semibold text-slate-700">Nuevo instructor</label>
-                        <input id="reasignar-instructor" list="lista-instructores" data-persona="#reasignar-persona" autocomplete="off" placeholder="Déjelo vacío para mantener al mismo instructor"
-                               value="{{ ($i = $instructores->firstWhere('id', (int) old('person_id'))) && $errors->reasignar->any() ? $opcionInstructor($i) : '' }}"
-                               class="{{ $campo }} {{ $error('reasignar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
-                        <input type="hidden" name="person_id" id="reasignar-persona" value="{{ $errors->reasignar->any() ? old('person_id') : '' }}">
+                        <select id="reasignar-instructor" name="person_id" class="{{ $campo }} {{ $error('reasignar', 'person_id') ? 'border-red-400' : 'border-slate-200 focus:border-[#001A29]' }}">
+                            <option value="">Mantener al mismo instructor</option>
+                            @foreach ($instructores as $instructor)
+                                <option value="{{ $instructor->id }}" @selected($errors->reasignar->any() && (int) old('person_id') === $instructor->id)>{{ $opcionInstructor($instructor) }}</option>
+                            @endforeach
+                        </select>
                         @if ($error('reasignar', 'person_id')) <p class="mt-1 text-xs font-semibold text-red-600">{{ $error('reasignar', 'person_id') }}</p> @endif
                     </div>
                     <div>
@@ -404,17 +408,9 @@
             </dialog>
         @endif
 
-        <datalist id="lista-instructores">
-            @foreach ($instructores as $instructor)
-                <option value="{{ $opcionInstructor($instructor) }}" data-id="{{ $instructor->id }}"></option>
-            @endforeach
-        </datalist>
-
         @push('scripts')
             <script>
                 (() => {
-                    const opciones = new Map([...document.querySelectorAll('#lista-instructores option')].map((o) => [o.value, o.dataset.id]));
-
                     // Reasignar: el programa solo aplica al instructor técnico y el Líder no se ofrece si ya hay uno vigente
                     const reasignar = document.getElementById('modal-reasignar');
                     if (reasignar) {
@@ -450,12 +446,6 @@
                         if (!boton) return;
                         const vinculados = (boton.dataset.cargos || '').split(',').filter(Boolean);
                         document.querySelectorAll('#modal-modificar input[name="cargos[]"]').forEach((c) => { c.checked = vinculados.includes(c.value); });
-                    });
-
-                    // El texto elegido en la lista se convierte en el id de la persona
-                    document.querySelectorAll('input[data-persona]').forEach((entrada) => {
-                        const oculto = document.querySelector(entrada.dataset.persona);
-                        entrada.addEventListener('input', () => { oculto.value = opciones.get(entrada.value) || ''; });
                     });
                 })();
             </script>

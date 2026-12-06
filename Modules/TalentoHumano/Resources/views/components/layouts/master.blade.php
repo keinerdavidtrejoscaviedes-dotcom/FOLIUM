@@ -2,6 +2,8 @@
 @php
     // El Gestor, el Psicólogo y el Instructor ven el menú lateral del dashboard en todas las páginas de sus secciones, no solo en su panel
     $conMenu = !$fullWidth && auth()->check() && \Modules\TalentoHumano\Support\AccesoTH::usaMenuLateral(auth()->user());
+    // El Administrador y el Líder de la estrategia conservan el menú del submódulo Líder en las pantallas del proceso que ejercen
+    $conMenuLider = !$fullWidth && !$conMenu && auth()->check() && \Modules\TalentoHumano\Support\AccesoTH::veSubmoduloLider(auth()->user());
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -71,8 +73,15 @@
         </div>
     </header>
 
-    <main @class(['mx-auto max-w-6xl px-4 py-8' => !$fullWidth && !$conMenu])>
-        @if ($conMenu)
+    <main @class(['mx-auto max-w-6xl px-4 py-8' => !$fullWidth && !$conMenu && !$conMenuLider])>
+        @if ($conMenuLider)
+            <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8 lg:py-8">
+                <x-talentohumano::menu-lider activo="" />
+                <section class="min-w-0">
+                    {{ $slot }}
+                </section>
+            </div>
+        @elseif ($conMenu)
             <x-talentohumano::menu-lateral>
                 {{ $slot }}
             </x-talentohumano::menu-lateral>

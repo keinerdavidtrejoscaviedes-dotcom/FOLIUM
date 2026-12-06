@@ -138,7 +138,9 @@ class AsignacionesController extends Controller
     public function store(Request $request)
     {
         $fase = Fase::actual();
-        abort_unless($fase, 409, 'No hay una fase en curso');
+        if (!$fase) {
+            return redirect()->route('talentohumano.lider.asignaciones.create')->with('error', 'No hay una fase vigente. Registre la fase antes de crear asignaciones.');
+        }
 
         $datos = $request->validate([
             'documento' => ['required', 'regex:/^\d{5,15}$/'],
@@ -190,7 +192,9 @@ class AsignacionesController extends Controller
     public function validarCarga(Request $request)
     {
         $fase = Fase::actual();
-        abort_unless($fase, 409, 'No hay una fase en curso');
+        if (!$fase) {
+            return redirect()->route('talentohumano.lider.asignaciones.carga-masiva')->with('error', 'No hay una fase vigente. Registre la fase antes de cargar asignaciones.');
+        }
         $request->validate(['archivo' => ['required', 'file', 'max:5120']], ['archivo.required' => 'Seleccione el archivo diligenciado', 'archivo.max' => 'El archivo no puede pesar más de 5 MB']);
 
         $archivo = $request->file('archivo');

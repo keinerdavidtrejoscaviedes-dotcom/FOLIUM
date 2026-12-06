@@ -59,18 +59,19 @@
                 <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.inventario') }}" class="mt-4">
                     @csrf
                     <div class="overflow-x-auto">
-                        <table class="w-full min-w-[640px] text-left text-sm">
-                            <thead class="text-xs uppercase tracking-wider text-slate-500"><tr><th class="py-2 pr-2">Implemento</th><th class="w-24 px-2 py-2">Cantidad</th><th class="w-36 px-2 py-2">Estado</th><th class="px-2 py-2">Observación</th><th class="w-10"><span class="sr-only">Quitar</span></th></tr></thead>
-                            <tbody id="filas-inventario">
+                        <table class="block w-full text-left text-sm sm:table">
+                            <thead class="hidden text-xs uppercase tracking-wider text-slate-500 sm:table-header-group"><tr><th class="py-2 pr-2">Implemento</th><th class="w-24 px-2 py-2">Cantidad</th><th class="w-36 px-2 py-2">Estado</th><th class="px-2 py-2">Observación</th><th class="w-10"><span class="sr-only">Quitar</span></th></tr></thead>
+                            <tbody id="filas-inventario" class="block sm:table-row-group">
                                 @php
                                     $filas = $empalme->inventarios->map(fn ($i) => ['item' => $i->item, 'cantidad' => $i->cantidad, 'estado' => $i->estado, 'observacion' => $i->novedad, 'falta_cantidad' => false, 'falta_estado' => false])
                                         ->merge(collect(session('itemsInvalidos', []))->map(fn ($i) => $i + ['observacion' => '']));
                                 @endphp
                                 @foreach ($filas->isEmpty() ? collect([['item' => '', 'cantidad' => '', 'estado' => '', 'observacion' => '', 'falta_cantidad' => false, 'falta_estado' => false]]) : $filas as $n => $fila)
-                                    <tr class="border-t border-slate-100" data-fila>
-                                        <td class="py-2 pr-2"><input name="items[{{ $n }}][item]" value="{{ $fila['item'] }}" maxlength="255" aria-label="Implemento" class="{{ $campo }}"></td>
-                                        <td class="px-2 py-2"><input name="items[{{ $n }}][cantidad]" value="{{ $fila['cantidad'] }}" type="number" min="1" inputmode="numeric" aria-label="Cantidad" class="{{ $campo }} {{ $fila['falta_cantidad'] ? 'border-red-400 ring-1 ring-red-200' : '' }}"></td>
-                                        <td class="px-2 py-2">
+                                    <tr class="mb-3 grid grid-cols-2 gap-x-2 gap-y-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:mb-0 sm:table-row sm:rounded-none sm:border-0 sm:border-t sm:border-slate-100 sm:bg-transparent sm:p-0" data-fila>
+                                        <td class="col-span-2 block sm:table-cell py-0 sm:py-2 pr-0 sm:pr-2"><span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:hidden">Implemento</span><input name="items[{{ $n }}][item]" value="{{ $fila['item'] }}" maxlength="255" aria-label="Implemento" class="{{ $campo }}"></td>
+                                        <td class="block sm:table-cell px-0 sm:px-2 py-0 sm:py-2"><span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:hidden">Cantidad</span><input name="items[{{ $n }}][cantidad]" value="{{ $fila['cantidad'] }}" type="number" min="1" inputmode="numeric" aria-label="Cantidad" class="{{ $campo }} {{ $fila['falta_cantidad'] ? 'border-red-400 ring-1 ring-red-200' : '' }}"></td>
+                                        <td class="block sm:table-cell px-0 sm:px-2 py-0 sm:py-2">
+                                            <span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:hidden">Estado</span>
                                             <select name="items[{{ $n }}][estado]" aria-label="Estado" class="{{ $campo }} {{ $fila['falta_estado'] ? 'border-red-400 ring-1 ring-red-200' : '' }}">
                                                 <option value="">—</option>
                                                 @foreach (collect($estados)->push($fila['estado'])->filter()->unique() as $estado)
@@ -78,8 +79,8 @@
                                                 @endforeach
                                             </select>
                                         </td>
-                                        <td class="px-2 py-2"><input name="items[{{ $n }}][observacion]" value="{{ $fila['observacion'] }}" maxlength="500" aria-label="Observación" class="{{ $campo }}"></td>
-                                        <td class="py-2 text-right"><button type="button" data-quitar class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="Quitar implemento"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+                                        <td class="col-span-2 block sm:table-cell px-0 sm:px-2 py-0 sm:py-2"><span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:hidden">Observación</span><input name="items[{{ $n }}][observacion]" value="{{ $fila['observacion'] }}" maxlength="500" aria-label="Observación" class="{{ $campo }}"></td>
+                                        <td class="col-span-2 block py-0 text-right sm:table-cell sm:py-2"><button type="button" data-quitar class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="Quitar implemento"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -215,6 +216,13 @@
                         let indice = cuerpo.querySelectorAll('[data-fila]').length;
                         document.getElementById('agregar-fila').addEventListener('click', () => {
                             const fila = cuerpo.querySelector('[data-fila]').cloneNode(true);
+                            // El clon trae el botón del selector con buscador ya creado: se quita para que se cree uno solo
+                            fila.querySelectorAll('.th-sf-btn').forEach((boton) => boton.remove());
+                            fila.querySelectorAll('select').forEach((lista) => {
+                                lista.classList.remove('th-sf-nativo');
+                                lista.removeAttribute('aria-hidden');
+                                lista.removeAttribute('tabindex');
+                            });
                             fila.querySelectorAll('input, select').forEach((campo) => {
                                 campo.name = campo.name.replace(/items\[\d+\]/, `items[${indice}]`);
                                 campo.value = '';

@@ -219,7 +219,7 @@
     {{-- Paginación --}}
     @if ($cargos->hasPages())
         <div class="mt-6">
-            {{ $cargos->links() }}
+            {{ $cargos->links('talentohumano::paginacion') }}
         </div>
     @endif
 </x-talentohumano::layouts.master>

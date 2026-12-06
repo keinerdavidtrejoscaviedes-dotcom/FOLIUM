@@ -37,6 +37,18 @@ class Fase extends Model
         return 'Fase ' . $this->numero;
     }
 
+    /** Estado de la fase con el nombre que se muestra al usuario. */
+    public function etiquetaEstado(): string
+    {
+        return ['planeacion' => 'Planeación', 'seleccion' => 'Selección', 'empalme' => 'Empalme', 'en_curso' => 'En curso', 'cerrada' => 'Cerrada'][$this->estado] ?? ucfirst((string) $this->estado);
+    }
+
+    /** Fechas de la fase para mostrarlas junto al nombre: «01/09/2027 – 15/12/2027». */
+    public function periodo(): string
+    {
+        return $this->fecha_inicio ? $this->fecha_inicio->format('d/m/Y') . ($this->fecha_fin ? ' – ' . $this->fecha_fin->format('d/m/Y') : '') : 'sin fechas';
+    }
+
     public function faseFichas()
     {
         return $this->hasMany(FaseFicha::class, 'fase_id');

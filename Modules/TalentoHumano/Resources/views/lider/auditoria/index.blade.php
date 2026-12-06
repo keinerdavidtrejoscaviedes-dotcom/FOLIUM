@@ -106,13 +106,11 @@
                     </tbody>
                 </table>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-500">
-                <span>{{ $registros->firstItem() }}–{{ $registros->lastItem() }} de {{ $registros->total() }} registros</span>
+            <div class="border-t border-slate-100 px-4 py-3">
                 @if ($registros->hasPages())
-                    <div class="flex gap-1">
-                        <a href="{{ $registros->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $registros->onFirstPage(), 'text-[#001A29] hover:bg-[#E9F5E1]' => !$registros->onFirstPage()])><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior</a>
-                        <a href="{{ $registros->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$registros->hasMorePages(), 'text-[#001A29] hover:bg-[#E9F5E1]' => $registros->hasMorePages()])>Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>
-                    </div>
+                    {{ $registros->links('talentohumano::paginacion', ['etiqueta' => 'registros']) }}
+                @else
+                    <p class="text-sm text-slate-500">{{ $registros->firstItem() }}–{{ $registros->lastItem() }} de {{ $registros->total() }} registros</p>
                 @endif
             </div>
         @endif

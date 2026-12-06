@@ -25,6 +25,11 @@ class InstructorLiderController extends Controller
             'texto' => 'Consulta del proceso en modo de solo lectura, sin intervenir en su contenido.',
             'items' => ['Convocatoria y cronograma de la fase.', 'Acta de seleccionados.', 'Seguimiento de empalmes y actas de recibimiento.', 'Historial de fases anteriores.'],
         ],
+        'fases' => [
+            'titulo' => 'Fases', 'icono' => 'fa-flag', 'hu' => 'HU-011', 'ruta' => 'talentohumano.fases.index', 'solo_admin' => true,
+            'texto' => 'Las fases de SENA Empresa, con su número y sus fechas.',
+            'items' => ['Registrar una fase con su número y sus fechas de inicio y fin.', 'Modificar o eliminar una fase sin cruzar fechas con otra.'],
+        ],
         'asignaciones' => [
             'titulo' => 'Asignaciones', 'icono' => 'fa-id-card-clip', 'hu' => 'HU-012, HU-013, HU-016', 'ruta' => 'talentohumano.lider.asignaciones.index',
             'texto' => 'Quién ocupa cada cargo, con su estado y su origen.',

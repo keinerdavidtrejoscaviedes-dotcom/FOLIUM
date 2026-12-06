@@ -2,8 +2,13 @@
 @php
     $claseCampo = 'mt-1 w-full rounded-xl border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-[#001A29]';
 @endphp
-<x-talentohumano::layouts.master title="Fases">
-    <x-talentohumano::encabezado titulo="Fases de SENA Empresa" :volver="route('talentohumano.panel')" hu="RF-018 · RF-001 · RF-003"
+@php
+    // El Administrador ve esta pantalla dentro de su submódulo (con su menú); el Gestor, en su panel
+    $esAdministrador = \Modules\TalentoHumano\Support\AccesoTH::esAdministrador(auth()->user());
+    $diseno = $esAdministrador ? 'talentohumano::layouts.lider' : 'talentohumano::layouts.master';
+@endphp
+<x-dynamic-component :component="$diseno" title="Fases" activo="fases">
+    <x-talentohumano::encabezado titulo="Fases de SENA Empresa" :volver="$esAdministrador ? null : route('talentohumano.panel')" hu="RF-018 · RF-001 · RF-003"
         subtitulo="Prepare la siguiente fase: seleccione las fichas que ingresan, active los cargos y elabore el cronograma del proceso de selección." />
 
     {{-- Errores del registro; los de cada fase se muestran en su formulario de edición --}}
@@ -18,7 +23,7 @@
         </div>
     @endif
 
-    <div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <div class="grid gap-6 {{ $esAdministrador ? '' : 'lg:grid-cols-[1fr_20rem]' }}">
         <div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -137,4 +142,4 @@
         </form>
         @endif
     </div>
-</x-talentohumano::layouts.master>
+</x-dynamic-component>

@@ -128,14 +128,8 @@
                 </table>
             </div>
             @if ($cargos->hasPages())
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-500">
-                    <span>{{ $cargos->firstItem() }}–{{ $cargos->lastItem() }} de {{ $cargos->total() }} cargos</span>
-                    <div class="flex gap-1">
-                        <a href="{{ $cargos->previousPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => $cargos->onFirstPage(), 'text-[#001A29] hover:bg-[#E9F5E1]' => !$cargos->onFirstPage()])>
-                            <i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior</a>
-                        <a href="{{ $cargos->nextPageUrl() ?? '#' }}" @class(['rounded-lg px-3 py-1.5 font-semibold', 'pointer-events-none text-slate-300' => !$cargos->hasMorePages(), 'text-[#001A29] hover:bg-[#E9F5E1]' => $cargos->hasMorePages()])>
-                            Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>
-                    </div>
+                <div class="border-t border-slate-100 px-4 py-3">
+                    {{ $cargos->links('talentohumano::paginacion') }}
                 </div>
             @endif
         @endif

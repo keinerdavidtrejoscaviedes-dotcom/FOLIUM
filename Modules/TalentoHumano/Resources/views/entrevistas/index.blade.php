@@ -18,8 +18,13 @@
             </p>
         </div>
 
-        {{-- Acceso a Mi formato de entrevista (HU-040) --}}
-        <a href="{{ route('talentohumano.entrevistas.formato') }}"
+        {{-- Acceso a Mi formato de entrevista (HU-040): el Psicólogo tiene su propio formato (psicológica), distinto al de los instructores --}}
+        @php
+            $formatoPropio = \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'formato_tecnico')
+                ? route('talentohumano.entrevistas.formato')
+                : route('talentohumano.formato.edit');
+        @endphp
+        <a href="{{ $formatoPropio }}"
            class="rounded-full bg-[#E9F5E1] px-5 py-2.5 text-xs font-bold text-[#001A29] ring-1 ring-[#62E31D]/40 hover:bg-emerald-100 flex items-center gap-2 transition shadow-sm">
             <i class="fas fa-list-check text-emerald-600"></i>
             <span>Mi formato de entrevista</span>

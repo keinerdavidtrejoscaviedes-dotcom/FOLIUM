@@ -24,7 +24,7 @@ class AuditoriaController extends Controller
             return $error;
         }
 
-        $registros = $this->consulta($request)->paginate(25)->withQueryString();
+        $registros = $this->consulta($request)->paginate(20)->withQueryString();
 
         return view('talentohumano::lider.auditoria.index', [
             'registros' => $registros,

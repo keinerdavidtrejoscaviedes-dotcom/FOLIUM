@@ -87,7 +87,7 @@ class CatalogoCargoController extends Controller
 
         return $query->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider', 'Equipo')")
                      ->orderBy('nombre')
-                     ->paginate(15)
+                     ->paginate(10)
                      ->withQueryString();
     }
 

@@ -29,7 +29,7 @@ class CatalogoCargosController extends Controller
             ->when($request->query('area'), fn ($q, $area) => $q->where('area_id', $area))
             ->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider', 'Equipo')")
             ->orderBy('nombre')
-            ->paginate(25)
+            ->paginate(10)
             ->withQueryString();
 
         return view('talentohumano::lider.catalogo.index', [

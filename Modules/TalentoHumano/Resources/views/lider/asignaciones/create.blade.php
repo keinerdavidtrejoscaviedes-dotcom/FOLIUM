@@ -17,7 +17,8 @@
     @if (!$fase)
         <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             <i class="fas fa-triangle-exclamation mr-1 text-amber-500" aria-hidden="true"></i>
-            No hay una fase en curso. El Gestor de Talento Humano debe registrarla primero desde «Fases».
+            <strong>No hay una fase vigente.</strong> Una asignación siempre pertenece a una fase: registre la fase en curso (número y fechas) y vuelva a esta pantalla.
+            <a href="{{ route('talentohumano.fases.index') }}" class="ml-1 font-semibold text-emerald-800 underline">Registrar fase</a>
         </div>
     @else
         @if ($sinGestor)
@@ -80,7 +81,7 @@
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <p class="mb-1 text-sm font-semibold text-slate-700">Fase</p>
-                                    <p class="rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-[#001A29]">{{ $fase->nombre() }} · En curso</p>
+                                    <p class="rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-[#001A29]">{{ $fase->nombre() }} · {{ $fase->etiquetaEstado() }} <span class="font-normal text-slate-500">({{ $fase->periodo() }})</span></p>
                                 </div>
                                 <div>
                                     <label for="fecha_inicio" class="mb-1 block text-sm font-semibold text-slate-700">Fecha de inicio <span class="text-red-500">*</span></label>
