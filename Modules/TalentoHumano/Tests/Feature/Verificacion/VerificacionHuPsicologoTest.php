@@ -72,23 +72,23 @@ class VerificacionHuPsicologoTest extends TalentoHumanoTestCase
 
     public function test_hu040_formato_propio_del_psicologo(): void
     {
+        // La entrevista psicológica se deja como una sola nota de 0 a 10 y un comentario: el formato se prepara solo
         $this->comoActor('psicologo');
         $this->get('/talento-humano/formato-entrevista')->assertOk();
-        // e3 sin puntaje, e4 puntaje no numérico
-        $r = $this->put('/talento-humano/formato-entrevista', ['preguntas' => [['enunciado' => 'Presentación personal', 'puntaje_maximo' => '']]]);
-        $this->assertStringContainsString('Asigne un puntaje numérico a la pregunta', implode(' ', session('errors')->all()), 'HU-040A e3');
-        $r = $this->put('/talento-humano/formato-entrevista', ['preguntas' => [['enunciado' => 'Presentación personal', 'puntaje_maximo' => 'abc']]]);
-        $this->assertStringContainsString('El puntaje debe ser un número', implode(' ', session('errors')->all()), 'HU-040A e4');
-        // e1 guarda
-        $this->put('/talento-humano/formato-entrevista', ['preguntas' => [['enunciado' => 'Presentación personal', 'puntaje_maximo' => 20]]])->assertSessionHasNoErrors();
-        $f = DB::table('th_cuestionarios')->where('tipo', 'entrevista_psicologica')->where('autor_id', $this->actor('psicologo')->person_id)->first();
-        $this->assertNotNull($f, 'HU-040A e1');
-        // HU-040B e2 sin calificaciones: actualiza directo; sin cambios: aviso
-        $this->put('/talento-humano/formato-entrevista', ['preguntas' => [['enunciado' => 'Presentación personal', 'puntaje_maximo' => 20]]])->assertSessionHas('info');
-        $this->put('/talento-humano/formato-entrevista', ['preguntas' => [['enunciado' => 'Actitud', 'puntaje_maximo' => 30]]])->assertSessionHasNoErrors();
+        $f = DB::table('th_cuestionarios')->where('tipo', 'entrevista_psicologica')->where('autor_id', $this->actor('psicologo')->person_id)->where('estado', 'vigente')->first();
+        $this->assertNotNull($f, 'el formato del Psicólogo existe');
+        $preguntas = DB::table('th_cuestionario_preguntas')->where('cuestionario_id', $f->id)->get();
+        $this->assertCount(1, $preguntas);
+        $this->assertSame('Nota de la entrevista psicológica', $preguntas->first()->enunciado);
+        $this->assertEquals(10.0, (float) $preguntas->first()->puntaje_maximo);
+
+        // No hay preguntas que modificar: enviar otras no cambia el formato y avisa
+        $this->put('/talento-humano/formato-entrevista', ['preguntas' => [['enunciado' => 'Actitud', 'puntaje_maximo' => 30]]])->assertSessionHas('info');
         $this->assertSame(1, DB::table('th_cuestionarios')->where('tipo', 'entrevista_psicologica')->where('autor_id', $f->autor_id)->count());
-        // HU-040A: ítems base de la entrevista
+        $this->assertSame('Nota de la entrevista psicológica', DB::table('th_cuestionario_preguntas')->where('cuestionario_id', $f->id)->value('enunciado'));
+        // Volver a abrir la pantalla no crea versiones nuevas
         $this->get('/talento-humano/formato-entrevista')->assertOk();
+        $this->assertSame(1, DB::table('th_cuestionarios')->where('tipo', 'entrevista_psicologica')->where('autor_id', $f->autor_id)->count());
         // Un instructor no entra al formato del psicólogo
         $this->comoActor('instructor')->get('/talento-humano/formato-entrevista')->assertForbidden();
     }

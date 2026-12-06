@@ -81,6 +81,29 @@ class ParametrosCatalogoTest extends TalentoHumanoTestCase
         $this->assertDoesNotMatchRegularExpression('/<option value="' . $area->id . '"[^>]*>\s*' . preg_quote(e($area->nombre), '/') . '/u', $html);
     }
 
+    public function test_desactivar_un_nivel_inactiva_sus_cargos_y_reactivarlo_los_reactiva(): void
+    {
+        $this->assertGreaterThan(0, Cargo::where('nivel', 'Equipo')->where('estado', 'activo')->count());
+
+        $this->comoActor('admin')->patch('/talento-humano/lider/parametros/niveles/Equipo', ['activo' => 0])->assertSessionHas('success');
+        $this->assertSame(0, Cargo::where('nivel', 'Equipo')->where('estado', 'activo')->count());
+        $this->assertGreaterThan(0, Cargo::where('nivel', '!=', 'Equipo')->where('estado', 'activo')->count(), 'Los otros niveles no se tocan');
+        $this->assertTrue(DB::table('audits')->where('event', 'inactivado')->exists());
+
+        $this->comoActor('admin')->patch('/talento-humano/lider/parametros/niveles/Equipo', ['activo' => 1])->assertRedirect();
+        $this->assertGreaterThan(0, Cargo::where('nivel', 'Equipo')->where('estado', 'activo')->count());
+    }
+
+    public function test_desactivar_un_area_inactiva_sus_cargos(): void
+    {
+        $area = Area::where('activa', true)->whereIn('id', Cargo::where('estado', 'activo')->select('area_id'))->orderBy('id')->firstOrFail();
+        $otros = Cargo::where('estado', 'activo')->where('area_id', '!=', $area->id)->count();
+
+        $this->comoActor('admin')->patch("/talento-humano/lider/parametros/areas/{$area->id}", ['activa' => 0])->assertSessionHas('success');
+        $this->assertSame(0, Cargo::where('area_id', $area->id)->where('estado', 'activo')->count());
+        $this->assertSame($otros, Cargo::where('estado', 'activo')->where('area_id', '!=', $area->id)->count());
+    }
+
     public function test_siempre_queda_un_nivel_y_un_area_activos(): void
     {
         NivelCargo::whereNotIn('clave', ['Equipo'])->update(['activo' => false]);

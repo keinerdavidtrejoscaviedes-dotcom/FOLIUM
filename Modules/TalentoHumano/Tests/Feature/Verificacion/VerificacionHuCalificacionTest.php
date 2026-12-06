@@ -19,11 +19,10 @@ class VerificacionHuCalificacionTest extends TalentoHumanoTestCase
         return [$conv, $aspirante, $entrevista];
     }
 
+    /** El Psicólogo califica con una sola nota de 0 a 10 y un comentario; el formato se prepara solo al abrir su pantalla. */
     private function formatoDelPsicologo(): object
     {
-        $this->comoActor('psicologo')->put('/talento-humano/formato-entrevista', ['preguntas' => [
-            ['enunciado' => 'Presentación', 'puntaje_maximo' => 10], ['enunciado' => 'Actitud', 'puntaje_maximo' => 10],
-        ]]);
+        $this->comoActor('psicologo')->get('/talento-humano/formato-entrevista')->assertOk();
 
         return DB::table('th_cuestionarios')->where('tipo', 'entrevista_psicologica')->where('autor_id', $this->actor('psicologo')->person_id)->where('estado', 'vigente')->first();
     }
@@ -37,13 +36,15 @@ class VerificacionHuCalificacionTest extends TalentoHumanoTestCase
         $url = "/talento-humano/entrevistas/{$ent}/calificar/{$asp}";
         $this->get($url)->assertOk();
 
-        // e2 preguntas sin calificar
-        $this->post($url, ['cuestionario_id' => $f->id, 'puntajes' => [$preguntas[0] => 8], 'observaciones' => 'Bien'])->assertSessionHasErrors();
-        // e3 sin observaciones
-        $this->post($url, ['cuestionario_id' => $f->id, 'puntajes' => [$preguntas[0] => 8, $preguntas[1] => 9], 'observaciones' => ''])->assertSessionHasErrors('observaciones');
+        $this->assertCount(1, $preguntas, 'el Psicólogo califica con una sola nota');
+        // e2 sin nota, o con una nota fuera de 0 a 10
+        $this->post($url, ['cuestionario_id' => $f->id, 'puntajes' => [], 'observaciones' => 'Bien'])->assertSessionHasErrors();
+        $this->post($url, ['cuestionario_id' => $f->id, 'puntajes' => [$preguntas[0] => 11], 'observaciones' => 'Bien'])->assertSessionHasErrors();
+        // e3 sin comentario
+        $this->post($url, ['cuestionario_id' => $f->id, 'puntajes' => [$preguntas[0] => 8.5], 'observaciones' => ''])->assertSessionHasErrors('observaciones');
         $this->assertFalse(DB::table('th_calificaciones')->where('postulacion_id', $asp)->exists(), 'no se guarda incompleta');
-        // e1 exitosa: 17 de 20 => 85 sobre 100; umbral 60 => apto
-        $this->post($url, ['cuestionario_id' => $f->id, 'puntajes' => [$preguntas[0] => 8, $preguntas[1] => 9], 'observaciones' => 'Buen perfil'])->assertSessionHasNoErrors();
+        // e1 exitosa: nota 8.5 de 10 => 85 sobre 100; umbral 60 => apto
+        $this->post($url, ['cuestionario_id' => $f->id, 'puntajes' => [$preguntas[0] => 8.5], 'observaciones' => 'Buen perfil'])->assertSessionHasNoErrors();
         $c = DB::table('th_calificaciones')->where('postulacion_id', $asp)->first();
         $this->assertEquals(85.0, (float) $c->puntaje, 'e1 escala 0-100');
         $this->assertSame('apto', $c->concepto);

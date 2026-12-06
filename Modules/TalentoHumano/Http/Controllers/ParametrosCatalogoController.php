@@ -12,7 +12,8 @@ use Modules\TalentoHumano\Support\Auditoria;
 
 /**
  * Niveles jerárquicos y áreas funcionales del catálogo de cargos: se consultan, se activan y se desactivan.
- * Un nivel o un área desactivado no se ofrece al crear cargos nuevos; los cargos que ya lo tienen lo conservan.
+ * Un nivel o un área desactivado no se ofrece al crear cargos nuevos y sus cargos activos pasan a inactivos.
+ * Al reactivarlo se reactivan sus cargos inactivos (salvo los que dependan de otro nivel o área aún desactivado).
  */
 class ParametrosCatalogoController extends Controller
 {
@@ -58,12 +59,20 @@ class ParametrosCatalogoController extends Controller
             return back()->with('error', 'Debe quedar al menos un nivel activo para poder crear cargos');
         }
 
-        $nivel->update(['activo' => $activo]);
-        Auditoria::registrar($activo ? 'nivel_activado' : 'nivel_desactivado', $nivel, ['activo' => !$activo], ['activo' => $activo, 'nombre' => $nivel->nombre()]);
+        $inactivados = DB::transaction(function () use ($nivel, $activo, $clave) {
+            $nivel->update(['activo' => $activo]);
+            $areasInactivas = Area::where('activa', false)->pluck('id');
+            $n = $activo
+                ? $this->cambiarCargos(Cargo::where('nivel', $clave)->whereNotIn('area_id', $areasInactivas), 'inactivo', 'activo')
+                : $this->cambiarCargos(Cargo::where('nivel', $clave), 'activo', 'inactivo');
+            Auditoria::registrar($activo ? 'nivel_activado' : 'nivel_desactivado', $nivel, ['activo' => !$activo], ['activo' => $activo, 'nombre' => $nivel->nombre(), 'cargos_cambiados' => $n]);
+
+            return $n;
+        });
 
         return back()->with('success', $activo
-            ? "Nivel «{$nivel->nombre()}» activado: ya se ofrece al crear cargos"
-            : "Nivel «{$nivel->nombre()}» desactivado: no se ofrecerá en cargos nuevos y los cargos que ya lo tienen lo conservan");
+            ? "Nivel «{$nivel->nombre()}» activado: ya se ofrece al crear cargos y se reactivaron {$inactivados} cargos de este nivel"
+            : "Nivel «{$nivel->nombre()}» desactivado: no se ofrecerá en cargos nuevos y se inactivaron {$inactivados} cargos de este nivel");
     }
 
     public function area(Request $request, Area $area)
@@ -78,11 +87,31 @@ class ParametrosCatalogoController extends Controller
             return back()->with('error', 'Debe quedar al menos un área activa para poder crear cargos');
         }
 
-        $area->update(['activa' => $activa]);
-        Auditoria::registrar($activa ? 'area_funcional_activada' : 'area_funcional_desactivada', $area, ['activa' => !$activa], ['activa' => $activa, 'nombre' => $area->nombre]);
+        $inactivados = DB::transaction(function () use ($area, $activa) {
+            $area->update(['activa' => $activa]);
+            $nivelesInactivos = NivelCargo::where('activo', false)->pluck('clave');
+            $n = $activa
+                ? $this->cambiarCargos(Cargo::where('area_id', $area->id)->whereNotIn('nivel', $nivelesInactivos), 'inactivo', 'activo')
+                : $this->cambiarCargos(Cargo::where('area_id', $area->id), 'activo', 'inactivo');
+            Auditoria::registrar($activa ? 'area_funcional_activada' : 'area_funcional_desactivada', $area, ['activa' => !$activa], ['activa' => $activa, 'nombre' => $area->nombre, 'cargos_cambiados' => $n]);
+
+            return $n;
+        });
 
         return back()->with('success', $activa
-            ? "Área «{$area->nombre}» activada: ya se ofrece al crear cargos y plantillas"
-            : "Área «{$area->nombre}» desactivada: no se ofrecerá en cargos ni plantillas nuevos y lo ya creado la conserva");
+            ? "Área «{$area->nombre}» activada: ya se ofrece al crear cargos y plantillas y se reactivaron {$inactivados} cargos de esta área"
+            : "Área «{$area->nombre}» desactivada: no se ofrecerá en cargos ni plantillas nuevos y se inactivaron {$inactivados} cargos de esta área");
+    }
+
+    /** Pasa los cargos de la consulta de un estado a otro, uno a uno para dejar auditoría de cada cargo. */
+    private function cambiarCargos($consulta, string $desde, string $hacia): int
+    {
+        $cargos = $consulta->where('estado', $desde)->get();
+        foreach ($cargos as $cargo) {
+            $cargo->update(['estado' => $hacia]);
+            Auditoria::registrar($hacia === 'activo' ? 'reactivado' : 'inactivado', $cargo, ['estado' => $desde], ['estado' => $hacia]);
+        }
+
+        return $cargos->count();
     }
 }

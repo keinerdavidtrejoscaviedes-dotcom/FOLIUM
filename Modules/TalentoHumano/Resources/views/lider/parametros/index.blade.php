@@ -7,8 +7,8 @@
 <x-talentohumano::layouts.lider title="Niveles y áreas" activo="parametros">
     <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Niveles y áreas</h1>
     <p class="mt-1 text-sm text-slate-600">
-        Los niveles jerárquicos y las áreas funcionales que se ofrecen al crear cargos. Al desactivar uno, deja de aparecer en los cargos nuevos,
-        pero los cargos que ya lo tienen lo conservan.
+        Los niveles jerárquicos y las áreas funcionales que se ofrecen al crear cargos. Al desactivar uno, deja de aparecer en los cargos nuevos
+        y se inactivan todos los cargos que lo tienen.
         @unless ($esAdministrador) Solo el Administrador puede activar o desactivar. @endunless
     </p>
 
@@ -50,7 +50,7 @@
                                             @csrf @method('PATCH')
                                             <input type="hidden" name="activo" value="{{ $n->activo ? 0 : 1 }}">
                                             <button class="rounded-full px-4 py-1.5 text-xs font-semibold ring-1 {{ $n->activo ? 'text-slate-600 ring-slate-300 hover:bg-slate-50' : 'bg-[#E9F5E1] text-[#001A29] ring-emerald-200 hover:bg-emerald-100' }}"
-                                                    @if ($n->activo && $n->cargos_activos) data-confirmar="Este nivel tiene {{ $n->cargos_activos }} cargos activos. Seguirán funcionando, pero no podrá elegirse en cargos nuevos. ¿Desactivar «{{ $n->nombre }}»?" @endif>
+                                                    @if ($n->activo && $n->cargos_activos) data-confirmar="Este nivel tiene {{ $n->cargos_activos }} cargos activos. Se inactivarán todos y no podrá elegirse en cargos nuevos. ¿Desactivar «{{ $n->nombre }}»?" @endif>
                                                 {{ $n->activo ? 'Desactivar' : 'Activar' }}
                                             </button>
                                         </form>
@@ -78,7 +78,7 @@
                                             @csrf @method('PATCH')
                                             <input type="hidden" name="activa" value="{{ $a->activa ? 0 : 1 }}">
                                             <button class="rounded-full px-4 py-1.5 text-xs font-semibold ring-1 {{ $a->activa ? 'text-slate-600 ring-slate-300 hover:bg-slate-50' : 'bg-[#E9F5E1] text-[#001A29] ring-emerald-200 hover:bg-emerald-100' }}"
-                                                    @if ($a->activa && $a->cargos_activos) data-confirmar="Esta área tiene {{ $a->cargos_activos }} cargos activos. Seguirán funcionando, pero no podrá elegirse en cargos ni plantillas nuevos. ¿Desactivar «{{ $a->nombre }}»?" @endif>
+                                                    @if ($a->activa && $a->cargos_activos) data-confirmar="Esta área tiene {{ $a->cargos_activos }} cargos activos. Se inactivarán todos y no podrá elegirse en cargos ni plantillas nuevos. ¿Desactivar «{{ $a->nombre }}»?" @endif>
                                                 {{ $a->activa ? 'Desactivar' : 'Activar' }}
                                             </button>
                                         </form>
