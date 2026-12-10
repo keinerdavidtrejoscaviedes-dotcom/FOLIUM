@@ -11,6 +11,7 @@ use Modules\TalentoHumano\Entities\Cargo;
 use Modules\TalentoHumano\Entities\PlantillaActa;
 use Modules\TalentoHumano\Http\Requests\CargoRequest;
 use Modules\TalentoHumano\Support\Auditoria;
+use Modules\TalentoHumano\Support\ProgramasFormacion;
 
 /**
  * Catálogo de cargos (RF-019; HU-003 a HU-006).
@@ -50,7 +51,7 @@ class CatalogoCargosController extends Controller
         return view('talentohumano::lider.catalogo.show', [
             'cargo' => $cargo,
             'inventario' => DB::table('th_inventario_cargo')->where('cargo_id', $cargo->id)->orderBy('id')->get(['item', 'cantidad', 'estado']),
-            'estadosInventario' => collect($plantilla?->columnas_inventario ?? [])->firstWhere('tipo', 'lista')['opciones'] ?? ['Bueno', 'Regular', 'Malo'],
+            'estadosInventario' => PlantillaActa::estadosInventario($plantilla),
         ]);
     }
 
@@ -247,7 +248,8 @@ class CatalogoCargosController extends Controller
             'niveles' => Cargo::nivelesDisponibles($cargo->nivel),
             'jefes' => Cargo::where('estado', 'activo')->where('nivel', '!=', 'Equipo')->when($cargo->exists, fn ($q) => $q->where('id', '!=', $cargo->id))
                 ->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider')")->orderBy('nombre')->get(['id', 'nombre', 'nivel', 'area_id']),
-            'programas' => Program::where('program_type', 'Tecnólogo')->orWhereIn('id', $vinculados)
+            // HU-059B: un programa inactivo no se ofrece, salvo que el cargo ya lo tenga
+            'programas' => Program::where(fn ($q) => $q->where('program_type', 'Tecnólogo')->whereNotIn('id', ProgramasFormacion::inactivos()))->orWhereIn('id', $vinculados)
                 ->with('knowledge_network:id,name')->orderBy('name')->orderBy('sofia_code')->get(['id', 'name', 'sofia_code', 'modality', 'knowledge_network_id']),
         ];
     }

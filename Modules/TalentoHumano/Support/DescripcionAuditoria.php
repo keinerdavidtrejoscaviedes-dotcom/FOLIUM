@@ -49,7 +49,8 @@ class DescripcionAuditoria
     /** Acciones que se registran sobre un cargo pero pertenecen a otra sección. */
     public const EVENTOS_DE_SECCION = [
         'activacion' => ['cargo_activado', 'cargo_desactivado', 'cupos_actualizados'],
-        'catalogo' => ['nivel_activado', 'nivel_desactivado', 'area_funcional_activada', 'area_funcional_desactivada', 'unidad_productiva_creada', 'unidad_productiva_activada', 'unidad_productiva_desactivada'],
+        'catalogo' => ['nivel_activado', 'nivel_desactivado', 'area_funcional_activada', 'area_funcional_desactivada', 'unidad_productiva_creada', 'unidad_productiva_activada', 'unidad_productiva_desactivada',
+            'area_funcional_creada', 'programa_formacion_creado', 'programa_formacion_activado', 'programa_formacion_desactivado'],
     ];
 
     private const ETIQUETAS = [
@@ -140,6 +141,10 @@ class DescripcionAuditoria
             'unidad_productiva_creada' => "Agregó la unidad productiva «{$nuevo('nombre')}»",
             'unidad_productiva_activada' => "Activó la unidad productiva «{$nuevo('nombre')}»",
             'unidad_productiva_desactivada' => "Desactivó la unidad productiva «{$nuevo('nombre')}»",
+            'area_funcional_creada' => "Agregó el área funcional «{$nuevo('nombre')}»",
+            'programa_formacion_creado' => "Agregó el programa de formación «{$nuevo('nombre')}» (código SOFIA {$nuevo('codigo_sofia')})",
+            'programa_formacion_activado' => "Activó el programa de formación «{$nuevo('nombre')}»",
+            'programa_formacion_desactivado' => "Desactivó el programa de formación «{$nuevo('nombre')}»",
             'acceso_denegado' => 'Intentó una acción sin permiso',
             default => Str::ucfirst(str_replace('_', ' ', $registro->event)),
         };

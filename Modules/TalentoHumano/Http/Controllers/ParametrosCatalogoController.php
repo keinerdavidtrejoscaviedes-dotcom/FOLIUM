@@ -45,6 +45,49 @@ class ParametrosCatalogoController extends Controller
         ]);
     }
 
+    /**
+     * Agrega un área funcional nueva, activa (HU-058A). No se repite el nombre, aunque cambien mayúsculas o espacios;
+     * si la que existe está desactivada se ofrece activarla.
+     */
+    public function storeArea(Request $request)
+    {
+        $request->merge([
+            'nombre' => trim(preg_replace('/\s+/u', ' ', (string) $request->input('nombre'))),
+            'descripcion' => trim((string) $request->input('descripcion')),
+        ]);
+        $datos = $request->validateWithBag('area', [
+            'nombre' => ['required', 'string', 'max:150'],
+            'descripcion' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'required' => 'Este campo es obligatorio',
+            'max' => 'No puede superar :max caracteres',
+        ]);
+
+        $existente = Area::withTrashed()->whereRaw('LOWER(nombre) = ?', [mb_strtolower($datos['nombre'])])->first();
+        if ($existente && !$existente->trashed()) {
+            return redirect()->route('talentohumano.lider.parametros.index', ['vista' => 'areas'])->withInput()
+                ->withErrors(['nombre' => $existente->activa ? 'Ya existe un área con ese nombre' : 'Ya existe un área con ese nombre, pero está desactivada'], 'area')
+                ->with('ofrecer_activar', $existente->activa ? null : ['id' => $existente->id, 'nombre' => $existente->nombre]);
+        }
+
+        $area = DB::transaction(function () use ($existente, $datos) {
+            // Un área borrada antes ocupa el nombre (índice único): se recupera con los datos nuevos en lugar de duplicarla
+            if ($existente) {
+                $existente->restore();
+                $existente->update(['nombre' => $datos['nombre'], 'descripcion' => $datos['descripcion'] ?: null, 'activa' => true]);
+                $area = $existente;
+            } else {
+                $area = Area::create(['nombre' => $datos['nombre'], 'descripcion' => $datos['descripcion'] ?: null, 'activa' => true]);
+            }
+            Auditoria::registrar('area_funcional_creada', $area, [], ['nombre' => $area->nombre, 'descripcion' => $area->descripcion]);
+
+            return $area;
+        });
+
+        return redirect()->route('talentohumano.lider.parametros.index', ['vista' => 'areas'])
+            ->with('success', "Área «{$area->nombre}» guardada correctamente: ya se ofrece en los cargos, las plantillas de acta y las asignaciones");
+    }
+
     public function nivel(Request $request, string $clave)
     {
         abort_unless(isset(Cargo::NIVELES[$clave]), 404);

@@ -139,9 +139,10 @@
                 const TIPOS_COLUMNA = @json(PlantillaActa::TIPOS_COLUMNA);
                 const MENSAJE_SIN_COLUMNAS = @json(PlantillaActaRequest::MENSAJE_SIN_COLUMNAS);
                 const MENSAJE_SIN_FIRMANTES = @json(PlantillaActaRequest::MENSAJE_SIN_FIRMANTES);
+                const MENSAJE_SIN_ESTADO_ACTIVO = @json(PlantillaActaRequest::MENSAJE_SIN_ESTADO_ACTIVO);
                 const estado = @json($estado);
                 estado.secciones = (estado.secciones || []).map((s) => ({ titulo: s.titulo || '', fija: !!s.fija, campos: s.campos || [] }));
-                estado.columnas = (estado.columnas || []).map((c) => ({ nombre: c.nombre || '', tipo: c.tipo || 'texto', opciones: c.opciones || [] }));
+                estado.columnas = (estado.columnas || []).map((c) => ({ nombre: c.nombre || '', tipo: c.tipo || 'texto', opciones: c.opciones || [], inactivas: c.inactivas || [] }));
                 estado.items = estado.items || [];
 
                 const form = document.getElementById('form-plantilla');
@@ -170,16 +171,36 @@
                         </div>`).join('');
                 };
 
+                // HU-061B y HU-061C: cada estado de una columna de lista se puede desactivar o volver a activar
+                const pintarEstados = (i, aviso = '') => {
+                    const c = estado.columnas[i];
+                    const caja = document.querySelector(`[data-estados="${i}"]`);
+                    if (!caja) return;
+                    caja.classList.toggle('hidden', c.tipo !== 'lista' || !c.opciones.length);
+                    caja.innerHTML = c.opciones.map((o, k) => {
+                        const inactivo = c.inactivas.includes(o);
+                        return `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${inactivo ? 'bg-slate-100 text-slate-500 ring-slate-200' : 'bg-white text-[#001A29] ring-emerald-200'}">
+                            <span ${inactivo ? 'class="line-through"' : ''}>${esc(o)}</span>
+                            <span class="font-normal ${inactivo ? 'text-slate-400' : 'text-emerald-700'}">${inactivo ? 'Inactivo' : 'Activo'}</span>
+                            <button type="button" data-accion="alternar-estado" data-col="${i}" data-op="${k}" class="rounded-full px-2 py-0.5 text-[11px] underline hover:bg-slate-100">${inactivo ? 'Activar' : 'Desactivar'}</button>
+                        </span>`;
+                    }).join('') + (aviso ? `<p role="alert" class="w-full text-xs font-semibold text-red-600">${esc(aviso)}</p>` : '');
+                };
+
                 const pintarColumnas = () => {
                     document.getElementById('editor-columnas').innerHTML = estado.columnas.length ? estado.columnas.map((c, i) => `
-                        <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200/70 sm:flex-nowrap">
-                            <input value="${esc(c.nombre)}" data-col="${i}" data-k="nombre" aria-label="Nombre de la columna" placeholder="Nombre de la columna" class="${campo} min-w-0 flex-1">
-                            <select data-col="${i}" data-k="tipo" aria-label="Tipo de columna" class="${campo} w-44">${opciones(TIPOS_COLUMNA, c.tipo)}</select>
-                            <input value="${esc(c.opciones.join(', '))}" data-col="${i}" data-k="opciones" aria-label="Opciones separadas por coma" placeholder="Opciones: Bueno, Regular, Malo"
-                                   class="${campo} min-w-0 flex-1 ${c.tipo === 'lista' ? '' : 'hidden'}">
-                            ${quitar('quitar-columna', `data-col="${i}"`, 'Quitar columna')}
+                        <div class="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
+                            <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                                <input value="${esc(c.nombre)}" data-col="${i}" data-k="nombre" aria-label="Nombre de la columna" placeholder="Nombre de la columna" class="${campo} min-w-0 flex-1">
+                                <select data-col="${i}" data-k="tipo" aria-label="Tipo de columna" class="${campo} w-44">${opciones(TIPOS_COLUMNA, c.tipo)}</select>
+                                <input value="${esc(c.opciones.join(', '))}" data-col="${i}" data-k="opciones" aria-label="Opciones separadas por coma" placeholder="Opciones: Bueno, Regular, Malo"
+                                       class="${campo} min-w-0 flex-1 ${c.tipo === 'lista' ? '' : 'hidden'}">
+                                ${quitar('quitar-columna', `data-col="${i}"`, 'Quitar columna')}
+                            </div>
+                            <div data-estados="${i}" aria-label="Estados de la lista" class="mt-2 flex flex-wrap items-center gap-1.5"></div>
                         </div>`).join('')
                         : '<p class="rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-center text-sm text-slate-500">Sin columnas: agrega al menos una (por ejemplo, Cantidad o Estado).</p>';
+                    estado.columnas.forEach((c, i) => pintarEstados(i));
                 };
 
                 const pintarItems = () => {
@@ -195,13 +216,34 @@
 
                 const pintar = () => { pintarSecciones(); pintarColumnas(); pintarItems(); };
 
+                const alternarEstado = (i, k) => {
+                    const col = estado.columnas[i];
+                    const valor = col.opciones[k];
+                    if (col.inactivas.includes(valor)) {
+                        col.inactivas = col.inactivas.filter((o) => o !== valor);
+                    } else if (col.opciones.length - col.inactivas.length <= 1) {
+                        // HU-061B, esc. 3: la lista necesita al menos un estado activo
+                        return pintarEstados(i, MENSAJE_SIN_ESTADO_ACTIVO);
+                    } else {
+                        col.inactivas.push(valor);
+                    }
+                    form.dataset.modificado = '1';
+                    pintarEstados(i);
+                };
+
                 // Cambios en los campos: se actualiza el estado sin volver a pintar (para no perder el foco)
                 form.addEventListener('input', (e) => {
                     const d = e.target.dataset;
                     form.dataset.modificado = '1';
                     if (d.s !== undefined && d.c !== undefined) estado.secciones[d.s].campos[d.c][d.k] = e.target.value;
                     else if (d.s !== undefined) estado.secciones[d.s][d.k] = e.target.value;
-                    else if (d.col !== undefined) estado.columnas[d.col][d.k] = d.k === 'opciones' ? e.target.value.split(',').map((o) => o.trim()).filter(Boolean) : e.target.value;
+                    else if (d.col !== undefined && d.k === 'opciones') {
+                        const col = estado.columnas[d.col];
+                        col.opciones = e.target.value.split(',').map((o) => o.trim()).filter(Boolean);
+                        col.inactivas = col.inactivas.filter((o) => col.opciones.includes(o));
+                        pintarEstados(d.col);
+                    }
+                    else if (d.col !== undefined) estado.columnas[d.col][d.k] = e.target.value;
                     else if (d.it !== undefined) estado.items[d.it][d.k] = e.target.value;
                 });
                 form.addEventListener('change', (e) => {
@@ -212,6 +254,7 @@
                     const boton = e.target.closest('[data-accion]');
                     if (!boton) return;
                     const d = boton.dataset;
+                    if (d.accion === 'alternar-estado') return alternarEstado(+d.col, +d.op);
                     const acciones = {
                         'agregar-seccion': () => estado.secciones.push({ titulo: '', fija: false, campos: [{ etiqueta: '', tipo: 'texto' }] }),
                         'quitar-seccion': () => estado.secciones.splice(d.s, 1),
@@ -244,6 +287,7 @@
                     if (vacios.length) errores.push('Debe completar los campos obligatorios');
                     if (!estado.columnas.length) errores.push(MENSAJE_SIN_COLUMNAS);
                     if (!firmantes.length) errores.push(MENSAJE_SIN_FIRMANTES);
+                    if (estado.columnas.some((c) => c.tipo === 'lista' && c.opciones.length && c.opciones.every((o) => c.inactivas.includes(o)))) errores.push(MENSAJE_SIN_ESTADO_ACTIVO);
                     vacios.forEach((c) => c.classList.add('border-red-400'));
                     document.getElementById('bloque-columnas').classList.toggle('ring-red-300', !estado.columnas.length);
                     document.getElementById('bloque-columnas').classList.toggle('ring-2', !estado.columnas.length);
@@ -259,7 +303,7 @@
                         return;
                     }
                     form.elements.secciones.value = JSON.stringify(estado.secciones);
-                    form.elements.columnas_inventario.value = JSON.stringify(estado.columnas);
+                    form.elements.columnas_inventario.value = JSON.stringify(estado.columnas.map((c) => ({ ...c, inactivas: c.tipo === 'lista' ? c.inactivas : [] })));
                     form.elements.items_base.value = JSON.stringify(estado.items);
                     form.elements.firmantes.value = JSON.stringify(firmantes);
                     delete form.dataset.modificado;

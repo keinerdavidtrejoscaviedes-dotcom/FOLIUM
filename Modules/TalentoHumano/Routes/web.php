@@ -32,6 +32,7 @@ use Modules\TalentoHumano\Http\Controllers\PruebaPsicotecnicaController;
 use Modules\TalentoHumano\Http\Controllers\SeleccionActasController;
 use Modules\TalentoHumano\Http\Controllers\SupervisionController;
 use Modules\TalentoHumano\Http\Controllers\TalentoHumanoController;
+use Modules\TalentoHumano\Http\Controllers\ProgramasFormacionController;
 use Modules\TalentoHumano\Http\Controllers\UnidadesProductivasController;
 use Modules\TalentoHumano\Http\Middleware\AdministradorTH;
 use Modules\TalentoHumano\Http\Middleware\HoraColombia;
@@ -87,6 +88,7 @@ Route::prefix('talento-humano')
                     Route::get('/', 'index')->name('index');
                     Route::middleware(AdministradorTH::class)->group(function () {
                         Route::patch('niveles/{clave}', 'nivel')->name('nivel');
+                        Route::post('areas', 'storeArea')->name('areas.store');
                         Route::patch('areas/{area}', 'area')->whereNumber('area')->name('area');
                     });
                 });
@@ -96,6 +98,13 @@ Route::prefix('talento-humano')
                     Route::get('/', 'index')->name('index');
                     Route::post('/', 'store')->name('store');
                     Route::patch('{unidad}/estado', 'estado')->whereNumber('unidad')->name('estado');
+                });
+
+                // Programas de formación: solo el Administrador (HU-059A a HU-059D)
+                Route::prefix('programas')->name('programas.')->controller(ProgramasFormacionController::class)->middleware(AdministradorTH::class)->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::patch('{programa}/estado', 'estado')->whereNumber('programa')->name('estado');
                 });
 
                 // Designaciones de instructores: solo el Administrador las modifica (HU-009, HU-010)

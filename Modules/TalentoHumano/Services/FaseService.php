@@ -82,7 +82,8 @@ class FaseService
     {
         return DB::table('programs')->leftJoin('knowledge_networks as kn', 'kn.id', '=', 'programs.knowledge_network_id')
             ->where('programs.program_type', 'Tecnólogo')->where('programs.modality', 'Presencial')
-            ->whereNull('programs.deleted_at')->orderBy('programs.name')->get(['programs.id', 'programs.name', 'programs.quarter_number', 'kn.name as red']);
+            ->whereNull('programs.deleted_at')->whereNotIn('programs.id', \Modules\TalentoHumano\Support\ProgramasFormacion::inactivos()) // HU-059B
+            ->orderBy('programs.name')->get(['programs.id', 'programs.name', 'programs.quarter_number', 'kn.name as red']);
     }
 
     /**

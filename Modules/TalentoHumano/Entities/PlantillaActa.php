@@ -98,6 +98,20 @@ class PlantillaActa extends Model
     }
 
     /**
+     * Estados que se ofrecen al registrar implementos con la plantilla: las opciones de su columna de lista sin las
+     * desactivadas (HU-061A a HU-061C). Sin plantilla o sin columna de lista se usan los estados base.
+     */
+    public static function estadosInventario(?self $plantilla): array
+    {
+        $columna = collect($plantilla?->columnas_inventario ?? [])->firstWhere('tipo', 'lista');
+        if (!$columna) {
+            return self::BASE['columnas_inventario'][1]['opciones'];
+        }
+
+        return array_values(array_diff($columna['opciones'] ?? [], $columna['inactivas'] ?? []));
+    }
+
+    /**
      * Resumen de lo que cambió respecto a otra versión (para el listado de versiones).
      */
     public function cambiosRespectoA(?self $anterior): array

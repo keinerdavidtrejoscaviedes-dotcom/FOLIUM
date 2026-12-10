@@ -12,6 +12,7 @@ use Modules\TalentoHumano\Entities\CargoActivado;
 use Modules\TalentoHumano\Entities\Designacion;
 use Modules\TalentoHumano\Entities\Fase;
 use Modules\TalentoHumano\Support\Auditoria;
+use Modules\TalentoHumano\Support\ProgramasFormacion;
 use Modules\TalentoHumano\Support\Instructores;
 
 /**
@@ -33,7 +34,7 @@ class DesignacionesController extends Controller
             'psicologos' => Instructores::psicologos(),
             'instructores' => $instructores,
             'correos' => $instructores->pluck('correo', 'id'),
-            'programas' => $this->programas(),
+            'programas' => $this->programas($vigentes->pluck('program_id')->filter()->all()),
             'fase' => Fase::actual(),
             'cargosFase' => $this->cargosFase(),
             'conteo' => $vigentes->countBy('tipo'),
@@ -161,7 +162,7 @@ class DesignacionesController extends Controller
         $tecnico = $designacion->tipo === 'instructor_tecnico';
         $datos = $request->validateWithBag('modificar', [
             'vigencia' => ['required', Rule::in(Fase::actual() ? ['indefinida', 'fase'] : ['indefinida'])],
-            'program_id' => [$tecnico ? 'required' : 'nullable', Rule::in($this->programas()->pluck('id'))],
+            'program_id' => [$tecnico ? 'required' : 'nullable', Rule::in($this->programas(array_filter([$designacion->program_id]))->pluck('id'))],
             'cargos' => ['nullable', 'array'],
             'cargos.*' => ['integer', Rule::in($this->cargosFase()->pluck('id'))],
         ], [
@@ -274,11 +275,13 @@ class DesignacionesController extends Controller
     }
 
     /**
-     * Programas de los instructores técnicos: los tecnólogos compatibles de algún cargo del catálogo.
+     * Programas de los instructores técnicos: los tecnólogos compatibles de algún cargo del catálogo. Los inactivos no se
+     * ofrecen (HU-059B), salvo los que ya tiene una designación vigente ($conservar).
      */
-    private function programas()
+    private function programas(array $conservar = [])
     {
-        return Program::whereIn('id', DB::table('th_cargo_programas')->select('program_id'))->with('knowledge_network:id,name')->orderBy('name')->orderBy('sofia_code')->get(['id', 'name', 'sofia_code', 'modality', 'knowledge_network_id']);
+        return Program::whereIn('id', DB::table('th_cargo_programas')->select('program_id'))
+            ->where(fn ($q) => $q->whereNotIn('id', ProgramasFormacion::inactivos())->orWhereIn('id', $conservar))->with('knowledge_network:id,name')->orderBy('name')->orderBy('sofia_code')->get(['id', 'name', 'sofia_code', 'modality', 'knowledge_network_id']);
     }
 
     private function nombre(Designacion $designacion): string

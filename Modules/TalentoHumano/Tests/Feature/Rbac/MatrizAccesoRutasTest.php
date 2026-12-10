@@ -89,6 +89,10 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
             ['GET', 'talento-humano/lider/parametros', self::SUB_LIDER],
             ['PATCH', 'talento-humano/lider/parametros/niveles/{clave}', self::ADMINS],
             ['PATCH', 'talento-humano/lider/parametros/areas/{area}', self::ADMINS],
+            ['POST', 'talento-humano/lider/parametros/areas', self::ADMINS],
+            ['GET', 'talento-humano/lider/programas', self::ADMINS],
+            ['POST', 'talento-humano/lider/programas', self::ADMINS],
+            ['PATCH', 'talento-humano/lider/programas/{programa}/estado', self::ADMINS],
             ['GET', 'talento-humano/lider/designaciones', self::SUB_LIDER],
             ['POST', 'talento-humano/lider/designaciones', self::ADMINS],
             ['POST', 'talento-humano/lider/designaciones/{designacion}/reasignar', self::ADMINS],
@@ -295,6 +299,7 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
             ]),
             'clave' => 'Equipo',
             'area' => DB::table('th_areas')->orderBy('id')->value('id'),
+            'programa' => DB::table('programs')->where('program_type', 'Tecnólogo')->whereNull('deleted_at')->orderBy('id')->value('id'),
             'x' => 999999,
         ];
     }

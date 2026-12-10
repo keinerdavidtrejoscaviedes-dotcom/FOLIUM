@@ -87,7 +87,7 @@
                                         @elseif ($columna['tipo'] === 'lista')
                                             <select aria-label="{{ $columna['nombre'] }}" class="{{ $celda }}">
                                                 <option value="">Seleccione…</option>
-                                                @foreach ($columna['opciones'] as $opcion)<option>{{ $opcion }}</option>@endforeach
+                                                @foreach (array_diff($columna['opciones'], $columna['inactivas'] ?? []) as $opcion)<option>{{ $opcion }}</option>@endforeach
                                             </select>
                                         @elseif ($columna['tipo'] === 'fecha')
                                             <input type="date" aria-label="{{ $columna['nombre'] }}" min="{{ today()->format('Y-m-d') }}" class="{{ $celda }} cursor-pointer">

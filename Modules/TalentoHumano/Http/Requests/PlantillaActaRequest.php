@@ -17,6 +17,7 @@ class PlantillaActaRequest extends FormRequest
 
     public const MENSAJE_SIN_COLUMNAS = 'Debe definir al menos una columna de inventario';
     public const MENSAJE_SIN_FIRMANTES = 'Debe indicar los firmantes requeridos';
+    public const MENSAJE_SIN_ESTADO_ACTIVO = 'La lista de estados necesita al menos un estado activo';
 
     public function authorize(): bool
     {
@@ -61,6 +62,19 @@ class PlantillaActaRequest extends FormRequest
                 }
             }],
             'columnas_inventario.*.opciones.*' => ['string', 'max:60'],
+            // HU-061B y HU-061C: estados desactivados de la lista; debe quedar al menos uno activo
+            'columnas_inventario.*.inactivas' => ['array', function ($campo, $valor, $falla) {
+                $columna = $this->input(str_replace('.inactivas', '', $campo));
+                if (($columna['tipo'] ?? null) !== 'lista') {
+                    return;
+                }
+                $opciones = collect((array) ($columna['opciones'] ?? []))->map(fn ($o) => trim((string) $o))->filter();
+                $inactivas = collect((array) $valor)->map(fn ($o) => trim((string) $o))->filter();
+                if ($opciones->isNotEmpty() && $opciones->diff($inactivas)->isEmpty()) {
+                    $falla(self::MENSAJE_SIN_ESTADO_ACTIVO);
+                }
+            }],
+            'columnas_inventario.*.inactivas.*' => ['string', 'max:60'],
             'items_base' => ['array'],
             'items_base.*.item' => ['required', 'string', 'max:255'],
             'items_base.*.cantidad' => ['required', 'integer', 'min:1', 'max:100000'],
@@ -116,11 +130,14 @@ class PlantillaActaRequest extends FormRequest
                 'fija' => (bool) ($s['fija'] ?? false),
                 'campos' => collect($s['campos'] ?? [])->map(fn ($c) => ['etiqueta' => trim($c['etiqueta']), 'tipo' => $c['tipo']])->values()->all(),
             ])->values()->all(),
-            'columnas_inventario' => collect($v['columnas_inventario'])->map(fn ($c) => [
-                'nombre' => trim($c['nombre']),
-                'tipo' => $c['tipo'],
-                'opciones' => $c['tipo'] === 'lista' ? collect($c['opciones'] ?? [])->map(fn ($o) => trim($o))->filter()->values()->all() : [],
-            ])->values()->all(),
+            'columnas_inventario' => collect($v['columnas_inventario'])->map(function ($c) {
+                $opciones = $c['tipo'] === 'lista' ? collect($c['opciones'] ?? [])->map(fn ($o) => trim($o))->filter()->values()->all() : [];
+                $columna = ['nombre' => trim($c['nombre']), 'tipo' => $c['tipo'], 'opciones' => $opciones];
+                // Solo se guardan los desactivados que siguen en la lista; sin ninguno no se agrega la clave (plantillas anteriores)
+                $inactivas = array_values(array_intersect($opciones, collect($c['inactivas'] ?? [])->map(fn ($o) => trim((string) $o))->all()));
+
+                return $inactivas ? $columna + ['inactivas' => $inactivas] : $columna;
+            })->values()->all(),
             'items_base' => collect($v['items_base'] ?? [])->map(fn ($i) => [
                 'item' => trim($i['item']), 'cantidad' => (int) $i['cantidad'], 'unidad' => trim((string) ($i['unidad'] ?? '')) ?: null,
             ])->values()->all(),

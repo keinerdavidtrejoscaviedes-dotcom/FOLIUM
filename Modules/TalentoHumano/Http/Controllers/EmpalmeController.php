@@ -4,8 +4,10 @@ namespace Modules\TalentoHumano\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Modules\TalentoHumano\Entities\Empalme;
 use Modules\TalentoHumano\Entities\InventarioEmpalme;
+use Modules\TalentoHumano\Entities\PlantillaActa;
 use Modules\TalentoHumano\Entities\Acta;
 use Modules\TalentoHumano\Entities\Firma;
 use Modules\TalentoHumano\Entities\Fase;
@@ -118,8 +120,11 @@ class EmpalmeController extends Controller
         $request->validate([
             'item' => 'required|string|max:255',
             'cantidad' => 'required|integer|min:1',
-            'estado' => 'required|string',
+            // HU-061B: solo los estados activos de la plantilla del acta
+            'estado' => ['required', 'string', Rule::in(PlantillaActa::estadosInventario(ActaRecibimiento::plantilla($empalme)))],
             'novedad' => 'nullable|string',
+        ], [
+            'estado.in' => 'Seleccione un estado de la lista',
         ]);
 
         $item = InventarioEmpalme::create([

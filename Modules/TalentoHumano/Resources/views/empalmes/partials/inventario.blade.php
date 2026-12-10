@@ -1,5 +1,10 @@
 {{-- Bloque: Inventario del Cargo (Entrega y Verificación RN-061) --}}
-@php $bloqueo = \Modules\TalentoHumano\Support\ActaRecibimiento::inventarioBloqueado($empalme); @endphp
+@php
+    $bloqueo = \Modules\TalentoHumano\Support\ActaRecibimiento::inventarioBloqueado($empalme);
+    // Estados activos de la plantilla del acta (HU-061A a HU-061C)
+    $estadosInventario = \Modules\TalentoHumano\Entities\PlantillaActa::estadosInventario(\Modules\TalentoHumano\Support\ActaRecibimiento::plantilla($empalme));
+    $estadoInicial = in_array('Bueno', $estadosInventario, true) ? 'Bueno' : ($estadosInventario[0] ?? null);
+@endphp
 <section class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-200/70 overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-3 p-6 pb-4 border-b border-slate-100">
         <div>
@@ -42,10 +47,9 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Estado físico *</label>
                     <select name="estado" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs">
-                        <option value="Excelente">Excelente</option>
-                        <option value="Bueno" selected>Bueno</option>
-                        <option value="Regular">Regular</option>
-                        <option value="Malo">Malo</option>
+                        @foreach ($estadosInventario as $opcionEstado)
+                            <option value="{{ $opcionEstado }}" @selected($opcionEstado === $estadoInicial)>{{ $opcionEstado }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>

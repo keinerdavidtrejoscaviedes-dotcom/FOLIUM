@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use Modules\TalentoHumano\Entities\Cargo;
+use Modules\TalentoHumano\Support\ProgramasFormacion;
 
 /**
  * Datos de un cargo del catálogo (HU-003 a HU-006).
@@ -49,7 +50,12 @@ class CargoRequest extends FormRequest
             'documentacion' => ['nullable', 'string', 'max:5000'],
             'requisitos' => ['nullable', 'string', 'max:5000'],
             'programas' => ['array'],
-            'programas.*.program_id' => ['distinct', Rule::exists('programs', 'id')->whereNull('deleted_at')],
+            'programas.*.program_id' => ['distinct', Rule::exists('programs', 'id')->whereNull('deleted_at'), function ($campo, $valor, $falla) use ($cargo) {
+                // HU-059B, esc. 2: un programa inactivo no se elige en cargos nuevos; el cargo que ya lo tenía lo conserva
+                if (ProgramasFormacion::estaInactivo((int) $valor) && !($cargo && $cargo->programas()->where('programs.id', $valor)->exists())) {
+                    $falla('El programa de formación seleccionado está inactivo');
+                }
+            }],
             'programas.*.tipo' => ['required', Rule::in(array_keys(Cargo::TIPOS_PROGRAMA))],
             'requisitos_adicionales' => ['array'],
             'requisitos_adicionales.*.descripcion' => ['required', 'string', 'max:255'],

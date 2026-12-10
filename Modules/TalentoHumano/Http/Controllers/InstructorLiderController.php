@@ -56,6 +56,11 @@ class InstructorLiderController extends Controller
             'texto' => 'Las unidades que se ofrecen en las asignaciones de cargo.',
             'items' => ['Agregar unidades productivas.', 'Desactivar o activar una unidad sin perder los registros que ya la usan.', 'Consultar la lista con su estado.'],
         ],
+        'programas' => [
+            'titulo' => 'Programas de formación', 'icono' => 'fa-graduation-cap', 'hu' => 'HU-059', 'ruta' => 'talentohumano.lider.programas.index', 'solo_admin' => true,
+            'texto' => 'Los programas de formación que se ofrecen, por ejemplo al indicar qué programas pueden ocupar un cargo.',
+            'items' => ['Agregar programas de formación.', 'Desactivar o activar un programa sin perder los registros que ya lo usan.', 'Consultar la lista con su estado.'],
+        ],
         'plantillas' => [
             'titulo' => 'Plantillas de acta', 'icono' => 'fa-file-signature', 'hu' => 'HU-007, HU-008', 'ruta' => 'talentohumano.lider.plantillas.index',
             'texto' => 'Las actas de recibimiento del cargo por área.',

@@ -14,6 +14,7 @@ use Modules\TalentoHumano\Entities\Asignacion;
 use Modules\TalentoHumano\Entities\Empalme;
 use Modules\TalentoHumano\Entities\Firma;
 use Modules\TalentoHumano\Entities\InventarioEmpalme;
+use Modules\TalentoHumano\Entities\PlantillaActa;
 use Modules\TalentoHumano\Entities\Postulacion;
 use Modules\TalentoHumano\Entities\PostulacionDocumento;
 use Modules\TalentoHumano\Entities\PostulacionOpcion;
@@ -474,7 +475,7 @@ class AprendizController extends Controller
             'firmantes' => ActaRecibimiento::firmantes($empalme),
             'aprendices' => ActaRecibimiento::aprendicesFirmantes($empalme),
             'externos' => ActaRecibimiento::firmantesExternos($empalme),
-            'estados' => collect($plantilla?->columnas_inventario ?? [])->firstWhere('tipo', 'lista')['opciones'] ?? ['Bueno', 'Regular', 'Malo'],
+            'estados' => PlantillaActa::estadosInventario($plantilla),
             'yaFirme' => $empalme->acta?->firmas->contains('person_id', $p->user->person_id),
         ]);
     }
