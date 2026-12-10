@@ -102,10 +102,15 @@
                                                 </button>
                                             </form>
                                         @else
-                                            <span class="grid h-8 w-8 cursor-not-allowed place-items-center rounded-lg text-slate-300"
-                                                  title="No se puede eliminar: ya tiene {{ implode(', ', $bloqueos[$fase->id]) }}">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                            </span>
+                                            {{-- HU-011D, esc. 2: al presionar «Eliminar» se informa por qué no se puede (el servidor responde con el motivo) --}}
+                                            <form method="POST" action="{{ route('talentohumano.fases.destroy', $fase->id) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                                        title="Eliminar" aria-label="Eliminar la Fase {{ $fase->numero }}">
+                                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
                                         @endif
                                     @endif
                                 </div>
