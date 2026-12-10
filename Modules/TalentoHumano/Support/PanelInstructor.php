@@ -186,7 +186,7 @@ class PanelInstructor
             'formatoPuntaje' => $formato?->preguntas->sum('puntaje_maximo') ?? 0,
             'formatoUsado' => $formato ? Calificacion::where('cuestionario_id', $formato->id)->exists() : false,
             'comite' => $comite,
-            'actasPorFirmar' => ActaRecibimiento::porFirmar($personId)->count(),
+            'actasPorFirmar' => ActaRecibimiento::sinMiFirma($personId)->count(),
         ];
     }
 }

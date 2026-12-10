@@ -23,7 +23,7 @@ class Designacion extends Model
 
     public const DESCRIPCIONES = [
         'lider_estrategia' => 'Aprueba el cronograma, valida la selección y usa el submódulo del Instructor Líder.',
-        'instructor_th' => 'Activa cargos con el Gestor, analiza hojas de vida y valida la selección.',
+        'instructor_th' => 'Analiza hojas de vida, define los evaluadores con el Gestor y valida la selección.',
         'instructor_tecnico' => 'Realiza la entrevista técnica de su programa y acompaña los cargos de la fase que se le vinculen.',
     ];
 

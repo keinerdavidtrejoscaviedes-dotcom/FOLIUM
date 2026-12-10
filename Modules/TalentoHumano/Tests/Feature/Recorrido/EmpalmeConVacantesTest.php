@@ -196,6 +196,217 @@ class EmpalmeConVacantesTest extends TalentoHumanoTestCase
         $this->assertSame(4, DB::table('th_asignaciones')->where('fase_id', $this->saliente->id)->where('estado', 'finalizada')->count());
     }
 
+    public function test_el_inventario_no_cambia_despues_de_la_visita_ni_de_las_firmas(): void
+    {
+        $this->escenario();
+        $f = $this->entrante->id;
+        $this->comoActor('gestor')->post("/talento-humano/fases/{$f}/empalmes/preparar");
+        $e = (int) $this->empalme(50)->id;
+        $sal = $this->usr[$this->sal[50]];
+        $rec = $this->usr[$this->ent[50]];
+        $gestor = $this->actor('gestor');
+        $items = fn () => DB::table('th_inventario_empalme')->where('empalme_id', $e)->orderBy('id');
+        $nuevo = ['item' => 'Pala', 'cantidad' => 1, 'estado' => 'Bueno'];
+        $verificar = fn () => $this->actingAs($rec)->post('/talento-humano/aprendiz/empalme/verificacion', [
+            'verificacion' => $items()->pluck('id')->mapWithKeys(fn ($id) => [$id => ['coincide' => 1]])->all(),
+        ]);
+
+        $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/inventario', ['items' => [['item' => 'Machete', 'cantidad' => 4, 'estado' => 'Bueno']]]);
+        $verificar();
+
+        // Antes de la visita se puede agregar, pero el ítem queda sin verificar: lo revisa quien recibe
+        $this->actingAs($gestor)->post("/talento-humano/empalmes/{$e}/items", $nuevo)->assertSessionHas('success');
+        $this->assertSame(0, (int) $items()->where('item', 'Pala')->value('verificado'));
+        $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/visita', ['fecha_visita' => today()->toDateString(), 'participantes' => ['Gestor']]);
+        $this->assertEquals(0, $this->empalme(50)->visita_confirmada, 'con un ítem sin verificar no hay visita');
+        $verificar();
+        $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/visita', ['fecha_visita' => today()->toDateString(), 'participantes' => ['Gestor']]);
+        $this->assertEquals(1, $this->empalme(50)->visita_confirmada);
+
+        $bloqueado = function (string $momento) use ($e, $items, $nuevo, $gestor, $sal, $rec) {
+            $antes = $items()->get(['item', 'cantidad', 'estado', 'verificado', 'novedad'])->toJson();
+            $this->actingAs($gestor)->post("/talento-humano/empalmes/{$e}/items", $nuevo)->assertSessionHas('error');
+            $this->actingAs($gestor)->post("/talento-humano/empalmes/{$e}/item/{$items()->value('id')}/toggle")->assertSessionHas('error');
+            $this->actingAs($gestor)->get("/talento-humano/empalmes/{$e}")->assertOk()->assertDontSee('Agregar elemento');
+            $this->actingAs($rec)->post('/talento-humano/aprendiz/empalme/verificacion', ['verificacion' => [$items()->value('id') => ['novedad' => 'Cambio tardío']]]);
+            $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/inventario', ['items' => [$nuevo]]);
+            $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/visita', ['fecha_visita' => today()->toDateString(), 'participantes' => ['Otra persona']]);
+            $this->assertSame($antes, $items()->get(['item', 'cantidad', 'estado', 'verificado', 'novedad'])->toJson(), "{$momento}: el inventario no cambia");
+            $this->assertSame(['Gestor'], json_decode($this->empalme(50)->participantes_visita, true), "{$momento}: la visita no cambia");
+        };
+
+        $bloqueado('con la visita confirmada');
+        $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/firmar');
+        $this->actingAs($rec)->post('/talento-humano/aprendiz/empalme/firmar');
+        $this->assertSame(2, DB::table('th_firmas')->whereIn('person_id', [$sal->person_id, $rec->person_id])->count());
+        $bloqueado('con el acta firmada');
+
+        DB::table('th_empalmes')->where('id', $e)->update(['estado' => 'cerrado']);
+        $this->actingAs($gestor)->post("/talento-humano/empalmes/{$e}/items", $nuevo)->assertSessionHas('error');
+        $this->assertSame(2, $items()->count(), 'con el empalme cerrado tampoco');
+    }
+
+    public function test_un_inventario_incompleto_no_falla_ni_borra_lo_registrado(): void
+    {
+        $this->escenario();
+        $f = $this->entrante->id;
+        $this->comoActor('gestor')->post("/talento-humano/fases/{$f}/empalmes/preparar");
+        $e = $this->empalme(50);
+        $sal = $this->usr[$this->sal[50]];
+        $items = fn () => DB::table('th_inventario_empalme')->where('empalme_id', $e->id)->orderBy('id')->pluck('item')->all();
+        DB::table('th_inventario_cargo')->where('cargo_id', 50)->delete();
+        DB::table('th_plantillas_acta')->update(['items_base' => json_encode([])]);
+        $incompleto = ['items' => [['item' => 'Sin cantidad', 'cantidad' => '', 'estado' => 'Bueno']]];
+
+        // Sin inventario previo, la pantalla vuelve a mostrar el ítem incompleto (antes respondía error 500)
+        $this->actingAs($sal)->get('/talento-humano/aprendiz/empalme')->assertOk();
+        $this->assertSame([], $items());
+        $this->from('/talento-humano/aprendiz/empalme')->followingRedirects()
+            ->post('/talento-humano/aprendiz/empalme/inventario', $incompleto)->assertOk()->assertSee('Sin cantidad');
+        $this->assertSame([], $items());
+        $this->followingRedirects = false;
+
+        // Con inventario registrado, un envío sin ningún ítem completo no lo borra, tampoco en el cargo
+        $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/inventario', ['items' => [['item' => 'Machete', 'cantidad' => 4, 'estado' => 'Bueno']]]);
+        foreach ([$incompleto, ['items' => []]] as $envio) {
+            $this->actingAs($sal)->post('/talento-humano/aprendiz/empalme/inventario', $envio)->assertSessionHas('error');
+            $this->assertSame(['Machete'], $items());
+            $this->assertSame(['Machete'], DB::table('th_inventario_cargo')->where('cargo_id', 50)->pluck('item')->all());
+        }
+    }
+
+    public function test_quien_participa_en_dos_empalmes_ve_y_trabaja_ambos(): void
+    {
+        $this->escenario();
+        $f = $this->entrante->id;
+        $this->comoActor('gestor')->post("/talento-humano/fases/{$f}/empalmes/preparar");
+        $inicial = (int) $this->empalme(24)->id;   // su propio cargo, sin saliente
+        $recibido = (int) $this->empalme(25)->id;  // el que recibe del cargo vacante
+        $ajeno = (int) $this->empalme(50)->id;
+        $usuario = $this->usr[$this->ent[24]];
+        $items = fn (int $e) => DB::table('th_inventario_empalme')->where('empalme_id', $e)->where('item', 'Machete')->count();
+        $envio = ['items' => [['item' => 'Machete', 'cantidad' => 1, 'estado' => 'Bueno']]];
+
+        $this->actingAs($usuario)->get('/talento-humano/aprendiz/empalme')->assertOk()->assertSee('Tienes 2 empalmes');
+        foreach ([$inicial, $recibido] as $e) {
+            $this->actingAs($usuario)->get("/talento-humano/aprendiz/empalme?empalme={$e}")->assertOk()
+                ->assertSee("/talento-humano/aprendiz/empalme?empalme={$e}", false);
+        }
+        $this->actingAs($usuario)->post("/talento-humano/aprendiz/empalme/inventario?empalme={$inicial}", $envio)->assertSessionHas('success');
+        $this->assertSame([1, 0], [$items($inicial), $items($recibido)], 'se guarda en el empalme elegido');
+
+        // El empalme de otras personas no se puede abrir ni cambiar
+        $this->actingAs($usuario)->get("/talento-humano/aprendiz/empalme?empalme={$ajeno}")->assertOk()->assertSee('No tienes un empalme asignado');
+        $this->actingAs($usuario)->post("/talento-humano/aprendiz/empalme/inventario?empalme={$ajeno}", $envio)->assertForbidden();
+        $this->assertSame(0, $items($ajeno));
+    }
+
+    public function test_las_pantallas_del_gestor_muestran_las_firmas_y_las_fases_reales(): void
+    {
+        $this->escenario();
+        $f = $this->entrante->id;
+        $this->comoActor('gestor')->post("/talento-humano/fases/{$f}/empalmes/preparar");
+        $this->firmaCompleta(50, $this->sal[50], $this->ent[50], $this->ent[38]);
+        $e = $this->empalme(50);
+        $firmas = DB::table('th_firmas')->whereIn('acta_id', DB::table('th_actas')->where('empalme_id', $e->id)->pluck('id'))->count();
+
+        $this->actingAs($this->actor('gestor'))->get("/talento-humano/empalmes/{$e->id}")->assertOk()
+            ->assertSee('Firmó digitalmente')->assertDontSee('Pendiente de firma')
+            ->assertSee("Saliente (Fase {$this->saliente->numero})")->assertSee("Receptor (Fase {$this->entrante->numero})")
+            ->assertDontSee('Fase 35');
+        $this->actingAs($this->actor('gestor'))->get('/talento-humano/empalmes')->assertOk()
+            ->assertSee("{$firmas}/{$firmas} firmas")->assertSee('Cerrado')
+            ->assertSee("Saliente (Fase {$this->saliente->numero})")->assertDontSee('Fase 36');
+    }
+
+    public function test_el_visto_bueno_dice_quien_falta_y_registra_el_inicio_de_la_vinculacion(): void
+    {
+        $this->escenario();
+        $f = $this->entrante->id;
+        $this->comoActor('gestor')->post("/talento-humano/fases/{$f}/empalmes/preparar");
+        DB::table('th_asignaciones')->where('id', $this->ent[50])->update(['fecha_inicio' => null]);
+        $e = (int) $this->empalme(50)->id;
+        $nombre = fn ($usuario) => trim($usuario->person->first_name . ' ' . $usuario->person->first_last_name);
+        $sal = $this->usr[$this->sal[50]];
+        $rec = $this->usr[$this->ent[50]];
+        $mensaje = function () use ($e) {
+            $this->actingAs($this->actor('gestor'))->post("/talento-humano/empalmes/{$e}/visto-bueno");
+
+            return (string) session('error');
+        };
+
+        // Sin firmas: indica quiénes faltan (HU-030 esc. 2)
+        $this->actingAs($rec)->get('/talento-humano/aprendiz/empalme');
+        $this->assertStringContainsString($nombre($sal), $mensaje());
+        $this->assertStringContainsString($nombre($rec), $mensaje());
+
+        // Falta el formulario de uno solo: lo nombra (HU-030 esc. 3)
+        $acta = DB::table('th_actas')->where('empalme_id', $e)->value('id');
+        DB::table('th_actas')->where('id', $acta)->update(['estado' => 'firmada']);
+        DB::table('th_satisfaccion_empalme')->insert(['empalme_id' => $e, 'person_id' => $sal->person_id, 'respuestas' => '{}', 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertStringContainsString('Falta: ' . $nombre($rec), $mensaje());
+        $this->assertStringNotContainsString($nombre($sal), $mensaje());
+
+        // Con todo completo, la vinculación queda con fecha de inicio
+        DB::table('th_satisfaccion_empalme')->insert(['empalme_id' => $e, 'person_id' => $rec->person_id, 'respuestas' => '{}', 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame('', $mensaje());
+        $this->assertSame(today()->toDateString(), substr((string) DB::table('th_asignaciones')->where('id', $this->ent[50])->value('fecha_inicio'), 0, 10));
+        $this->actingAs($this->actor('gestor'))->get("/talento-humano/empalmes/{$e}")->assertSee('Visto bueno del Gestor de TH otorgado');
+    }
+
+    public function test_quien_ya_firmo_como_aprendiz_no_provoca_un_error_al_firmar_como_jefe(): void
+    {
+        $this->escenario();
+        $f = $this->entrante->id;
+        $this->comoActor('gestor')->post("/talento-humano/fases/{$f}/empalmes/preparar");
+        $e = (int) $this->empalme(50)->id;
+        DB::table('th_plantillas_acta')->insert([
+            'area_id' => DB::table('th_cargos')->where('id', 50)->value('area_id'), 'nombre' => 'Plantilla con jefe inmediato',
+            'secciones' => json_encode([]), 'columnas_inventario' => json_encode([]),
+            'firmantes' => json_encode(['saliente', 'receptor', 'jefe_inmediato']), 'estado' => 'vigente',
+        ]);
+        // El aprendiz que recibe el cargo es a la vez el jefe inmediato designado
+        $receptor = $this->usr[$this->ent[50]];
+        DB::table('th_empalmes')->where('id', $e)->update(['jefe_inmediato_id' => $receptor->person_id]);
+        $this->actingAs($receptor)->get('/talento-humano/aprendiz/empalme');
+        $acta = \Modules\TalentoHumano\Support\ActaRecibimiento::asegurar(\Modules\TalentoHumano\Entities\Empalme::find($e));
+        foreach ([$this->sal[50], $this->ent[50]] as $asignacion) {
+            DB::table('th_firmas')->insert([
+                'acta_id' => $acta->id, 'person_id' => DB::table('th_asignaciones')->where('id', $asignacion)->value('person_id'),
+                'rol_firmante' => 'Aprendiz', 'fecha_firma' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($receptor)->post("/talento-humano/actas-por-firmar/{$e}/firmar")
+            ->assertRedirect()->assertSessionHas('error');
+        $this->assertSame(2, DB::table('th_firmas')->where('acta_id', $acta->id)->count());
+    }
+
+    public function test_un_acta_ya_firmada_deja_de_contar_como_pendiente(): void
+    {
+        $this->escenario();
+        $f = $this->entrante->id;
+        $this->comoActor('gestor')->post("/talento-humano/fases/{$f}/empalmes/preparar");
+        $e = (int) $this->empalme(50)->id;
+        // La base de pruebas no tiene plantilla para el área del cargo: sin ella el acta solo pide saliente y receptor
+        DB::table('th_plantillas_acta')->insert([
+            'area_id' => DB::table('th_cargos')->where('id', 50)->value('area_id'), 'nombre' => 'Plantilla con instructor del área',
+            'secciones' => json_encode([]), 'columnas_inventario' => json_encode([]),
+            'firmantes' => json_encode(['saliente', 'receptor', 'instructor_area']), 'estado' => 'vigente',
+        ]);
+        $tecnico = $this->actor('tecnico');
+        $this->actingAs($this->actor('gestor'))->post("/talento-humano/fases/{$f}/empalmes/{$e}/firmantes", ['instructor_area_id' => $tecnico->person_id]);
+        $pendientes = fn () => \Modules\TalentoHumano\Support\ActaRecibimiento::sinMiFirma($tecnico->person_id)->pluck('id')->all();
+        $this->assertContains($e, $pendientes());
+
+        $this->actingAs($this->usr[$this->ent[50]])->get('/talento-humano/aprendiz/empalme');
+        DB::table('th_firmas')->insert([
+            'acta_id' => DB::table('th_actas')->where('empalme_id', $e)->value('id'), 'person_id' => $tecnico->person_id,
+            'rol_firmante' => 'Instructor del área', 'fecha_firma' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->assertNotContains($e, $pendientes());
+    }
+
     public function test_empalmes_con_cargos_vacantes(): void
     {
         $this->escenario();

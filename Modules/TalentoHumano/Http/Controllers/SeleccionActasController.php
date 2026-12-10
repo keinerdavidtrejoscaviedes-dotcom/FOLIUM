@@ -238,7 +238,7 @@ class SeleccionActasController extends Controller
 
 Hola, {$caso->nombre_completo}.
 
-No quedaste seleccionado en ninguna de tus tres opciones de la convocatoria, "
+No quedaste seleccionado en ninguna de tus opciones de la convocatoria, "
                     . "pero el comité de reubicación te asignó el cargo {$vacante['cargo_activado']->cargo->nombre}.
 
 "
@@ -261,8 +261,14 @@ No quedaste seleccionado en ninguna de tus tres opciones de la convocatoria, "
             ->where('c.postulacion_id', $postulacion->id)
             ->get(['e.tipo', 'c.puntaje', 'c.concepto', 'c.observaciones']);
 
+        $prueba = DB::table('th_aplicaciones_prueba')->where('postulacion_id', $postulacion->id)->latest('id')->first(['cuestionario_id', 'estado', 'puntaje']);
+
         return [
-            'prueba' => DB::table('th_aplicaciones_prueba')->where('postulacion_id', $postulacion->id)->first(['estado', 'puntaje']),
+            'prueba' => $prueba,
+            // Máximo de la prueba que presentó (las preguntas abiertas no suman), igual que en la ficha del aspirante
+            'maximoPrueba' => $prueba
+                ? (float) DB::table('th_cuestionario_preguntas')->where('cuestionario_id', $prueba->cuestionario_id)->where('tipo', '!=', 'abierta')->sum('puntaje_maximo')
+                : null,
             'entrevistas' => $calificaciones->groupBy('tipo')->map(fn ($c) => [
                 'puntaje' => round($c->avg('puntaje'), 1),
                 'observacion' => $c->pluck('observaciones')->filter()->first(),

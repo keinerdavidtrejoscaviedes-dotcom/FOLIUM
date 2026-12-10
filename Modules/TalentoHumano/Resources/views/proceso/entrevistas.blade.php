@@ -49,7 +49,7 @@
                                 <span class="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{{ ucfirst($entrevista->modalidad) }}</span>
                             </h2>
                             <p class="text-sm text-slate-600">
-                                <i class="fas fa-calendar-day mr-1" aria-hidden="true"></i>{{ $entrevista->fecha_hora->translatedFormat('l j \d\e F, g:i a') }}
+                                <i class="fas fa-calendar-day mr-1" aria-hidden="true"></i>{{ $entrevista->fecha_hora->locale('es')->translatedFormat('l j \d\e F, g:i a') }}
                                 · <i class="fas fa-location-dot mr-1" aria-hidden="true"></i>{{ $entrevista->lugar }}
                             </p>
                         </div>

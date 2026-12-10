@@ -123,7 +123,7 @@
                         <li>
                             <a href="{{ $item['url'] }}" class="flex flex-wrap items-center gap-4 rounded-2xl bg-[#E9F5E1]/50 px-4 py-3 text-sm transition hover:bg-[#E9F5E1]">
                                 <span class="grid w-14 shrink-0 place-items-center rounded-xl bg-white py-1.5 text-center ring-1 ring-slate-200">
-                                    <span class="text-[10px] font-bold uppercase text-emerald-700">{{ $e->fecha_hora?->translatedFormat('M') ?? '—' }}</span>
+                                    <span class="text-[10px] font-bold uppercase text-emerald-700">{{ $e->fecha_hora?->locale('es')->translatedFormat('M') ?? '—' }}</span>
                                     <span class="text-lg font-extrabold leading-none text-[#001A29]">{{ $e->fecha_hora?->format('d') ?? '' }}</span>
                                 </span>
                                 <span class="min-w-0 flex-1">
@@ -180,7 +180,7 @@
                             <span class="text-2xl font-extrabold text-[#001A29]">{{ $comite }}</span>
                         </div>
                         <p class="mt-2 text-sm text-slate-600">
-                            {{ $comite ? 'Casos de aprendices sin cargo en sus 3 opciones para revisar en el comité.' : 'No hay aprendices pendientes de reubicación.' }}
+                            {{ $comite ? 'Casos de aprendices sin cargo en sus opciones para revisar en el comité.' : 'No hay aprendices pendientes de reubicación.' }}
                         </p>
                         <p class="mt-1 text-xs text-slate-500">Consultas el caso; la decisión la registra el Instructor Líder.</p>
                     </a>

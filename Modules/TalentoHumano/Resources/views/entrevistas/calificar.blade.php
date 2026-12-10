@@ -62,7 +62,11 @@
     <p class="mt-6 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 ring-1 ring-sky-200">
         <i class="fas fa-scale-balanced mr-1" aria-hidden="true"></i>
         Su calificación vale el <strong>{{ rtrim(rtrim(number_format($pesoEvaluador, 1, ',', ''), '0'), ',') }} %</strong> de la entrevista de este aspirante:
-        el 100 % se reparte por igual entre sus {{ $totalEvaluadores }} {{ $totalEvaluadores === 1 ? 'evaluador' : 'evaluadores' }} (el Psicólogo y al menos un instructor técnico).
+        @if ($totalEvaluadores === 1)
+            por ahora usted es el único evaluador asignado a este aspirante.
+        @else
+            el 100 % se reparte por igual entre sus {{ $totalEvaluadores }} evaluadores.
+        @endif
     </p>
 
     <x-talentohumano::errores />

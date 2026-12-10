@@ -71,6 +71,21 @@ class ActaRecibimiento
     }
 
     /**
+     * Motivo por el que el inventario ya no se puede cambiar, o null si aún admite cambios. La visita y las firmas se
+     * hacen sobre un inventario concreto: modificarlo después alteraría un acta ya firmada (RN-026, RN-061). Para
+     * corregirlo, el inventario inicial se devuelve (HU-033), lo que reabre la visita y las firmas.
+     */
+    public static function inventarioBloqueado(Empalme $empalme): ?string
+    {
+        return match (true) {
+            $empalme->estado === 'cerrado' => 'El empalme ya tiene visto bueno: el inventario no se puede cambiar.',
+            (bool) $empalme->acta?->firmas()->exists() => 'El acta ya tiene firmas: el inventario no se puede cambiar.',
+            (bool) $empalme->visita_confirmada => 'La visita a la unidad ya se confirmó: el inventario no se puede cambiar.',
+            default => null,
+        };
+    }
+
+    /**
      * Precarga el inventario del empalme con el último inventario del cargo o, si no tiene, con los implementos
      * base de la plantilla del área (RN-061). No hace nada si el empalme ya tiene ítems.
      */
@@ -238,6 +253,10 @@ class ActaRecibimiento
         if ($empalme->estado === 'cerrado') {
             return ['error', 'El empalme ya tiene visto bueno: el acta no admite más firmas.'];
         }
+        // El acta admite una sola firma por persona: quien ya firmó con otro rol no puede firmar otra vez
+        if ($otra = $firmas->firstWhere('person_id', $personId)) {
+            return ['error', "Ya firmó esta acta como {$otra->rol_firmante}. El Gestor de Talento Humano debe designar a otra persona como {$rol}."];
+        }
         // HU-057C esc. 1: el instructor firma cuando los aprendices ya firmaron
         if (array_diff(array_keys(self::aprendicesFirmantes($empalme)), $firmas->pluck('person_id')->all())) {
             return ['error', 'Primero deben firmar los aprendices del empalme.'];
@@ -281,6 +300,57 @@ class ActaRecibimiento
             ->get()
             ->filter(fn ($e) => self::rolExterno($e, $personId))
             ->values();
+    }
+
+    /**
+     * De las actas anteriores, las que la persona aún no firma: son las que cuentan en los avisos y contadores.
+     */
+    public static function sinMiFirma(?int $personId)
+    {
+        return self::porFirmar($personId)->filter(function (Empalme $empalme) use ($personId) {
+            $externos = self::firmantesExternos($empalme);
+
+            return !$externos[self::rolExterno($empalme, $personId)]['firma'];
+        })->values();
+    }
+
+    /**
+     * Aprendices del empalme que aún no diligencian el Formulario de Satisfacción (person_id).
+     */
+    public static function sinSatisfaccion(Empalme $empalme): array
+    {
+        $respondieron = DB::table('th_satisfaccion_empalme')->where('empalme_id', $empalme->id)->pluck('person_id')->all();
+
+        return array_values(array_diff(array_keys(self::aprendicesFirmantes($empalme)), $respondieron));
+    }
+
+    /**
+     * Quiénes faltan por firmar el acta, con su rol: «Nombre (rol)».
+     */
+    public static function firmasPendientes(Empalme $empalme): array
+    {
+        $firmaron = $empalme->acta ? $empalme->acta->firmas()->pluck('person_id')->all() : [];
+        $pendientes = [];
+        foreach (self::aprendicesFirmantes($empalme) as $personId => $rol) {
+            if (!in_array($personId, $firmaron)) {
+                $pendientes[] = self::nombre($personId) . " ({$rol})";
+            }
+        }
+        foreach (self::firmantesExternos($empalme) as $externo) {
+            if (!$externo['firma']) {
+                $pendientes[] = ($externo['nombre'] ?? 'Sin designar') . " ({$externo['rol']})";
+            }
+        }
+
+        return $pendientes;
+    }
+
+    /**
+     * Nombres de las personas indicadas, para los mensajes.
+     */
+    public static function nombres(array $personIds): string
+    {
+        return collect($personIds)->map(fn ($id) => self::nombre($id))->implode(', ');
     }
 
     /**

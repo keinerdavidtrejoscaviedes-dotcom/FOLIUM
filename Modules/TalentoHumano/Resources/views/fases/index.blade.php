@@ -14,10 +14,14 @@
     {{-- Errores del registro; los de cada fase se muestran en su formulario de edición --}}
     @if ($errors->registrar->any())
         <div class="mb-6 rounded-2xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200" role="alert">
-            <p class="font-semibold"><i class="fas fa-circle-exclamation mr-1" aria-hidden="true"></i> No se registró la fase:</p>
+            {{-- HU-011A, esc. 2: con datos vacíos se muestra el aviso general y se señala lo que falta --}}
+            @php $faltanDatos = in_array('Este campo es obligatorio', $errors->registrar->all(), true); @endphp
+            <p class="font-semibold"><i class="fas fa-circle-exclamation mr-1" aria-hidden="true"></i> {{ $faltanDatos ? 'Debe completar los campos obligatorios' : 'No se registró la fase:' }}</p>
             <ul class="mt-2 list-disc space-y-0.5 pl-5">
-                @foreach (array_unique($errors->registrar->all()) as $error)
-                    <li>{{ $error }}</li>
+                @foreach (['numero' => 'Número de la fase', 'fecha_inicio' => 'Fecha de inicio', 'fecha_fin' => 'Fecha de fin'] as $campo => $etiqueta)
+                    @foreach ($errors->registrar->get($campo) as $error)
+                        <li>{{ $faltanDatos ? "{$etiqueta}: {$error}" : $error }}</li>
+                    @endforeach
                 @endforeach
             </ul>
         </div>
@@ -118,22 +122,22 @@
         </div>
 
         @if ($puedeGestionar)
-        <form method="POST" action="{{ route('talentohumano.fases.store') }}" class="h-fit rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <form method="POST" action="{{ route('talentohumano.fases.store') }}" novalidate class="h-fit rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
             @csrf
             <h2 class="font-bold text-[#001A29]">Registrar fase</h2>
             <p class="mt-1 text-xs text-slate-500">Las fases se identifican por su número (por ejemplo, la fase 49). Sus fechas no pueden cruzarse con las de otra fase.</p>
 
             <label class="mt-4 block">
                 <span class="text-sm font-semibold text-slate-700">Número de la fase</span>
-                <input type="number" name="numero" value="{{ old('numero', $siguienteNumero) }}" min="1" required class="{{ $claseCampo }}">
+                <input type="number" name="numero" value="{{ old('numero', $siguienteNumero) }}" min="1" required class="{{ $claseCampo }} {{ $errors->registrar->has('numero') ? 'ring-red-400' : '' }}">
             </label>
             <label class="mt-3 block">
                 <span class="text-sm font-semibold text-slate-700">Fecha de inicio</span>
-                <input type="date" name="fecha_inicio" value="{{ old('fecha_inicio') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }}">
+                <input type="date" name="fecha_inicio" value="{{ old('fecha_inicio') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }} {{ $errors->registrar->has('fecha_inicio') ? 'ring-red-400' : '' }}">
             </label>
             <label class="mt-3 block">
                 <span class="text-sm font-semibold text-slate-700">Fecha de fin</span>
-                <input type="date" name="fecha_fin" value="{{ old('fecha_fin') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }}">
+                <input type="date" name="fecha_fin" value="{{ old('fecha_fin') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }} {{ $errors->registrar->has('fecha_fin') ? 'ring-red-400' : '' }}">
             </label>
 
             <button type="submit" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">

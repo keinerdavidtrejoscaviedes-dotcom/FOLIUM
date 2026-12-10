@@ -9,6 +9,8 @@
         <p class="mt-1 text-sm text-slate-600">Inventario, visita a la unidad productiva y firma del acta de recibimiento del cargo.</p>
     </div>
 
+    @include('talentohumano::aprendiz._empalmes', ['ruta' => 'talentohumano.aprendiz.empalme'])
+
     @if (!$empalme)
         @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-handshake', 'titulo' => 'No tienes un empalme asignado', 'texto' => 'El empalme se habilita cuando quedas seleccionado en el acta o cuando debes entregar tu cargo al terminar la fase.'])
     @else
@@ -56,14 +58,17 @@
             <h2 class="font-bold text-[#001A29]">1. Inventario del cargo</h2>
             @if ($editaInventario)
                 <p class="text-xs text-slate-500">{{ $papel === 'saliente' ? 'Ajusta el inventario real que entregas: agrega o quita implementos e indica cantidad y estado.' : 'El cargo no tiene aprendiz saliente: registra el inventario inicial. Quedará pendiente de validación por el Gestor de Talento Humano.' }}</p>
-                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.inventario') }}" class="mt-4">
+                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.inventario', ['empalme' => $empalme->id]) }}" class="mt-4">
                     @csrf
                     <div class="overflow-x-auto">
                         <table class="block w-full text-left text-sm sm:table">
                             <thead class="hidden text-xs uppercase tracking-wider text-slate-500 sm:table-header-group"><tr><th class="py-2 pr-2">Implemento</th><th class="w-24 px-2 py-2">Cantidad</th><th class="w-36 px-2 py-2">Estado</th><th class="px-2 py-2">Observación</th><th class="w-10"><span class="sr-only">Quitar</span></th></tr></thead>
                             <tbody id="filas-inventario" class="block sm:table-row-group">
                                 @php
-                                    $filas = $empalme->inventarios->map(fn ($i) => ['item' => $i->item, 'cantidad' => $i->cantidad, 'estado' => $i->estado, 'observacion' => $i->novedad, 'falta_cantidad' => false, 'falta_estado' => false])
+                                    // Si no se guardó nada, se muestra lo que el aprendiz envió; si no, lo guardado más lo incompleto.
+                                    // toBase(): sin ítems, map() sigue siendo una colección de modelos y merge() falla con arreglos
+                                    $filas = (session('sinGuardar') && session('itemsInvalidos') ? collect() : $empalme->inventarios->toBase()
+                                        ->map(fn ($i) => ['item' => $i->item, 'cantidad' => $i->cantidad, 'estado' => $i->estado, 'observacion' => $i->novedad, 'falta_cantidad' => false, 'falta_estado' => false]))
                                         ->merge(collect(session('itemsInvalidos', []))->map(fn ($i) => $i + ['observacion' => '']));
                                 @endphp
                                 @foreach ($filas->isEmpty() ? collect([['item' => '', 'cantidad' => '', 'estado' => '', 'observacion' => '', 'falta_cantidad' => false, 'falta_estado' => false]]) : $filas as $n => $fila)
@@ -93,7 +98,7 @@
                 </form>
             @elseif ($verificaInventario)
                 <p class="text-xs text-slate-500">Revisa cada implemento en la unidad. Marca «Coincide» o describe la diferencia: la novedad queda documentada y se avisa al Gestor de Talento Humano.</p>
-                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.verificacion') }}" class="mt-4 space-y-2">
+                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.verificacion', ['empalme' => $empalme->id]) }}" class="mt-4 space-y-2">
                     @csrf
                     @foreach ($empalme->inventarios as $item)
                         <div class="grid items-center gap-2 rounded-2xl bg-slate-50 p-3 text-sm sm:grid-cols-[1fr_auto_1fr]">
@@ -143,7 +148,7 @@
             @elseif (!$verificado)
                 <p class="mt-2 text-sm text-slate-500"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Se habilita cuando el inventario esté verificado.</p>
             @elseif (!$cerrado)
-                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.visita') }}" class="mt-3 space-y-3">
+                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.visita', ['empalme' => $empalme->id]) }}" class="mt-3 space-y-3">
                     @csrf
                     <div class="max-w-xs">
                         <label for="fecha_visita" class="text-sm font-semibold text-slate-700">Fecha de la visita *</label>
@@ -193,7 +198,7 @@
                 @endforeach
             </ul>
             @if (!$yaFirme && !$cerrado && isset($aprendices[$p->user->person_id]))
-                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.firmar') }}" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <form method="POST" action="{{ route('talentohumano.aprendiz.empalme.firmar', ['empalme' => $empalme->id]) }}" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     @csrf
                     <p class="text-xs text-slate-500">Al firmar confirmas que el acta y el inventario son correctos. Se registra la fecha y la hora.</p>
                     <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#001A29] px-5 py-2 text-sm font-bold text-white hover:bg-[#00131E]"><i class="fas fa-signature" aria-hidden="true"></i> Firmar acta</button>
@@ -202,7 +207,7 @@
         </section>
 
         @if ($empalme->acta?->estado === 'firmada')
-            <a href="{{ route('talentohumano.aprendiz.satisfaccion') }}" class="flex items-center justify-between gap-3 rounded-3xl bg-[#001A29] p-5 text-white shadow-lg hover:bg-[#00131E]">
+            <a href="{{ route('talentohumano.aprendiz.satisfaccion', ['empalme' => $empalme->id]) }}" class="flex items-center justify-between gap-3 rounded-3xl bg-[#001A29] p-5 text-white shadow-lg hover:bg-[#00131E]">
                 <span><span class="block font-bold">4. Formulario de Satisfacción del Empalme</span><span class="text-sm text-emerald-100/85">El acta está firmada: diligencia el formulario para cerrar el empalme.</span></span>
                 <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </a>

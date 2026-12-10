@@ -12,8 +12,6 @@ use Modules\TalentoHumano\Entities\Calificacion;
 use Modules\TalentoHumano\Entities\Cuestionario;
 use Modules\TalentoHumano\Entities\CuestionarioPregunta;
 use Modules\TalentoHumano\Entities\Postulacion;
-use Modules\TalentoHumano\Entities\Convocatoria;
-use Modules\TalentoHumano\Entities\Fase;
 use Modules\SICA\Entities\Person;
 use Modules\TalentoHumano\Support\Auditoria;
 use Modules\TalentoHumano\Support\PropuestaSeleccion;
@@ -28,13 +26,13 @@ class EntrevistaController extends Controller
         $user = auth()->user();
         $personId = $user->person_id ?? 1;
 
-        // Bloque 1: Convocatoria y fase activa
-        ['convocatoria' => $convocatoria, 'fase' => $fase] = $this->resolverConvocatoriaYFase();
-
-        // Bloque 2: Entrevistas asignadas al evaluador
+        // Bloque 1: Entrevistas asignadas al evaluador
         $entrevistas = $this->obtenerEntrevistasEvaluador($personId);
+        // El encabezado nombra la fase solo si todas las entrevistas listadas son de la misma
+        $fases = $entrevistas->pluck('convocatoria.fase')->filter()->unique('id');
+        $fase = $fases->count() === 1 ? $fases->first() : null;
 
-        // Bloque 3: Métricas de progreso del evaluador
+        // Bloque 2: Métricas de progreso del evaluador
         $metricas = $this->calcularMetricasEntrevistas($entrevistas);
 
         // Mis calificaciones de procesos terminados: solo puntaje y concepto, sin datos del aspirante (HU-041B esc. 3, HU-042B esc. 4)
@@ -43,7 +41,6 @@ class EntrevistaController extends Controller
             ->latest('updated_at')->get();
 
         return view('talentohumano::entrevistas.index', array_merge([
-            'convocatoria' => $convocatoria,
             'fase' => $fase,
             'entrevistas' => $entrevistas,
             'user' => $user,
@@ -294,20 +291,6 @@ class EntrevistaController extends Controller
     }
 
     /**
-     * Resuelve la convocatoria más reciente y su correspondiente fase formativa.
-     */
-    private function resolverConvocatoriaYFase(): array
-    {
-        $convocatoria = Convocatoria::with('fase')->orderByDesc('id')->first();
-        $fase = $convocatoria ? $convocatoria->fase : Fase::first();
-
-        return [
-            'convocatoria' => $convocatoria,
-            'fase' => $fase,
-        ];
-    }
-
-    /**
      * Obtiene el listado de entrevistas asignadas al evaluador con relaciones.
      */
     private function obtenerEntrevistasEvaluador(int $personId)
@@ -318,6 +301,7 @@ class EntrevistaController extends Controller
         })
         ->whereHas('convocatoria', fn ($q) => $q->where('estado', '!=', 'finalizada'))
         ->with([
+            'convocatoria.fase',
             'postulaciones.person',
             'postulaciones.course.program',
             'postulaciones.opciones.convocatoriaCargo.cargoActivado.cargo',

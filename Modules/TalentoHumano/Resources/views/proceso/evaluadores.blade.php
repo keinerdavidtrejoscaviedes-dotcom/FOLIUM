@@ -5,7 +5,7 @@
 <x-talentohumano::layouts.master title="Evaluadores · Fase {{ $fase->numero }}">
     <x-talentohumano::encabezado titulo="Evaluadores de la convocatoria · Fase {{ $fase->numero }}" hu="HU-026A · HU-026B · RN-042"
         :volver="auth()->user() && \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'activacion') ? route('talentohumano.fases.show', $fase->id) : route('talentohumano.panel')"
-        subtitulo="Instructores y psicólogos que apoyarán las entrevistas. El sistema incluye al Instructor Líder y a los instructores que lideran las fichas de la fase; si alguno no está en el centro, se puede retirar indicando el motivo." />
+        subtitulo="Instructores y psicólogos que apoyarán las entrevistas. El sistema incluye al Instructor Líder y a los instructores que lideran las fichas de la fase, que siempre participan. Los evaluadores que usted agregue se pueden quitar mientras no tengan entrevistas programadas." />
 
     @if (!$convocatoria)
         <div class="rounded-2xl bg-white p-10 text-center text-slate-600 shadow-sm ring-1 ring-slate-200">

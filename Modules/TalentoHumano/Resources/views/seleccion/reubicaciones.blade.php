@@ -31,7 +31,7 @@
                         Reubicaciones
                     </h1>
                     <p class="text-xs text-slate-500 sm:text-sm">
-                        Aprendices que no quedaron en ninguna de sus 3 opciones. Registra la decisión del comité (instructores y psicólogos que evaluaron).
+                        Aprendices que no quedaron en ninguna de sus opciones. Registra la decisión del comité (instructores y psicólogos que evaluaron).
                     </p>
                 </div>
             </div>
@@ -105,7 +105,7 @@
                             <div class="rounded-2xl bg-slate-50 p-3.5 border border-slate-100">
                                 <p class="text-xs text-slate-500 font-semibold">Prueba psicotécnica</p>
                                 @if ($evaluacion['prueba']?->puntaje !== null)
-                                    <p class="text-lg font-extrabold text-[#001A29] mt-0.5">{{ $puntos($evaluacion['prueba']->puntaje) }} <span class="text-xs font-semibold text-slate-400">/ 100</span></p>
+                                    <p class="text-lg font-extrabold text-[#001A29] mt-0.5">{{ $puntos($evaluacion['prueba']->puntaje) }} <span class="text-xs font-semibold text-slate-400">/ {{ $puntos($evaluacion['maximoPrueba']) }}</span></p>
                                 @else
                                     <p class="text-sm font-semibold text-slate-500 mt-1">{{ $evaluacion['prueba'] ? ucfirst(str_replace('_', ' ', $evaluacion['prueba']->estado)) : 'Sin aplicar' }}</p>
                                 @endif

@@ -204,6 +204,10 @@ class PostulacionController extends Controller
         if (!$postulacion->convocatoria?->estaCerrada()) {
             return back()->with('error', 'El análisis de hojas de vida se habilita al cerrar la convocatoria.');
         }
+        // Publicada el acta de seleccionados, el concepto ya sustentó la selección y no cambia
+        if ($postulacion->convocatoria->estado === 'finalizada') {
+            return back()->with('error', 'El proceso de selección terminó: el concepto de la hoja de vida no se puede modificar.');
+        }
         $evaluadorId = auth()->user()->person_id ?? 1;
 
         // Un solo concepto por postulante: si otro analista ya lo registró, no se sobrescribe

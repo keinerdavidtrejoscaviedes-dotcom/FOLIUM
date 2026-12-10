@@ -1,4 +1,5 @@
 {{-- Bloque: Inventario del Cargo (Entrega y Verificación RN-061) --}}
+@php $bloqueo = \Modules\TalentoHumano\Support\ActaRecibimiento::inventarioBloqueado($empalme); @endphp
 <section class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-200/70 overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-3 p-6 pb-4 border-b border-slate-100">
         <div>
@@ -11,11 +12,17 @@
             </p>
         </div>
 
-        <button type="button" onclick="document.getElementById('form-nuevo-item').classList.toggle('hidden')"
-                class="rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
-            <i class="fas fa-plus text-xs"></i> Agregar elemento
-        </button>
+        @unless ($bloqueo)
+            <button type="button" onclick="document.getElementById('form-nuevo-item').classList.toggle('hidden')"
+                    class="rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                <i class="fas fa-plus text-xs"></i> Agregar elemento
+            </button>
+        @endunless
     </div>
+
+    @if ($bloqueo)
+        <p class="border-b border-slate-100 bg-slate-50/80 px-6 py-3 text-xs text-slate-600"><i class="fas fa-lock mr-1" aria-hidden="true"></i>{{ $bloqueo }}</p>
+    @endif
 
     {{-- Formulario desplegable para agregar nuevo ítem --}}
     <div id="form-nuevo-item" class="hidden bg-slate-50/80 p-5 border-b border-slate-100">
@@ -78,9 +85,9 @@
                         <td class="px-4 py-3 text-center">
                             <form action="{{ route('talentohumano.empalmes.items.toggle', [$empalme->id, $inv->id]) }}" method="POST">
                                 @csrf
-                                <button type="submit"
-                                        class="inline-grid h-6 w-6 place-items-center rounded-lg border transition {{ $inv->verificado ? 'bg-[#001A29] border-[#001A29] text-white shadow-xs' : 'border-slate-300 hover:border-[#001A29]' }}"
-                                        title="Alternar verificación">
+                                <button type="submit" @disabled($bloqueo)
+                                        class="inline-grid disabled:cursor-not-allowed disabled:opacity-60 h-6 w-6 place-items-center rounded-lg border transition {{ $inv->verificado ? 'bg-[#001A29] border-[#001A29] text-white shadow-xs' : 'border-slate-300 hover:border-[#001A29]' }}"
+                                        title="{{ $bloqueo ?? 'Alternar verificación' }}">
                                     @if ($inv->verificado)
                                         <i class="fas fa-check text-xs"></i>
                                     @endif

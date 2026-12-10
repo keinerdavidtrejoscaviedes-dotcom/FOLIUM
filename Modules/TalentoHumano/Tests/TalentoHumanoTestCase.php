@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\TalentoHumano\Entities\Fase;
+use Modules\TalentoHumano\Http\Middleware\HoraColombia;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -59,6 +60,9 @@ abstract class TalentoHumanoTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Igual que las peticiones del módulo: today() y now() de las pruebas en hora de Colombia
+        date_default_timezone_set(HoraColombia::ZONA);
 
         $this->withoutVite();
         Mail::fake();

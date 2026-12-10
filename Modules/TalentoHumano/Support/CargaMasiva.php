@@ -28,7 +28,7 @@ class CargaMasiva
         return HojaExcel::escribir([
             'Asignaciones' => [self::COLUMNAS],
             'Cargos activos' => array_merge([['Nombre exacto del cargo', 'Nivel', 'Área']], $cargos->all()),
-            'Unidades productivas' => array_merge([['Nombre exacto de la unidad']], DB::table('productive_units')->whereNull('deleted_at')->orderBy('name')->pluck('name')->map(fn ($n) => [$n])->all()),
+            'Unidades productivas' => array_merge([['Nombre exacto de la unidad']], UnidadesProductivas::activas()->orderBy('name')->pluck('name')->map(fn ($n) => [$n])->all()),
             'Instrucciones' => [
                 ['Cómo diligenciar la hoja Asignaciones'],
                 ['Una fila por aprendiz que ya ocupa un cargo en la fase en curso.'],
@@ -57,7 +57,8 @@ class CargaMasiva
 
         $cargos = Cargo::all()->keyBy(fn ($c) => Str::lower($c->nombre));
         $unidades = DB::table('productive_units')->whereNull('deleted_at')->pluck('id', 'name')->mapWithKeys(fn ($id, $n) => [Str::lower($n) => $id]);
-        $correctas = $errores = $vistos = [];
+        $inactivas = UnidadesProductivas::inactivas();
+        $correctas = $errores = $vistos = $porCargo = [];
 
         foreach ($filas as $numero => $fila) {
             if ($numero === $numeroEncabezado || !array_filter($fila, fn ($v) => trim($v) !== '')) {
@@ -71,6 +72,7 @@ class CargaMasiva
             $fecha = HojaExcel::fecha($valor('fecha_inicio'));
             $nombresUnidades = array_filter(array_map('trim', explode(',', $valor('unidad_productiva'))));
             $faltantes = array_filter($nombresUnidades, fn ($u) => !isset($unidades[Str::lower($u)]));
+            $apagadas = array_filter($nombresUnidades, fn ($u) => in_array((int) ($unidades[Str::lower($u)] ?? 0), $inactivas, true));
             $ocupada = $aprendiz ? GestionAsignaciones::ocupada($aprendiz->id, $fase->id) : null;
 
             $motivo = match (true) {
@@ -83,9 +85,10 @@ class CargaMasiva
                 !$fecha => 'La fecha de inicio no es válida (use dd/mm/aaaa).',
                 $fecha->copy()->startOfDay()->lt(today()) => 'La fecha de inicio no puede ser anterior a hoy.',
                 (bool) $faltantes => 'La unidad productiva «' . reset($faltantes) . '» no existe.',
+                (bool) $apagadas => 'La unidad productiva «' . reset($apagadas) . '» está inactiva.',
                 (bool) $ocupada => "El aprendiz ya tiene un cargo en esta fase ({$ocupada?->cargo->nombre}).",
                 isset($vistos[$aprendiz->id]) => "El aprendiz ya aparece en la fila {$vistos[$aprendiz->id]} del archivo.",
-                default => null,
+                default => GestionAsignaciones::sinCupo($cargo, $fase, $porCargo[$cargo->id] ?? 0),
             };
             if ($motivo) {
                 $errores[] = ['fila' => $numero, 'documento' => $documento ?: $valor('documento'), 'cargo' => $nombreCargo, 'motivo' => $motivo];
@@ -93,6 +96,7 @@ class CargaMasiva
             }
 
             $vistos[$aprendiz->id] = $numero;
+            $porCargo[$cargo->id] = ($porCargo[$cargo->id] ?? 0) + 1;
             $correctas[] = [
                 'fila' => $numero, 'person_id' => $aprendiz->id, 'documento' => $aprendiz->documento, 'nombre' => $aprendiz->nombre,
                 'cargo_id' => $cargo->id, 'cargo' => $cargo->nombre, 'fecha_inicio' => $fecha->toDateString(),

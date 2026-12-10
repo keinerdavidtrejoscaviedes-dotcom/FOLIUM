@@ -6,15 +6,17 @@
         <p class="mt-1 text-sm text-slate-600">Lo diligencian el aprendiz que entrega y el que recibe, después de firmar el acta.</p>
     </div>
 
+    @include('talentohumano::aprendiz._empalmes', ['ruta' => 'talentohumano.aprendiz.satisfaccion'])
+
     @if (!$empalme)
         @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-handshake', 'titulo' => 'No tienes un empalme asignado'])
     @elseif ($respuesta)
-        @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-circle-check', 'titulo' => 'Ya diligenciaste el formulario', 'texto' => 'Lo enviaste el ' . \Illuminate\Support\Carbon::parse($respuesta->created_at)->format('d/m/Y h:i a') . '. ' . ($empalme->estado === 'cerrado' ? 'El empalme ya tiene el visto bueno del Gestor de Talento Humano.' : 'Falta el visto bueno del Gestor de Talento Humano para cerrar el empalme.'), 'enlace' => [route('talentohumano.aprendiz.empalme'), 'Ver mi empalme']])
+        @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-circle-check', 'titulo' => 'Ya diligenciaste el formulario', 'texto' => 'Lo enviaste el ' . \Illuminate\Support\Carbon::parse($respuesta->created_at)->format('d/m/Y h:i a') . '. ' . ($empalme->estado === 'cerrado' ? 'El empalme ya tiene el visto bueno del Gestor de Talento Humano.' : 'Falta el visto bueno del Gestor de Talento Humano para cerrar el empalme.'), 'enlace' => [route('talentohumano.aprendiz.empalme', ['empalme' => $empalme->id]), 'Ver mi empalme']])
     @elseif ($empalme->acta?->estado !== 'firmada')
         {{-- HU-054, esc. 3 --}}
-        @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-lock', 'titulo' => 'Primero debe firmarse el acta de recibimiento', 'texto' => 'El formulario se habilita cuando todas las partes firman el acta del empalme.', 'enlace' => [route('talentohumano.aprendiz.empalme'), 'Ir a mi empalme']])
+        @include('talentohumano::aprendiz._aviso', ['icono' => 'fa-lock', 'titulo' => 'Primero debe firmarse el acta de recibimiento', 'texto' => 'El formulario se habilita cuando todas las partes firman el acta del empalme.', 'enlace' => [route('talentohumano.aprendiz.empalme', ['empalme' => $empalme->id]), 'Ir a mi empalme']])
     @else
-        <form method="POST" action="{{ route('talentohumano.aprendiz.satisfaccion.enviar') }}" class="space-y-4">
+        <form method="POST" action="{{ route('talentohumano.aprendiz.satisfaccion.enviar', ['empalme' => $empalme->id]) }}" class="space-y-4">
             @csrf
             <p class="text-sm text-slate-600">Empalme del cargo <strong>{{ $empalme->cargo?->nombre }}</strong>. Todas las preguntas son obligatorias.</p>
             @foreach (AprendizController::PREGUNTAS_SATISFACCION as $i => $pregunta)

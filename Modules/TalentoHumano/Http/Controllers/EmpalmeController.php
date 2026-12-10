@@ -84,6 +84,12 @@ class EmpalmeController extends Controller
      */
     public function toggleItem($empalmeId, $itemId)
     {
+        if ($bloqueo = ActaRecibimiento::inventarioBloqueado(Empalme::with('acta')->findOrFail($empalmeId))) {
+            return request()->ajax() || request()->wantsJson()
+                ? response()->json(['success' => false, 'message' => $bloqueo], 422)
+                : back()->with('error', $bloqueo);
+        }
+
         $item = InventarioEmpalme::where('empalme_id', $empalmeId)->findOrFail($itemId);
         $item->verificado = !$item->verificado;
         $item->save();
@@ -104,6 +110,11 @@ class EmpalmeController extends Controller
      */
     public function agregarItem(Request $request, $empalmeId)
     {
+        $empalme = Empalme::with('acta')->findOrFail($empalmeId);
+        if ($bloqueo = ActaRecibimiento::inventarioBloqueado($empalme)) {
+            return back()->with('error', $bloqueo);
+        }
+
         $request->validate([
             'item' => 'required|string|max:255',
             'cantidad' => 'required|integer|min:1',
@@ -112,13 +123,18 @@ class EmpalmeController extends Controller
         ]);
 
         $item = InventarioEmpalme::create([
-            'empalme_id' => $empalmeId,
+            'empalme_id' => $empalme->id,
             'item' => $request->item,
             'cantidad' => $request->cantidad,
             'estado' => $request->estado,
-            'verificado' => true,
+            // Un ítem nuevo no está verificado: lo debe revisar quien recibe el cargo (HU-052 esc. 2)
+            'verificado' => false,
             'novedad' => $request->novedad,
         ]);
+
+        if ($empalme->acta && !empty($empalme->acta->contenido['inventario_verificado'])) {
+            $empalme->acta->update(['contenido' => array_merge($empalme->acta->contenido, ['inventario_verificado' => null])]);
+        }
 
         Auditoria::registrar('inventario_agregado', $item, [], $item->only(['item', 'cantidad', 'estado', 'novedad']) + ['empalme' => (int) $empalmeId]);
 
@@ -143,7 +159,7 @@ class EmpalmeController extends Controller
     }
 
     /**
-     * Otorga el visto bueno oficial del instructor (RF-013).
+     * Otorga el visto bueno del Gestor de Talento Humano (RF-013, HU-030).
      */
     public function vistoBueno(Request $request, $empalmeId)
     {
@@ -163,10 +179,13 @@ class EmpalmeController extends Controller
 
         // RN-024 y RN-027: el empalme cierra con el acta firmada y el Formulario de Satisfacción de ambos aprendices
         if ($empalme->acta?->estado !== 'firmada') {
-            return back()->with('error', 'El acta de recibimiento aún no tiene todas las firmas.');
+            $faltan = ActaRecibimiento::firmasPendientes($empalme);
+
+            return back()->with('error', 'El acta de recibimiento aún no tiene todas las firmas.' . ($faltan ? ' Faltan: ' . implode(', ', $faltan) . '.' : ''));
         }
         if (!ActaRecibimiento::satisfaccionCompleta($empalme)) {
-            return back()->with('error', 'Los aprendices aún no diligencian el Formulario de Satisfacción del Empalme.');
+            return back()->with('error', 'Los aprendices aún no diligencian el Formulario de Satisfacción del Empalme. Falta: '
+                . ActaRecibimiento::nombres(ActaRecibimiento::sinSatisfaccion($empalme)) . '.');
         }
         // HU-030 esc. 4: sin saliente, el inventario es inicial y debe estar validado por el Gestor (HU-033)
         if ($empalme->participantes->where('papel', 'saliente')->isEmpty() && empty($empalme->acta->contenido['inventario_validado'])) {
@@ -184,7 +203,8 @@ class EmpalmeController extends Controller
             $empalme->participantes->where('papel', 'receptor')->pluck('asignacion')->filter()
                 ->where('estado', 'asignada')
                 ->each(function ($asignacion) {
-                    $asignacion->update(['estado' => 'vigente']);
+                    // La vinculación empieza el día del visto bueno, salvo que ya tuviera fecha de inicio
+                    $asignacion->update(['estado' => 'vigente', 'fecha_inicio' => $asignacion->fecha_inicio ?? today()]);
                     // HU-030 esc. 6: el aprendiz del cargo Gestor de TH recibe el rol (RN-067)
                     GestionAsignaciones::sincronizarRolGestor($asignacion);
                 });
@@ -214,7 +234,9 @@ class EmpalmeController extends Controller
     {
         $query = Empalme::with([
             'cargo',
+            'fase',
             'participantes.asignacion.person',
+            'participantes.asignacion.fase',
             'inventarios',
             'acta.firmas',
             'vistoBuenoPor'
@@ -226,7 +248,7 @@ class EmpalmeController extends Controller
 
         // Filtro por estado
         if ($request->filled('estado') && $request->estado !== 'todos') {
-            $query->where('estado', $request->estado);
+            $query->whereIn('estado', $request->estado === 'firmado' ? ['firmado', 'cerrado'] : [$request->estado]);
         }
 
         // Búsqueda por cargo o aprendiz
@@ -241,7 +263,17 @@ class EmpalmeController extends Controller
             });
         }
 
-        return $query->orderByDesc('id')->get();
+        // Las firmas que exige cada acta dependen de la plantilla del área y de los participantes del empalme
+        return $query->orderByDesc('id')->get()->each(function (Empalme $empalme) {
+            $aprendices = ActaRecibimiento::aprendicesFirmantes($empalme);
+            $externos = $empalme->acta ? ActaRecibimiento::firmantesExternos($empalme) : [];
+            $exigidos = array_intersect(array_keys(ActaRecibimiento::ROLES_EXTERNOS), ActaRecibimiento::firmantes($empalme));
+            $firmas = $empalme->acta?->firmas ?? collect();
+
+            $empalme->firmas_requeridas = count($aprendices) + count($exigidos);
+            $empalme->firmas_hechas = $firmas->whereIn('person_id', array_keys($aprendices))->count()
+                + collect($externos)->filter(fn ($externo) => $externo['firma'])->count();
+        });
     }
 
     /**
@@ -257,7 +289,8 @@ class EmpalmeController extends Controller
         $todosEmpalmes = $faseQuery->get();
         $total = $todosEmpalmes->count();
         $enCurso = $todosEmpalmes->where('estado', 'en_curso')->count();
-        $firmados = $todosEmpalmes->where('estado', 'firmado')->count();
+        // Un empalme cerrado con visto bueno también tiene el acta completa
+        $firmados = $todosEmpalmes->whereIn('estado', ['firmado', 'cerrado'])->count();
         $pendientes = $todosEmpalmes->where('estado', 'pendiente')->count();
         $porcentajeFirmas = $total > 0 ? round(($firmados / $total) * 100) : 0;
 

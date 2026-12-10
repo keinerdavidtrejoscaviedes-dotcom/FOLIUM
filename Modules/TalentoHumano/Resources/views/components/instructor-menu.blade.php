@@ -3,7 +3,7 @@
     $usuario = auth()->user();
     $grupos = \Modules\TalentoHumano\Support\PanelInstructor::secciones($usuario);
     $etiquetas = \Modules\TalentoHumano\Support\PanelInstructor::etiquetas($usuario);
-    $actasPorFirmar = \Modules\TalentoHumano\Support\ActaRecibimiento::porFirmar($usuario->person_id)->count();
+    $actasPorFirmar = \Modules\TalentoHumano\Support\ActaRecibimiento::sinMiFirma($usuario->person_id)->count();
     $enlace = fn (bool $actual) => $actual
         ? 'bg-[#001A29] text-white shadow-md shadow-[#001A29]/20'
         : 'text-slate-600 hover:bg-[#E9F5E1] hover:text-[#001A29]';

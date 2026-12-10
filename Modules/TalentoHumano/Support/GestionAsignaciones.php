@@ -24,6 +24,19 @@ class GestionAsignaciones
     }
 
     /**
+     * Mensaje si el cargo ya no tiene cupos libres en la fase, o null. El cupo es el de la activación del cargo en la
+     * fase y, si no se activó, el del catálogo. $porCrear cuenta las asignaciones que están por crearse en la misma carga.
+     */
+    public static function sinCupo(Cargo $cargo, Fase $fase, int $porCrear = 0): ?string
+    {
+        $cupos = (int) (DB::table('th_cargos_activados')->where('fase_id', $fase->id)->where('cargo_id', $cargo->id)->value('numero_aprendices')
+            ?? $cargo->numero_aprendices);
+        $ocupados = Asignacion::where('fase_id', $fase->id)->where('cargo_id', $cargo->id)->whereIn('estado', Asignacion::OCUPAN)->count();
+
+        return $ocupados + $porCrear < $cupos ? null : "El cargo «{$cargo->nombre}» no tiene cupos libres en esta fase (cupos: {$cupos}).";
+    }
+
+    /**
      * Asignación de carga inicial: entra directamente en "vigente", sin acta ni empalme (RN-032).
      */
     public static function crearCargaInicial(int $personId, Cargo $cargo, Fase $fase, string $fechaInicio, string $justificacion, array $unidades = [], ?int $cargaId = null): Asignacion

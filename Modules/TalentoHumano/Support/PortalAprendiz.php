@@ -30,6 +30,8 @@ class PortalAprendiz
     public readonly ?Postulacion $postulacion;
     public readonly ?Asignacion $asignacion;
     public readonly ?Empalme $empalme;
+    /** Todos los empalmes en los que participa, primero los abiertos. */
+    public readonly Collection $empalmes;
     /** Tiene un cargo asignado o participa en un empalme: solo entonces ve el empalme y su formulario (HU-055). */
     public readonly bool $conCargo;
     /** Tiene alguna asignación, vigente o de fases anteriores: habilita «Mi cargo e historial» (HU-055). */
@@ -62,11 +64,14 @@ class PortalAprendiz
         $this->asignacion = Asignacion::with(['cargo.area', 'fase'])->where('person_id', $user->person_id)
             ->whereIn('estado', ['asignada', 'vigente'])->latest('id')->first();
 
-        $this->empalme = Empalme::with(['cargo.area', 'cargoReceptor', 'fase', 'acta.firmas', 'participantes.asignacion.persona'])
+        // Quien participa en varios empalmes (por ejemplo, entrega su cargo y recibe otro) elige cuál ver con ?empalme=
+        $this->empalmes = Empalme::with(['cargo.area', 'cargoReceptor', 'fase', 'acta.firmas', 'participantes.asignacion.persona'])
             ->whereHas('participantes.asignacion', fn ($q) => $q->where('person_id', $user->person_id))
-            ->orderByRaw("estado = 'cerrado'")->latest('id')->first();
+            ->orderByRaw("estado = 'cerrado'")->latest('id')->get();
+        $pedido = (int) request()->input('empalme');
+        $this->empalme = $pedido ? $this->empalmes->firstWhere('id', $pedido) : $this->empalmes->first();
 
-        $this->conCargo = (bool) ($this->asignacion || $this->empalme);
+        $this->conCargo = $this->asignacion || $this->empalmes->isNotEmpty();
         $this->conHistorial = $this->conCargo || Asignacion::where('person_id', $user->person_id)->exists();
     }
 

@@ -7,7 +7,7 @@
     $persona = $p->persona;
     $nombre = $persona->nombre ?? auth()->user()->nickname ?? 'Aprendiz';
     $iniciales = collect(explode(' ', $nombre))->filter()->take(2)->map(fn ($n) => mb_strtoupper(mb_substr($n, 0, 1)))->implode('');
-    $empalmePendiente = $p->empalme && $p->empalme->estado !== 'cerrado';
+    $empalmePendiente = $p->empalmes->contains(fn ($e) => $e->estado !== 'cerrado');
 
     // Cronograma y convocatoria solo para fichas habilitadas en la convocatoria (HU-043 esc. 3, HU-044 esc. 2)
     $menu = [

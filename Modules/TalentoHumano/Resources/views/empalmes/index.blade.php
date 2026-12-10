@@ -27,7 +27,7 @@
         <div class="flex items-center gap-2">
             <span class="rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-800 ring-1 ring-emerald-300/50 flex items-center gap-1.5 shadow-sm">
                 <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Fase {{ $fase->numero ?? '36' }} en curso
+                Fase {{ $fase->numero ?? '—' }}
             </span>
         </div>
     </div>
@@ -143,39 +143,37 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($empalmes as $emp)
                         @php
-                            $sal = $emp->participantes->firstWhere('papel', 'saliente');
-                            $rec = $emp->participantes->firstWhere('papel', 'receptor');
+                            $salientes = $emp->participantes->where('papel', 'saliente')->filter(fn ($p) => $p->asignacion?->person);
+                            $receptores = $emp->participantes->where('papel', 'receptor')->filter(fn ($p) => $p->asignacion?->person);
 
                             $totalInv = $emp->inventarios->count();
                             $verifInv = $emp->inventarios->where('verificado', true)->count();
-
-                            $firmasCount = $emp->acta ? $emp->acta->firmas->count() : 0;
                         @endphp
                         <tr class="hover:bg-[#E9F5E1]/30 transition">
                             <td class="px-5 py-4">
                                 <div class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                                    <span class="h-2 w-2 rounded-full {{ $emp->estado === 'firmado' ? 'bg-emerald-500' : ($emp->estado === 'en_curso' ? 'bg-amber-500' : 'bg-slate-300') }}"></span>
+                                    <span class="h-2 w-2 rounded-full {{ in_array($emp->estado, ['firmado', 'cerrado']) ? 'bg-emerald-500' : ($emp->estado === 'en_curso' ? 'bg-amber-500' : 'bg-slate-300') }}"></span>
                                     {{ $emp->cargo->nombre ?? 'Cargo' }}
                                 </div>
-                                <span class="text-[11px] text-slate-400 font-medium">Fase {{ $emp->fase->numero ?? '36' }} · Entrega individual</span>
+                                <span class="text-[11px] text-slate-400 font-medium">Fase {{ $emp->fase->numero ?? '—' }} · Entrega {{ $emp->tipo }}</span>
                             </td>
 
                             <td class="px-4 py-4 text-xs">
-                                @if ($sal && $sal->asignacion && $sal->asignacion->person)
+                                @forelse ($salientes as $sal)
                                     <p class="font-semibold text-slate-800">{{ $sal->asignacion->person->full_name }}</p>
-                                    <p class="text-slate-400 text-[11px]">Saliente (Fase 35)</p>
-                                @else
-                                    <span class="text-slate-400 italic">Por definir</span>
-                                @endif
+                                    <p class="text-slate-400 text-[11px]">Saliente (Fase {{ $sal->asignacion->fase->numero ?? '—' }})</p>
+                                @empty
+                                    <span class="text-slate-400 italic">Sin aprendiz saliente</span>
+                                @endforelse
                             </td>
 
                             <td class="px-4 py-4 text-xs">
-                                @if ($rec && $rec->asignacion && $rec->asignacion->person)
+                                @forelse ($receptores as $rec)
                                     <p class="font-semibold text-slate-800">{{ $rec->asignacion->person->full_name }}</p>
-                                    <p class="text-emerald-700 font-medium text-[11px]">Receptor (Fase 36)</p>
-                                @else
+                                    <p class="text-emerald-700 font-medium text-[11px]">Receptor (Fase {{ $rec->asignacion->fase->numero ?? '—' }})</p>
+                                @empty
                                     <span class="text-slate-400 italic">Por asignar</span>
-                                @endif
+                                @endforelse
                             </td>
 
                             <td class="px-4 py-4 text-center">
@@ -195,8 +193,8 @@
 
                             <td class="px-4 py-4 text-center">
                                 <div class="inline-flex items-center gap-1 text-xs">
-                                    <span class="rounded-full px-2 py-0.5 text-[11px] font-bold {{ $firmasCount >= 2 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
-                                        <i class="fas fa-signature mr-0.5"></i> {{ $firmasCount }}/3 firmas
+                                    <span class="rounded-full px-2 py-0.5 text-[11px] font-bold {{ $emp->firmas_requeridas && $emp->firmas_hechas >= $emp->firmas_requeridas ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+                                        <i class="fas fa-signature mr-0.5"></i> {{ $emp->firmas_hechas }}/{{ $emp->firmas_requeridas }} firmas
                                     </span>
                                 </div>
                             </td>
@@ -204,12 +202,13 @@
                             <td class="px-4 py-4">
                                 @php
                                     $chipClass = match ($emp->estado) {
-                                        'firmado' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300',
+                                        'firmado', 'cerrado' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300',
                                         'en_curso' => 'bg-amber-100 text-amber-800 ring-1 ring-amber-300',
                                         default => 'bg-slate-100 text-slate-600 ring-1 ring-slate-200',
                                     };
                                     $chipTexto = match ($emp->estado) {
                                         'firmado' => 'Firmado',
+                                        'cerrado' => 'Cerrado',
                                         'en_curso' => 'En curso',
                                         default => 'Pendiente',
                                     };

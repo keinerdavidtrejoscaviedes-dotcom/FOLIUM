@@ -7,61 +7,43 @@
         </span>
         @if ($empalme->visto_bueno_por)
             <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
-                <i class="fas fa-check-circle"></i> Visto bueno de Instructor otorgado
+                <i class="fas fa-check-circle"></i> Visto bueno del Gestor de TH otorgado
             </span>
         @endif
     </h2>
 
+    {{-- Un empalme grupal tiene varios aprendices por lado: se muestran todos, cada uno con su firma --}}
     <div class="grid gap-4 sm:grid-cols-2">
-        {{-- Aprendiz Saliente --}}
-        <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-            <div class="flex items-center justify-between mb-2">
-                <span class="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700 uppercase tracking-wider">
-                    Saliente (Fase 35)
-                </span>
-                @php
-                    $salienteFirma = $firmas->firstWhere('rol_firmante', 'Aprendiz Saliente');
-                @endphp
-                @if ($salienteFirma)
-                    <span class="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
-                        <i class="fas fa-signature"></i> Firmó digitalmente
-                    </span>
-                @else
-                    <span class="text-[11px] text-amber-600 font-medium">Pendiente de firma</span>
-                @endif
+        @foreach (['saliente' => 'Saliente', 'receptor' => 'Receptor'] as $papel => $etiqueta)
+            @php $delPapel = $empalme->participantes->where('papel', $papel); @endphp
+            <div class="rounded-2xl border p-4 {{ $papel === 'saliente' ? 'border-slate-100 bg-slate-50/70' : 'border-emerald-100 bg-emerald-50/40' }}">
+                @forelse ($delPapel as $participante)
+                    @php $firma = $firmas->firstWhere('person_id', $participante->asignacion?->person_id); @endphp
+                    <div class="{{ $loop->first ? '' : 'mt-3 border-t border-slate-200/70 pt-3' }}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ $papel === 'saliente' ? 'bg-slate-200/80 text-slate-700' : 'bg-[#001A29] text-white' }}">
+                                {{ $etiqueta }} (Fase {{ $participante->asignacion?->fase?->numero ?? '—' }})
+                            </span>
+                            @if ($firma)
+                                <span class="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                                    <i class="fas fa-signature" aria-hidden="true"></i> Firmó digitalmente
+                                </span>
+                            @else
+                                <span class="text-[11px] text-amber-600 font-medium">Pendiente de firma</span>
+                            @endif
+                        </div>
+                        <p class="font-bold text-slate-800 text-sm">
+                            {{ $participante->asignacion?->person?->full_name ?? 'Pendiente de registrar' }}
+                        </p>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Doc: {{ $participante->asignacion?->person?->document_number ?? '---' }}
+                        </p>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">{{ $papel === 'saliente' ? 'Sin aprendiz saliente (cargo nuevo)' : 'Receptor por asignar' }}</p>
+                @endforelse
             </div>
-            <p class="font-bold text-slate-800 text-sm">
-                {{ $saliente->asignacion->person->full_name ?? 'Pendiente de registrar' }}
-            </p>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Doc: {{ $saliente->asignacion->person->document_number ?? '---' }}
-            </p>
-        </div>
-
-        {{-- Aprendiz Receptor --}}
-        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
-            <div class="flex items-center justify-between mb-2">
-                <span class="rounded-full bg-[#001A29] px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
-                    Receptor (Fase 36)
-                </span>
-                @php
-                    $receptorFirma = $firmas->firstWhere('rol_firmante', 'Aprendiz Receptor');
-                @endphp
-                @if ($receptorFirma)
-                    <span class="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
-                        <i class="fas fa-signature"></i> Firmó digitalmente
-                    </span>
-                @else
-                    <span class="text-[11px] text-amber-600 font-medium">Pendiente de firma</span>
-                @endif
-            </div>
-            <p class="font-bold text-slate-800 text-sm">
-                {{ $receptor->asignacion->person->full_name ?? 'Pendiente de registrar' }}
-            </p>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Doc: {{ $receptor->asignacion->person->document_number ?? '---' }}
-            </p>
-        </div>
+        @endforeach
     </div>
 
     {{-- Acciones de Acompañamiento del Instructor --}}

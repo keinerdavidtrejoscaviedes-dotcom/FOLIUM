@@ -28,7 +28,7 @@
             <div class="mb-6 grid gap-4 lg:grid-cols-2">
                 <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                     <h2 class="font-bold text-[#001A29]">Aprendices por reubicar ({{ $porReubicar->count() }})</h2>
-                    <p class="text-xs text-slate-500">No quedaron seleccionados en ninguna de sus 3 opciones. Los decide el comité de reubicación.</p>
+                    <p class="text-xs text-slate-500">No quedaron seleccionados en ninguna de sus opciones. Los decide el comité de reubicación.</p>
                     <ul class="mt-3 space-y-1 text-sm">
                         @foreach ($porReubicar as $postulacion)
                             <li>{{ $postulacion->nombre_completo }} <span class="text-xs text-slate-500">· ficha {{ $postulacion->course?->code }} · {{ $postulacion->course?->program?->name }}</span></li>

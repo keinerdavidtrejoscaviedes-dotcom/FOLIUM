@@ -14,21 +14,26 @@
                 Mis entrevistas
             </h1>
             <p class="mt-1 text-xs text-slate-500 sm:text-sm">
-                Solo ves las entrevistas y los aspirantes que tienes asignados en la convocatoria de la {{ $fase->romano ?? 'Fase actual' }} (HU-042).
+                Solo ves las entrevistas y los aspirantes que tienes asignados {{ $fase ? 'en la convocatoria de la ' . $fase->nombre() : 'en las convocatorias en curso' }} (HU-042).
             </p>
         </div>
 
         {{-- Acceso a Mi formato de entrevista (HU-040): el Psicólogo tiene su propio formato (psicológica), distinto al de los instructores --}}
+        {{-- Quien no califica (el Gestor consulta la lista) no tiene formato: no se le muestra el botón --}}
         @php
-            $formatoPropio = \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'formato_tecnico')
-                ? route('talentohumano.entrevistas.formato')
-                : route('talentohumano.formato.edit');
+            $formatoPropio = match (true) {
+                \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'formato_tecnico') => route('talentohumano.entrevistas.formato'),
+                \Modules\TalentoHumano\Support\AccesoTH::puede(auth()->user(), 'formato') => route('talentohumano.formato.edit'),
+                default => null,
+            };
         @endphp
-        <a href="{{ $formatoPropio }}"
-           class="rounded-full bg-[#E9F5E1] px-5 py-2.5 text-xs font-bold text-[#001A29] ring-1 ring-[#62E31D]/40 hover:bg-emerald-100 flex items-center gap-2 transition shadow-sm">
-            <i class="fas fa-list-check text-emerald-600"></i>
-            <span>Mi formato de entrevista</span>
-        </a>
+        @if ($formatoPropio)
+            <a href="{{ $formatoPropio }}"
+               class="rounded-full bg-[#E9F5E1] px-5 py-2.5 text-xs font-bold text-[#001A29] ring-1 ring-[#62E31D]/40 hover:bg-emerald-100 flex items-center gap-2 transition shadow-sm">
+                <i class="fas fa-list-check text-emerald-600"></i>
+                <span>Mi formato de entrevista</span>
+            </a>
+        @endif
     </div>
 
     {{-- Métricas de entrevistas asignadas (Mockup INS-07) --}}

@@ -32,8 +32,11 @@ use Modules\TalentoHumano\Http\Controllers\PruebaPsicotecnicaController;
 use Modules\TalentoHumano\Http\Controllers\SeleccionActasController;
 use Modules\TalentoHumano\Http\Controllers\SupervisionController;
 use Modules\TalentoHumano\Http\Controllers\TalentoHumanoController;
+use Modules\TalentoHumano\Http\Controllers\UnidadesProductivasController;
 use Modules\TalentoHumano\Http\Middleware\AdministradorTH;
+use Modules\TalentoHumano\Http\Middleware\HoraColombia;
 use Modules\TalentoHumano\Http\Middleware\PermisoTH;
+use Modules\TalentoHumano\Http\Middleware\SinCache;
 use Modules\TalentoHumano\Http\Middleware\SubmoduloLider;
 
 /*
@@ -49,12 +52,14 @@ Route::get('Talento-Humano', fn () => redirect()->route('talentohumano.index'));
 
 Route::prefix('talento-humano')
     ->name('talentohumano.')
+    ->middleware(HoraColombia::class)
     ->group(function () {
         // Página de presentación de FOLIUM (pública)
         Route::get('/', [TalentoHumanoController::class, 'index'])->name('index');
 
         // Desde aquí empieza el módulo: requiere iniciar sesión
-        Route::middleware('auth')->group(function () {
+        // SinCache: tras cerrar sesión, «Atrás» no vuelve a mostrar las pantallas internas (HU-001B esc. 1)
+        Route::middleware(['auth', SinCache::class])->group(function () {
             Route::get('panel', [TalentoHumanoController::class, 'panel'])->name('panel');
 
             // Submódulo "Instructor Líder de TH": Administrador y Líder de la estrategia (HU-037)
@@ -84,6 +89,13 @@ Route::prefix('talento-humano')
                         Route::patch('niveles/{clave}', 'nivel')->name('nivel');
                         Route::patch('areas/{area}', 'area')->whereNumber('area')->name('area');
                     });
+                });
+
+                // Unidades productivas: solo el Administrador (HU-060A a HU-060D)
+                Route::prefix('unidades')->name('unidades.')->controller(UnidadesProductivasController::class)->middleware(AdministradorTH::class)->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::patch('{unidad}/estado', 'estado')->whereNumber('unidad')->name('estado');
                 });
 
                 // Designaciones de instructores: solo el Administrador las modifica (HU-009, HU-010)

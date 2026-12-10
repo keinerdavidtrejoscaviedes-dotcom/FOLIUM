@@ -3,6 +3,7 @@
 namespace Modules\TalentoHumano\Tests\Feature\Verificacion;
 
 use Illuminate\Support\Facades\DB;
+use Modules\TalentoHumano\Entities\Fase;
 use Modules\TalentoHumano\Tests\TalentoHumanoTestCase;
 
 /** HU-041A/B y HU-042B: calificación de entrevistas por los evaluadores (psicólogo e instructor técnico). */
@@ -56,6 +57,41 @@ class VerificacionHuCalificacionTest extends TalentoHumanoTestCase
         $this->get($url)->assertOk()->assertSee('OBS-DEL-OTRO');
         DB::table('th_calificaciones')->where('postulacion_id', $asp)->where('evaluador_id', $this->actor('psicologo')->person_id)->delete();
         $this->get($url)->assertOk()->assertDontSee('OBS-DEL-OTRO');
+    }
+
+    /** El aviso del peso de la calificación se redacta según haya uno o varios evaluadores. */
+    public function test_aviso_del_peso_segun_el_numero_de_evaluadores(): void
+    {
+        [, $asp, $ent] = $this->escenario();
+        DB::table('th_entrevista_evaluadores')->insert(['entrevista_id' => $ent, 'person_id' => $this->actor('psicologo')->person_id, 'created_at' => now(), 'updated_at' => now()]);
+        $url = "/talento-humano/entrevistas/{$ent}/calificar/{$asp}";
+
+        $this->comoActor('psicologo')->get($url)->assertOk()
+            ->assertSee('por ahora usted es el único evaluador asignado a este aspirante')
+            ->assertDontSee('sus 1 evaluador');
+
+        DB::table('th_entrevista_evaluadores')->insert(['entrevista_id' => $ent, 'person_id' => $this->actor('instructor')->person_id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->get($url)->assertOk()->assertSee('se reparte por igual entre sus 2 evaluadores');
+    }
+
+    /** «Mis entrevistas» nombra la fase de las entrevistas que lista, no la de la convocatoria más reciente. */
+    public function test_mis_entrevistas_nombra_la_fase_de_lo_que_lista(): void
+    {
+        [$conv, , $ent] = $this->escenario();
+        $psicologo = $this->actor('psicologo')->person_id;
+        DB::table('th_entrevista_evaluadores')->insert(['entrevista_id' => $ent, 'person_id' => $psicologo, 'created_at' => now(), 'updated_at' => now()]);
+        $fase = Fase::find(DB::table('th_convocatorias')->where('id', $conv)->value('fase_id'));
+        // Convocatoria más reciente de otra fase, sin entrevistas del Psicólogo
+        [$convAjena, , $entAjena] = $this->escenario();
+        $faseAjena = Fase::find(DB::table('th_convocatorias')->where('id', $convAjena)->value('fase_id'));
+
+        $this->comoActor('psicologo')->get('/talento-humano/entrevistas')->assertOk()
+            ->assertSee("en la convocatoria de la {$fase->nombre()} (HU-042)")
+            ->assertDontSee("en la convocatoria de la {$faseAjena->nombre()}");
+
+        // Con entrevistas de dos fases no se nombra una sola
+        DB::table('th_entrevista_evaluadores')->insert(['entrevista_id' => $entAjena, 'person_id' => $psicologo, 'created_at' => now(), 'updated_at' => now()]);
+        $this->get('/talento-humano/entrevistas')->assertOk()->assertSee('en las convocatorias en curso (HU-042)');
     }
 
     public function test_hu041a_quien_no_es_evaluador_y_psicologo_en_tecnica(): void

@@ -3,6 +3,7 @@
 namespace Modules\TalentoHumano\Console;
 
 use Illuminate\Console\Command;
+use Modules\TalentoHumano\Http\Middleware\HoraColombia;
 use Modules\TalentoHumano\Support\PruebaVencida;
 
 /**
@@ -17,7 +18,8 @@ class VencerPruebas extends Command
 
     public function handle(): int
     {
-        $nombres = PruebaVencida::sincronizar();
+        // Los plazos se guardan en hora de Colombia, igual que en las pantallas
+        $nombres = HoraColombia::ejecutar(fn () => PruebaVencida::sincronizar());
         $this->info($nombres->isEmpty()
             ? 'No hay postulantes con el plazo de la prueba vencido.'
             : "Quedaron «No evaluado» {$nombres->count()} postulantes: " . $nombres->implode(', '));

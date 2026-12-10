@@ -115,6 +115,10 @@ class EmpalmesFaseController extends Controller
         if (empty($acta?->contenido['inventario_registrado'])) {
             return back()->with('error', 'El aprendiz entrante aún no registra el inventario inicial.');
         }
+        // Se valida una sola vez: no se sobrescriben quién lo validó ni la fecha
+        if (!empty($acta->contenido['inventario_validado'])) {
+            return back()->with('info', 'El inventario inicial de este cargo ya está validado.');
+        }
 
         $acta->update(['contenido' => array_merge($acta->contenido, [
             'inventario_validado' => ['fecha' => now()->toDateTimeString(), 'por' => auth()->user()->person_id],

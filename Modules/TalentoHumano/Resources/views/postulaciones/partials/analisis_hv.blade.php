@@ -58,6 +58,10 @@
         <p class="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
             <i class="fas fa-lock mr-1" aria-hidden="true"></i> El análisis de hojas de vida se habilita al cerrar la convocatoria.
         </p>
+    @elseif ($postulacion->convocatoria?->estado === 'finalizada')
+        <p class="mt-4 rounded-2xl bg-slate-50 p-3 text-xs text-slate-600">
+            <i class="fas fa-lock mr-1" aria-hidden="true"></i> El proceso de selección terminó: el concepto de la hoja de vida no se puede modificar.
+        </p>
     @elseif ($postulacion->analisisHv && (int) $postulacion->analisisHv->evaluador_id !== (int) auth()->user()->person_id)
         <p class="mt-4 rounded-xl bg-sky-50 p-3 text-xs text-sky-900">
             <i class="fas fa-circle-info mr-1" aria-hidden="true"></i> Esta hoja de vida ya fue analizada por {{ trim(($postulacion->analisisHv->evaluador->first_name ?? '') . ' ' . ($postulacion->analisisHv->evaluador->first_last_name ?? '')) ?: 'otro analista' }}; solo quien la analizó puede modificar el concepto.

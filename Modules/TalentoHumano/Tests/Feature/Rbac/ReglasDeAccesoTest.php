@@ -31,6 +31,12 @@ class ReglasDeAccesoTest extends TalentoHumanoTestCase
         $respuesta->assertDontSee(route('talentohumano.formato.edit'), false);
     }
 
+    public function test_mis_entrevistas_ofrece_el_formato_solo_a_quien_califica(): void
+    {
+        $this->comoActor('gestor')->get('/talento-humano/entrevistas')->assertOk()->assertDontSee('Mi formato de entrevista');
+        $this->comoActor('psicologo')->get('/talento-humano/entrevistas')->assertOk()->assertSee(route('talentohumano.formato.edit'), false);
+    }
+
     public function test_intento_denegado_queda_en_la_auditoria(): void
     {
         $aprendiz = $this->actor('aprendiz');

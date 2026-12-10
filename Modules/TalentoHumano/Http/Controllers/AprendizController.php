@@ -488,8 +488,8 @@ class AprendizController extends Controller
         $papel = $p->papel();
         $sinSaliente = $empalme->participantes->where('papel', 'saliente')->isEmpty();
         abort_unless($papel === 'saliente' || ($papel === 'receptor' && $sinSaliente), 403, 'No tiene permisos para realizar esta acción');
-        if ($empalme->visita_confirmada) {
-            return back()->with('error', 'La visita a la unidad ya se confirmó: el inventario no se puede cambiar.');
+        if ($bloqueo = ActaRecibimiento::inventarioBloqueado($empalme)) {
+            return back()->with('error', $bloqueo);
         }
 
         // Ítems sin cantidad o sin estado no se guardan; los demás sí (HU-053, esc. 4)
@@ -503,10 +503,17 @@ class AprendizController extends Controller
             $cantidad = filter_var($fila['cantidad'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $estado = trim((string) ($fila['estado'] ?? ''));
             if ($cantidad === false || $estado === '') {
-                $invalidos[] = ['item' => $item, 'cantidad' => $fila['cantidad'] ?? '', 'estado' => $estado, 'falta_cantidad' => $cantidad === false, 'falta_estado' => $estado === ''];
+                $invalidos[] = ['item' => $item, 'cantidad' => $fila['cantidad'] ?? '', 'estado' => $estado, 'observacion' => (string) ($fila['observacion'] ?? ''), 'falta_cantidad' => $cantidad === false, 'falta_estado' => $estado === ''];
                 continue;
             }
             $validos[] = ['item' => mb_substr($item, 0, 255), 'cantidad' => $cantidad, 'estado' => mb_substr($estado, 0, 80), 'novedad' => trim((string) ($fila['observacion'] ?? '')) ?: null];
+        }
+
+        // Si no hay ningún ítem completo no se toca nada: reemplazar el inventario lo dejaría vacío, también en el cargo
+        if (!$validos) {
+            return back()->with('itemsInvalidos', $invalidos)->with('sinGuardar', true)->with('error', $invalidos
+                ? 'No se guardó el inventario: indique la cantidad y el estado de cada ítem.'
+                : 'No se guardó el inventario: registre al menos un implemento.');
         }
 
         DB::transaction(function () use ($empalme, $validos) {
@@ -553,6 +560,9 @@ class AprendizController extends Controller
         if (empty($empalme->acta?->contenido['inventario_registrado'])) {
             return back()->with('error', 'El aprendiz saliente aún no registra el inventario que entrega.');
         }
+        if ($bloqueo = ActaRecibimiento::inventarioBloqueado($empalme)) {
+            return back()->with('error', $bloqueo);
+        }
 
         $items = $empalme->inventarios()->get();
         $marcas = (array) $request->input('verificacion', []);
@@ -595,6 +605,10 @@ class AprendizController extends Controller
     public function confirmarVisitaEmpalme(Request $request)
     {
         [$p, $empalme] = $this->empalmeEditable();
+        // La visita se confirma una sola vez: las firmas se hacen sobre su fecha y sus participantes
+        if ($empalme->visita_confirmada) {
+            return back()->with('error', 'La visita a la unidad ya se confirmó: no se puede cambiar.');
+        }
         if (!$this->inventarioVerificado($empalme)) {
             return back()->with('error', 'Primero debe verificarse el inventario del empalme.');
         }
@@ -680,10 +694,10 @@ class AprendizController extends Controller
         $empalme = $p->empalme;
         abort_unless($empalme && $p->papel(), 403, 'No tiene permisos para realizar esta acción');
         if ($empalme->acta?->estado !== 'firmada') {
-            return redirect()->route('talentohumano.aprendiz.satisfaccion')->with('error', 'Primero debe firmarse el acta de recibimiento.');
+            return redirect()->route('talentohumano.aprendiz.satisfaccion', ['empalme' => $empalme->id])->with('error', 'Primero debe firmarse el acta de recibimiento.');
         }
         if (DB::table('th_satisfaccion_empalme')->where('empalme_id', $empalme->id)->where('person_id', $p->user->person_id)->exists()) {
-            return redirect()->route('talentohumano.aprendiz.satisfaccion')->with('info', 'Ya diligenciaste el Formulario de Satisfacción.');
+            return redirect()->route('talentohumano.aprendiz.satisfaccion', ['empalme' => $empalme->id])->with('info', 'Ya diligenciaste el Formulario de Satisfacción.');
         }
 
         $reglas = ['comentario' => ['nullable', 'string', 'max:1000']];
@@ -705,7 +719,7 @@ class AprendizController extends Controller
         ]);
         Auditoria::registrar('satisfaccion_registrada', $empalme, [], ['cargo' => $empalme->cargo?->nombre]);
 
-        return redirect()->route('talentohumano.aprendiz.satisfaccion')->with('success', 'Formulario enviado. Cuando el Gestor de Talento Humano dé el visto bueno, tu asignación pasará a vigente.');
+        return redirect()->route('talentohumano.aprendiz.satisfaccion', ['empalme' => $empalme->id])->with('success', 'Formulario enviado. Cuando el Gestor de Talento Humano dé el visto bueno, tu asignación pasará a vigente.');
     }
 
     /**

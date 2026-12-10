@@ -204,6 +204,7 @@
                 </button>
             </div>
             <p id="programa-conteo" class="mt-1 text-xs text-slate-500" aria-live="polite"></p>
+            <p id="programa-repetido" class="mt-2 hidden text-xs font-semibold text-red-600" role="alert">Este tecnólogo ya está en la lista</p>
             <ul id="lista-programas" class="mt-3 space-y-2">
                 @foreach ($programasForm as $i => $programa)
                     <li class="flex flex-col gap-2 rounded-2xl bg-[#E9F5E1]/60 p-3 sm:flex-row sm:items-center" data-programa="{{ $programa['program_id'] }}">
@@ -384,9 +385,16 @@
                 filtroRed.addEventListener('change', filtrarProgramas);
                 filtroModalidad.addEventListener('change', filtrarProgramas);
                 const avisoSinProgramas = () => document.getElementById('sin-programas').classList.toggle('hidden', listaProgramas.children.length > 0);
+                // HU-004A, esc. 2: un tecnólogo ya agregado no se repite y se avisa al escogerlo
+                const avisarRepetido = () => {
+                    const repetido = selectorPrograma.value !== '' && !!listaProgramas.querySelector(`[data-programa="${selectorPrograma.value}"]`);
+                    document.getElementById('programa-repetido').classList.toggle('hidden', !repetido);
+                    return repetido;
+                };
+                selectorPrograma.addEventListener('change', avisarRepetido);
                 document.getElementById('boton-agregar-programa').addEventListener('click', () => {
                     const id = selectorPrograma.value;
-                    if (!id || listaProgramas.querySelector(`[data-programa="${id}"]`)) return;
+                    if (!id || avisarRepetido()) return;
                     const fila = document.getElementById('plantilla-programa').content.firstElementChild.cloneNode(true);
                     const n = contador++;
                     fila.dataset.programa = id;

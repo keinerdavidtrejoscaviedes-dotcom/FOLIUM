@@ -4,7 +4,7 @@
     $secciones = \Modules\TalentoHumano\Http\Controllers\InstructorLiderController::SECCIONES;
     $grupos = [
         'Proceso' => ['aprobaciones', 'supervision'],
-        'Gestión' => ['fases', 'asignaciones', 'catalogo', 'parametros', 'designaciones', 'plantillas'],
+        'Gestión' => ['fases', 'asignaciones', 'catalogo', 'parametros', 'unidades', 'designaciones', 'plantillas'],
         'Sistema' => ['alertas', 'auditoria'],
     ];
     $esAdministrador = \Modules\TalentoHumano\Support\AccesoTH::esAdministrador(auth()->user());

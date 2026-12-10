@@ -19,6 +19,7 @@ use Modules\TalentoHumano\Support\CargaMasiva;
 use Modules\TalentoHumano\Support\GestionAsignaciones;
 use Modules\TalentoHumano\Support\GestionFases;
 use Modules\TalentoHumano\Support\HojaExcel;
+use Modules\TalentoHumano\Support\UnidadesProductivas;
 use RuntimeException;
 
 /**
@@ -130,7 +131,7 @@ class AsignacionesController extends Controller
             'ocupada' => $aprendiz && $fase ? GestionAsignaciones::ocupada($aprendiz->id, $fase->id) : null,
             'cargos' => Cargo::where('estado', 'activo')->orderByRaw("FIELD(nivel, 'Gerente', 'Gestor', 'Lider', 'Equipo')")->orderBy('nombre')->with('area:id,nombre')->get(['id', 'nombre', 'nivel', 'numero_aprendices', 'area_id']),
             'ocupados' => $fase ? Asignacion::where('fase_id', $fase->id)->whereIn('estado', Asignacion::OCUPAN)->selectRaw('cargo_id, count(*) as total')->groupBy('cargo_id')->pluck('total', 'cargo_id') : collect(),
-            'unidades' => DB::table('productive_units')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id'),
+            'unidades' => UnidadesProductivas::activas()->orderBy('name')->pluck('name', 'id'),
             'sinGestor' => $fase && !$this->hayGestorVigente($fase),
         ]);
     }
@@ -147,9 +148,9 @@ class AsignacionesController extends Controller
             'cargo_id' => ['required', Rule::exists('th_cargos', 'id')->where('estado', 'activo')->whereNull('deleted_at')],
             'fecha_inicio' => ['required', 'date', 'after_or_equal:today'],
             'unidades' => ['array'],
-            'unidades.*' => [Rule::exists('productive_units', 'id')->whereNull('deleted_at')],
+            'unidades.*' => [Rule::exists('productive_units', 'id')->whereNull('deleted_at'), Rule::notIn(UnidadesProductivas::inactivas())],
             'justificacion' => ['required', 'string', 'max:2000'],
-        ], ['required' => 'Este campo es obligatorio', 'documento.regex' => 'El documento solo admite números (entre 5 y 15 dígitos)', 'fecha_inicio.after_or_equal' => 'La fecha de inicio no puede ser anterior a hoy', 'justificacion.required' => self::MENSAJE_JUSTIFICACION, 'cargo_id.exists' => 'Seleccione un cargo activo del catálogo']);
+        ], ['required' => 'Este campo es obligatorio', 'documento.regex' => 'El documento solo admite números (entre 5 y 15 dígitos)', 'fecha_inicio.after_or_equal' => 'La fecha de inicio no puede ser anterior a hoy', 'justificacion.required' => self::MENSAJE_JUSTIFICACION, 'cargo_id.exists' => 'Seleccione un cargo activo del catálogo', 'unidades.*.not_in' => 'La unidad productiva seleccionada está inactiva']);
 
         $aprendiz = Aprendices::porDocumento($datos['documento']);
         if (!$aprendiz || !$aprendiz->aprendiz_id) {
@@ -159,8 +160,13 @@ class AsignacionesController extends Controller
             throw ValidationException::withMessages(['documento' => "El aprendiz ya tiene un cargo en esta fase ({$ocupada->cargo->nombre})."]);
         }
 
+        $cargo = Cargo::find($datos['cargo_id']);
+        if ($sinCupo = GestionAsignaciones::sinCupo($cargo, $fase)) {
+            throw ValidationException::withMessages(['cargo_id' => $sinCupo]);
+        }
+
         $asignacion = DB::transaction(fn () => GestionAsignaciones::crearCargaInicial(
-            $aprendiz->id, Cargo::find($datos['cargo_id']), $fase, $datos['fecha_inicio'], trim($datos['justificacion']), $datos['unidades'] ?? []
+            $aprendiz->id, $cargo, $fase, $datos['fecha_inicio'], trim($datos['justificacion']), $datos['unidades'] ?? []
         ));
 
         return redirect()->route('talentohumano.lider.asignaciones.index')->with('success',
@@ -222,12 +228,19 @@ class AsignacionesController extends Controller
         $carga = DB::transaction(function () use ($revision, $fase, $justificacion) {
             $errores = $revision['errores'];
             $correctas = [];
+            $porCargo = [];
+            $catalogo = Cargo::whereIn('id', array_column($revision['correctas'], 'cargo_id'))->get()->keyBy('id');
             foreach ($revision['correctas'] as $fila) {
                 // Pudo cambiar algo entre la revisión y la confirmación
                 if ($ocupada = GestionAsignaciones::ocupada($fila['person_id'], $fase->id)) {
                     $errores[] = ['fila' => $fila['fila'], 'documento' => $fila['documento'], 'cargo' => $fila['cargo'], 'motivo' => "El aprendiz ya tiene un cargo en esta fase ({$ocupada->cargo->nombre})."];
                     continue;
                 }
+                if ($sinCupo = GestionAsignaciones::sinCupo($catalogo[$fila['cargo_id']], $fase, $porCargo[$fila['cargo_id']] ?? 0)) {
+                    $errores[] = ['fila' => $fila['fila'], 'documento' => $fila['documento'], 'cargo' => $fila['cargo'], 'motivo' => $sinCupo];
+                    continue;
+                }
+                $porCargo[$fila['cargo_id']] = ($porCargo[$fila['cargo_id']] ?? 0) + 1;
                 $correctas[] = $fila;
             }
 

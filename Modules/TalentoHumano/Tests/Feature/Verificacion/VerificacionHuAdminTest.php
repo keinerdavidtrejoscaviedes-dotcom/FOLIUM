@@ -288,6 +288,7 @@ class VerificacionHuAdminTest extends TalentoHumanoTestCase
         $cargo = DB::table('th_cargos')->where('estado', 'activo')->whereNull('deleted_at')->where('nombre', '!=', 'Gestor de Talento Humano')->orderBy('id')->first();
         $inactivo = DB::table('th_cargos')->whereNull('deleted_at')->where('estado', 'activo')->where('id', '!=', $cargo->id)->first();
         DB::table('th_cargos')->where('id', $inactivo->id)->update(['estado' => 'inactivo']);
+        DB::table('th_cargos')->where('id', $cargo->id)->update(['numero_aprendices' => 2]); // las dos filas correctas caben
         [, $d1] = $this->aprendizConDocumento('tp.01');
         [, $d2] = $this->aprendizConDocumento('tp.02');
         [, $d3] = $this->aprendizConDocumento('tp.03');

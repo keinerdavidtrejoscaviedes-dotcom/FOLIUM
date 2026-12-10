@@ -52,7 +52,14 @@ class PlantillaActaRequest extends FormRequest
             'columnas_inventario' => ['required', 'array', 'min:1'],
             'columnas_inventario.*.nombre' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
             'columnas_inventario.*.tipo' => ['required', Rule::in(array_keys(PlantillaActa::TIPOS_COLUMNA))],
-            'columnas_inventario.*.opciones' => ['array', 'required_if:columnas_inventario.*.tipo,lista'],
+            // HU-061A, esc. 4: la lista de una columna no repite estados (sin importar mayúsculas ni espacios)
+            'columnas_inventario.*.opciones' => ['array', 'required_if:columnas_inventario.*.tipo,lista', function ($campo, $valor, $falla) {
+                $opciones = collect((array) $valor)->map(fn ($o) => trim((string) $o))->filter();
+                $repetidas = $opciones->map(fn ($o) => mb_strtolower($o))->duplicates();
+                if ($repetidas->isNotEmpty()) {
+                    $falla("El estado «{$opciones[$repetidas->keys()->first()]}» ya existe en la lista");
+                }
+            }],
             'columnas_inventario.*.opciones.*' => ['string', 'max:60'],
             'items_base' => ['array'],
             'items_base.*.item' => ['required', 'string', 'max:255'],

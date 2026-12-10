@@ -4,6 +4,7 @@ namespace Modules\TalentoHumano\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
+use Modules\TalentoHumano\Entities\Asignacion;
 use Modules\TalentoHumano\Support\CondicionesMinimas;
 
 /**
@@ -50,6 +51,11 @@ class InstructorLiderController extends Controller
             'texto' => 'Los niveles jerárquicos y las áreas funcionales que se ofrecen al crear cargos.',
             'items' => ['Consultar los niveles y las áreas con los cargos que tiene cada uno.', 'Activar o desactivar un nivel o un área sin perder los cargos que ya lo usan.'],
         ],
+        'unidades' => [
+            'titulo' => 'Unidades productivas', 'icono' => 'fa-warehouse', 'hu' => 'HU-060', 'ruta' => 'talentohumano.lider.unidades.index', 'solo_admin' => true,
+            'texto' => 'Las unidades que se ofrecen en las asignaciones de cargo.',
+            'items' => ['Agregar unidades productivas.', 'Desactivar o activar una unidad sin perder los registros que ya la usan.', 'Consultar la lista con su estado.'],
+        ],
         'plantillas' => [
             'titulo' => 'Plantillas de acta', 'icono' => 'fa-file-signature', 'hu' => 'HU-007, HU-008', 'ruta' => 'talentohumano.lider.plantillas.index',
             'texto' => 'Las actas de recibimiento del cargo por área.',
@@ -89,7 +95,7 @@ class InstructorLiderController extends Controller
             'alertas' => $this->alertas($fase),
             'resumen' => $this->resumen(),
             // HU-057C: actas de recibimiento que firma como instructor del área
-            'actasPorFirmar' => \Modules\TalentoHumano\Support\ActaRecibimiento::porFirmar(auth()->user()->person_id)->count(),
+            'actasPorFirmar' => \Modules\TalentoHumano\Support\ActaRecibimiento::sinMiFirma(auth()->user()->person_id)->count(),
         ]);
     }
 
@@ -122,6 +128,8 @@ class InstructorLiderController extends Controller
         $cerrados = (clone $empalmes)->where('estado', 'cerrado')->count();
         $totalEmpalmes = (clone $empalmes)->count();
         $vinculados = DB::table('th_asignaciones')->where('fase_id', $fase->id)->where('estado', 'vigente')->count();
+        // La vinculación se completa cuando todos los aprendices con cargo en la fase quedaron vigentes
+        $conCargo = DB::table('th_asignaciones')->where('fase_id', $fase->id)->whereIn('estado', Asignacion::OCUPAN)->count();
 
         $avance = fn (int $hechos, int $total) => $total === 0 ? 'pendiente' : ($hechos >= $total ? 'completa' : 'en_curso');
 
@@ -138,7 +146,7 @@ class InstructorLiderController extends Controller
             ['icono' => 'fa-user-check', 'titulo' => 'Selección', 'valor' => "$validadas / $totalSelecciones", 'detalle' => 'propuestas validadas', 'estado' => $avance($validadas, $totalSelecciones)],
             ['icono' => 'fa-arrows-rotate', 'titulo' => 'Reubicaciones', 'valor' => $reubicaciones, 'detalle' => $sinReubicar . ' sin seleccionar', 'estado' => $sinReubicar ? 'en_curso' : ($reubicaciones ? 'completa' : 'pendiente')],
             ['icono' => 'fa-handshake', 'titulo' => 'Empalmes', 'valor' => "$cerrados / $totalEmpalmes", 'detalle' => 'empalmes cerrados', 'estado' => $avance($cerrados, $totalEmpalmes)],
-            ['icono' => 'fa-link', 'titulo' => 'Vinculación', 'valor' => $vinculados, 'detalle' => 'asignaciones vigentes', 'estado' => $vinculados ? 'completa' : 'pendiente'],
+            ['icono' => 'fa-link', 'titulo' => 'Vinculación', 'valor' => "$vinculados / $conCargo", 'detalle' => 'asignaciones vigentes', 'estado' => $vinculados ? $avance($vinculados, $conCargo) : ($conCargo ? 'en_curso' : 'pendiente')],
         ];
     }
 

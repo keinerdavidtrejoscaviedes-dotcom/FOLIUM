@@ -31,7 +31,9 @@
                     'seleccionado' => ['Fuiste seleccionado como ' . $resultado->cargo, $resultado->preferencia ? "Cargo de tu opción {$resultado->preferencia}." : '', 'from-[#001A29] to-[#00131E] text-white', 'fa-award'],
                     'reubicado' => ['Fuiste reubicado como ' . $resultado->cargo, 'El comité de reubicación te asignó un cargo diferente a tus opciones.', 'from-sky-700 to-sky-900 text-white', 'fa-arrows-rotate'],
                     'sin_cargo' => ['Sin cargo asignado', 'El comité de reubicación no te asignó ningún cargo en esta fase.', 'from-slate-600 to-slate-800 text-white', 'fa-circle-minus'],
-                    default => ['No fuiste seleccionado', 'No quedaste en ninguna de tus 3 opciones.', 'from-slate-600 to-slate-800 text-white', 'fa-circle-minus'],
+                    default => ['No fuiste seleccionado', $postulacion->estado === 'no_evaluado'
+                        ? 'No presentaste la prueba psicotécnica dentro del plazo, por eso no participaste en la selección.'
+                        : 'No quedaste en ninguna de tus opciones.', 'from-slate-600 to-slate-800 text-white', 'fa-circle-minus'],
                 };
             @endphp
             <section class="mb-5 flex flex-wrap items-center gap-4 rounded-3xl bg-linear-to-r p-6 shadow-lg {{ $color }}">
