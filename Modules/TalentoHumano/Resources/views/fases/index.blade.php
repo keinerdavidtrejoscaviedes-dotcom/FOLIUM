@@ -27,7 +27,35 @@
         </div>
     @endif
 
-    <div class="grid gap-6 {{ $esAdministrador ? '' : 'lg:grid-cols-[1fr_20rem]' }}">
+    {{-- Registrar fase: franja horizontal encima del listado, para que la tabla use todo el ancho junto al menú lateral --}}
+    @if ($puedeGestionar)
+        <form method="POST" action="{{ route('talentohumano.fases.store') }}" novalidate class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            @csrf
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 class="font-bold text-[#001A29]">Registrar fase</h2>
+                <p class="text-xs text-slate-500">Las fases se identifican por su número (por ejemplo, la fase 49). Sus fechas no pueden cruzarse con las de otra fase.</p>
+            </div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-[9rem_1fr_1fr] lg:grid-cols-[9rem_1fr_1fr_auto] lg:items-end">
+                <label class="block">
+                    <span class="text-sm font-semibold text-slate-700">Número de la fase</span>
+                    <input type="number" name="numero" value="{{ old('numero', $siguienteNumero) }}" min="1" required class="{{ $claseCampo }} {{ $errors->registrar->has('numero') ? 'ring-red-400' : '' }}">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-slate-700">Fecha de inicio</span>
+                    <input type="date" name="fecha_inicio" value="{{ old('fecha_inicio') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }} {{ $errors->registrar->has('fecha_inicio') ? 'ring-red-400' : '' }}">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-slate-700">Fecha de fin</span>
+                    <input type="date" name="fecha_fin" value="{{ old('fecha_fin') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }} {{ $errors->registrar->has('fecha_fin') ? 'ring-red-400' : '' }}">
+                </label>
+                <button type="submit" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E] sm:col-span-3 lg:col-span-1">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Registrar fase
+                </button>
+            </div>
+        </form>
+    @endif
+
+    <div>
         <div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -36,20 +64,24 @@
                         <th class="px-4 py-3">Inicio</th>
                         <th class="px-4 py-3">Fin</th>
                         <th class="px-4 py-3">Estado</th>
-                        <th class="px-4 py-3">Fichas</th>
-                        <th class="px-4 py-3">Cargos</th>
+                        <th class="hidden px-4 py-3 xl:table-cell">Fichas</th>
+                        <th class="hidden px-4 py-3 xl:table-cell">Cargos</th>
                         <th class="px-4 py-3"></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($fases as $fase)
                         <tr class="hover:bg-slate-50/60">
-                            <td class="px-4 py-3 font-bold text-slate-900">Fase {{ $fase->numero }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 font-bold text-slate-900">
+                                Fase {{ $fase->numero }}
+                                {{-- En pantallas medianas las fichas y los cargos van aquí, para que la tabla no se desplace --}}
+                                <span class="block text-xs font-medium text-slate-500 xl:hidden">{{ $fase->fichas }} fichas · {{ $fase->cargos }} cargos</span>
+                            </td>
                             <td class="px-4 py-3">{{ \Illuminate\Support\Carbon::parse($fase->fecha_inicio)->format('d/m/Y') }}</td>
                             <td class="px-4 py-3">{{ $fase->fecha_fin ? \Illuminate\Support\Carbon::parse($fase->fecha_fin)->format('d/m/Y') : '—' }}</td>
-                            <td class="px-4 py-3"><x-talentohumano::estado :valor="$fase->estado" :etiqueta="FaseController::ESTADOS[$fase->estado] ?? null" /></td>
-                            <td class="px-4 py-3">{{ $fase->fichas }}</td>
-                            <td class="px-4 py-3">{{ $fase->cargos }}</td>
+                            <td class="whitespace-nowrap px-4 py-3"><x-talentohumano::estado :valor="$fase->estado" :etiqueta="FaseController::ESTADOS[$fase->estado] ?? null" /></td>
+                            <td class="hidden px-4 py-3 xl:table-cell">{{ $fase->fichas }}</td>
+                            <td class="hidden px-4 py-3 xl:table-cell">{{ $fase->cargos }}</td>
                             <td class="px-4 py-3 text-right">
                                 <div class="flex items-center justify-end gap-1">
                                     <a href="{{ route('talentohumano.fases.show', $fase->id) }}" class="whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-[#001A29] hover:bg-[#E9F5E1]">
@@ -120,30 +152,5 @@
                 </tbody>
             </table>
         </div>
-
-        @if ($puedeGestionar)
-        <form method="POST" action="{{ route('talentohumano.fases.store') }}" novalidate class="h-fit rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-            @csrf
-            <h2 class="font-bold text-[#001A29]">Registrar fase</h2>
-            <p class="mt-1 text-xs text-slate-500">Las fases se identifican por su número (por ejemplo, la fase 49). Sus fechas no pueden cruzarse con las de otra fase.</p>
-
-            <label class="mt-4 block">
-                <span class="text-sm font-semibold text-slate-700">Número de la fase</span>
-                <input type="number" name="numero" value="{{ old('numero', $siguienteNumero) }}" min="1" required class="{{ $claseCampo }} {{ $errors->registrar->has('numero') ? 'ring-red-400' : '' }}">
-            </label>
-            <label class="mt-3 block">
-                <span class="text-sm font-semibold text-slate-700">Fecha de inicio</span>
-                <input type="date" name="fecha_inicio" value="{{ old('fecha_inicio') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }} {{ $errors->registrar->has('fecha_inicio') ? 'ring-red-400' : '' }}">
-            </label>
-            <label class="mt-3 block">
-                <span class="text-sm font-semibold text-slate-700">Fecha de fin</span>
-                <input type="date" name="fecha_fin" value="{{ old('fecha_fin') }}" min="{{ today()->format('Y-m-d') }}" required class="{{ $claseCampo }} {{ $errors->registrar->has('fecha_fin') ? 'ring-red-400' : '' }}">
-            </label>
-
-            <button type="submit" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#001A29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#00131E]">
-                <i class="fas fa-plus" aria-hidden="true"></i> Registrar fase
-            </button>
-        </form>
-        @endif
     </div>
 </x-dynamic-component>
