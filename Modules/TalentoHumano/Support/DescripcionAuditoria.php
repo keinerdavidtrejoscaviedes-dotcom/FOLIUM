@@ -142,7 +142,7 @@ class DescripcionAuditoria
             'unidad_productiva_activada' => "Activó la unidad productiva «{$nuevo('nombre')}»",
             'unidad_productiva_desactivada' => "Desactivó la unidad productiva «{$nuevo('nombre')}»",
             'area_funcional_creada' => "Agregó el área funcional «{$nuevo('nombre')}»",
-            'programa_formacion_creado' => "Agregó el programa de formación «{$nuevo('nombre')}» (código SOFIA {$nuevo('codigo_sofia')})",
+            'programa_formacion_creado' => "Agregó el programa de formación «{$nuevo('nombre')}»",
             'programa_formacion_activado' => "Activó el programa de formación «{$nuevo('nombre')}»",
             'programa_formacion_desactivado' => "Desactivó el programa de formación «{$nuevo('nombre')}»",
             'acceso_denegado' => 'Intentó una acción sin permiso',

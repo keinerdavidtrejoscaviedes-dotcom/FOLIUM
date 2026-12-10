@@ -5,9 +5,13 @@
     $campo = 'mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#62E31D]/40';
     $errores = $errors->getBag('area');
     $ofrecer = session('ofrecer_activar');
+    // El Instructor de TH entra por su propio menú (HU-058D, HU-062C); el Administrador y el Líder, por el submódulo
+    $enSubmodulo = request()->routeIs('talentohumano.lider.*');
+    $rutaPestanas = $enSubmodulo ? 'talentohumano.lider.parametros.index' : 'talentohumano.parametros.consulta';
+    $esAdministrador = $esAdministrador && $enSubmodulo;
 @endphp
 
-<x-talentohumano::layouts.lider title="Niveles y áreas" activo="parametros">
+<x-dynamic-component :component="$enSubmodulo ? 'talentohumano::layouts.lider' : 'talentohumano::layouts.master'" title="Niveles y áreas" activo="parametros">
     <h1 class="text-2xl font-extrabold tracking-tight text-[#001A29] sm:text-3xl">Niveles y áreas</h1>
     <p class="mt-1 text-sm text-slate-600">
         Los niveles jerárquicos y las áreas funcionales que se ofrecen al crear cargos. Al desactivar uno, deja de aparecer en los cargos nuevos
@@ -18,7 +22,7 @@
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Niveles y áreas">
             @foreach ($pestanas as $clave => [$etiqueta, $cantidad])
-                <a href="{{ route('talentohumano.lider.parametros.index', ['vista' => $clave]) }}" role="tab" aria-selected="{{ $vista === $clave ? 'true' : 'false' }}"
+                <a href="{{ route($rutaPestanas, ['vista' => $clave]) }}" role="tab" aria-selected="{{ $vista === $clave ? 'true' : 'false' }}"
                    class="rounded-full px-4 py-2 text-sm font-semibold transition {{ $vista === $clave ? 'bg-[#001A29] text-white shadow-md shadow-[#001A29]/20' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-[#E9F5E1]' }}">
                     {{ $etiqueta }} <span class="ml-1 text-xs opacity-70">{{ $cantidad }}</span>
                 </a>
@@ -145,4 +149,4 @@
             }));
         </script>
     @endpush
-</x-talentohumano::layouts.lider>
+</x-dynamic-component>

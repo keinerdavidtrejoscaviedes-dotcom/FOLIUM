@@ -64,6 +64,9 @@ class PanelInstructor
             'Consulta' => [
                 ['icono' => 'fa-book-open', 'titulo' => 'Catálogo de cargos', 'texto' => 'Rol, actividades, responsabilidades y requisitos de cada cargo.',
                     'seccion' => 'catalogo', 'ruta' => 'talentohumano.catalogo.index'],
+                // HU-058D, HU-062C: solo consulta
+                ['icono' => 'fa-layer-group', 'titulo' => 'Niveles y áreas', 'texto' => 'Niveles jerárquicos y áreas funcionales de los cargos.',
+                    'seccion' => 'parametros', 'ruta' => 'talentohumano.parametros.consulta'],
             ],
         ];
 

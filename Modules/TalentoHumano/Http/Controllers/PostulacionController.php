@@ -64,7 +64,8 @@ class PostulacionController extends Controller
             'analisisHv.evaluador',
             'convocatoria.fase',
         ])->findOrFail($id);
-        $soloConsulta = $this->exigirAspiranteAsignado($postulacion);
+        // El evaluador asignado y quien solo supervisa (el Administrador, HU-013A) consultan sin registrar el concepto
+        $soloConsulta = $this->exigirAspiranteAsignado($postulacion) || !AccesoTH::puedeModificar(auth()->user(), 'postulaciones');
         $this->verificarFaseDelGestor($postulacion);
 
         $user = auth()->user();
@@ -208,7 +209,7 @@ class PostulacionController extends Controller
         if ($postulacion->convocatoria->estado === 'finalizada') {
             return back()->with('error', 'El proceso de selección terminó: el concepto de la hoja de vida no se puede modificar.');
         }
-        $evaluadorId = auth()->user()->person_id ?? 1;
+        $evaluadorId = AccesoTH::personaQueRegistra();
 
         // Un solo concepto por postulante: si otro analista ya lo registró, no se sobrescribe
         $previo = AnalisisHv::with('evaluador')->where('postulacion_id', $postulacion->id)->first();

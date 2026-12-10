@@ -53,7 +53,7 @@
                                     <p class="font-semibold text-[#001A29]">{{ $p->name }}</p>
                                     <p class="text-xs text-slate-500">{{ collect([$p->modality !== 'Sin especificar' ? $p->modality : null, $p->red && $p->red !== 'No Registra' ? $p->red : null])->filter()->implode(' · ') }}</p>
                                 </td>
-                                <td class="px-5 py-3 text-slate-700">{{ $p->sofia_code }}</td>
+                                <td class="px-5 py-3 text-slate-700">{{ $p->sofia_code >= \Modules\TalentoHumano\Support\ProgramasFormacion::CODIGO_INTERNO_DESDE ? 'Asignado por FOLIUM' : $p->sofia_code }}</td>
                                 <td class="px-5 py-3">
                                     <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold {{ $activo ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
                                         <i class="fas {{ $activo ? 'fa-circle-check' : 'fa-circle-pause' }}" aria-hidden="true"></i> {{ $activo ? 'Activo' : 'Inactivo' }}
@@ -101,11 +101,6 @@
                 <label class="block text-sm font-semibold text-slate-700">Nombre <span class="text-red-500">*</span>
                     <input type="text" name="name" maxlength="255" value="{{ old('name') }}" class="{{ $campo }} {{ $borde('name') }}">
                     @if ($errores->has('name')) <span class="mt-1 block text-xs font-semibold text-red-600">{{ $errores->first('name') }}</span> @endif
-                </label>
-                <label class="block text-sm font-semibold text-slate-700">Código SOFIA <span class="text-red-500">*</span>
-                    <input type="text" name="sofia_code" inputmode="numeric" maxlength="10" value="{{ old('sofia_code') }}" class="{{ $campo }} {{ $borde('sofia_code') }}">
-                    @if ($errores->has('sofia_code')) <span class="mt-1 block text-xs font-semibold text-red-600">{{ $errores->first('sofia_code') }}</span>
-                    @else <span class="mt-1 block text-xs font-normal text-slate-500">El código con el que SOFIA Plus identifica el programa; lo usan las fichas.</span> @endif
                 </label>
                 <p class="text-xs text-slate-500">Se registra como programa tecnólogo presencial.</p>
 

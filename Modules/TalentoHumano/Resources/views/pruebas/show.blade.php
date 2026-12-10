@@ -4,7 +4,7 @@
 @endphp
 <x-talentohumano::layouts.master :title="$prueba->titulo">
     <x-talentohumano::encabezado :titulo="$prueba->titulo" :volver="route('talentohumano.pruebas.index')" hu="HU-039 · RF-007">
-        @if ($esUltima)
+        @if ($esUltima && \Modules\TalentoHumano\Support\AccesoTH::puedeModificar(auth()->user(), 'pruebas'))
             <a href="{{ route('talentohumano.pruebas.edit', $prueba->id) }}" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#001A29] ring-1 ring-slate-300 hover:bg-slate-50">
                 <i class="fas fa-pen" aria-hidden="true"></i> Editar
             </a>

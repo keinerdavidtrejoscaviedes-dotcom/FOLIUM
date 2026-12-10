@@ -44,10 +44,15 @@ class AccesoTH
         'empalmes' => ['gestor', 'instructor_th'],
         'aprendiz' => ['aprendiz'],
         'catalogo' => ['gestor', 'instructor', 'psicologo', 'aprendiz', 'instructor_th', 'instructor_tecnico', 'lider_estrategia'],
+        // HU-058D, HU-062C: el Instructor de TH consulta los niveles y las áreas; solo el Administrador los cambia
+        'parametros' => ['instructor_th', 'lider_estrategia'],
     ];
 
-    /** Secciones que el Administrador solo supervisa: puede consultarlas, pero no registrar ni cambiar nada. */
-    public const SOLO_SUPERVISION = ['activacion', 'fichas_cargos', 'programacion', 'evaluadores'];
+    /**
+     * Secciones del proceso que el Administrador solo supervisa (HU-013A, HU-013B): puede consultarlas, pero no registrar
+     * ni cambiar nada. Si además tiene el rol o la designación que la habilita (por ejemplo, Líder de la estrategia), actúa con ese permiso.
+     */
+    public const SOLO_SUPERVISION = ['activacion', 'fichas_cargos', 'programacion', 'evaluadores', 'postulaciones', 'seleccion', 'reubicaciones', 'empalmes', 'pruebas'];
 
     /** Funciones que en la sección solo consultan: entran, pero no registran ni cambian nada. */
     public const SOLO_CONSULTA_PARA = [
@@ -196,24 +201,76 @@ class AccesoTH
             return true;
         }
 
-        if (self::esAdministrador($user) && in_array($seccion, self::SOLO_SUPERVISION)) {
-            return false;
+        // Por su rol o designación, sin contar las funciones que en la sección solo consultan
+        $porFuncion = fn () => (bool) ($user->person_id && array_intersect(self::funciones($user),
+            array_diff(self::PERMISOS[$seccion] ?? [], self::SOLO_CONSULTA_PARA[$seccion] ?? [])));
+
+        if (self::esAdministrador($user)) {
+            return in_array($seccion, self::SOLO_SUPERVISION) ? $porFuncion() : self::puede($user, $seccion);
         }
 
-        if (isset(self::SOLO_CONSULTA_PARA[$seccion]) && !self::esAdministrador($user)) {
-            $modifican = array_diff(self::PERMISOS[$seccion], self::SOLO_CONSULTA_PARA[$seccion]);
-
-            return $user->person_id && array_intersect(self::funciones($user), $modifican);
+        if (isset(self::SOLO_CONSULTA_PARA[$seccion])) {
+            return $porFuncion();
         }
 
         return self::puede($user, $seccion);
     }
 
     /**
-     * Designación con la que el usuario valida una selección (th_selecciones.validada_con; RN-021, RN-036).
+     * Fases que maneja el Gestor de Talento Humano (HU-032, esc. 4): la de su asignación y las abiertas que la siguen. Null = todas,
+     * para quien supervisa (Administrador, Líder de la estrategia o Instructor de TH).
      */
-    public static function designacionValidadora(User $user): string
+    public static function fasesDelGestor(User $user): ?array
     {
-        return in_array('instructor_th', self::designaciones($user)) ? 'instructor_th' : 'lider_estrategia';
+        if (self::esAdministrador($user) || array_intersect(['lider_estrategia', 'instructor_th'], self::designaciones($user))) {
+            return null;
+        }
+
+        // Su fase es la de su asignación vigente al cargo de Gestor de TH; sin ella (cuenta con el rol directo), la fase actual.
+        // Desde su fase prepara las siguientes, así que maneja esa y las abiertas posteriores, nunca las anteriores ni las cerradas.
+        $base = $user->person_id ? \Modules\TalentoHumano\Entities\Asignacion::where('person_id', $user->person_id)->where('estado', 'vigente')
+            ->whereHas('cargo', fn ($q) => $q->where('nombre', \Modules\TalentoHumano\Entities\Asignacion::CARGO_GESTOR_TH))
+            ->with('fase')->get()->pluck('fase')->filter()->sortBy('numero')->first() : null;
+        $base ??= \Modules\TalentoHumano\Entities\Fase::actual();
+        if (!$base) {
+            return [];
+        }
+
+        return \Modules\TalentoHumano\Entities\Fase::where('estado', '!=', 'cerrada')->where('numero', '>=', $base->numero)
+            ->pluck('id')->when($base->estado !== 'cerrada', fn ($ids) => $ids->push($base->id))
+            ->map(fn ($id) => (int) $id)->unique()->values()->all();
+    }
+
+    public static function puedeOperarFase(User $user, int $faseId): bool
+    {
+        $fases = self::fasesDelGestor($user);
+
+        return $fases === null || in_array($faseId, $fases, true);
+    }
+
+    /**
+     * Designación con la que el usuario valida una selección (th_selecciones.validada_con; RN-021, RN-036, HU-002B):
+     * la que realmente tiene. Null si no tiene ninguna de las dos (por ejemplo, un Administrador sin designación).
+     */
+    public static function designacionValidadora(User $user): ?string
+    {
+        $designaciones = self::designaciones($user);
+
+        return collect(['instructor_th', 'lider_estrategia'])->first(fn ($d) => in_array($d, $designaciones));
+    }
+
+    /**
+     * Persona del usuario que registra una acción (HU-002B). Sin persona asociada no se registra nada a nombre de otro:
+     * se niega con 403 y queda el intento.
+     */
+    public static function personaQueRegistra(): int
+    {
+        $personId = auth()->user()?->person_id;
+        if (!$personId) {
+            Auditoria::registrarIntentoDenegado(request());
+            abort(403, 'Su usuario no tiene una persona asociada en el sistema: no puede registrar esta acción.');
+        }
+
+        return (int) $personId;
     }
 }

@@ -35,7 +35,12 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
     private const ENTREVISTAS = ['admin', 'superLider', 'lider', 'instructorTh', 'tecnico', 'instructor', 'psicologo', 'gestor'];
     private const SELECCION = ['admin', 'superLider', 'instructorTh', 'lider'];
     private const REUBICACIONES = ['admin', 'superLider', 'lider', 'instructorTh', 'psicologo', 'tecnico'];
-    private const REUBICACIONES_MOD = ['admin', 'superLider', 'lider'];
+    // El Administrador solo supervisa el proceso (HU-013A, HU-013B): consulta, pero registra solo con su designación
+    private const REUBICACIONES_MOD = ['superLider', 'lider'];
+    private const POSTULACIONES_MOD = ['superLider', 'gestor', 'instructorTh', 'lider'];
+    private const SELECCION_MOD = ['superLider', 'instructorTh', 'lider'];
+    private const EMPALMES_MOD = ['gestor', 'instructorTh'];
+    private const PRUEBAS_MOD = ['psicologo', 'gestor'];
     // Consulta (solo lectura) de cronograma y convocatoria: el instructor técnico y el rol Instructor entran desde la fusión con Maicol; el Líder
     // también, por tener el rol Instructor. Guardar sigue siendo solo del Gestor (SOLO_GESTOR).
     private const ACOMPANAMIENTO = ['admin', 'superLider', 'gestor', 'instructorTh', 'lider', 'tecnico', 'instructor'];
@@ -87,6 +92,7 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
             ['PUT', 'talento-humano/lider/catalogo/{cargo}/inventario', self::ADMINS],
             ['GET', 'talento-humano/lider/catalogo/{cargo}', self::SUB_LIDER],
             ['GET', 'talento-humano/lider/parametros', self::SUB_LIDER],
+            ['GET', 'talento-humano/niveles-areas', ['admin', 'superLider', 'lider', 'instructorTh']],
             ['PATCH', 'talento-humano/lider/parametros/niveles/{clave}', self::ADMINS],
             ['PATCH', 'talento-humano/lider/parametros/areas/{area}', self::ADMINS],
             ['POST', 'talento-humano/lider/parametros/areas', self::ADMINS],
@@ -141,7 +147,7 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
 
             // Postulaciones y ficha del aspirante (HU-024, HU-042B)
             ['GET', 'talento-humano/postulaciones', self::POSTULACIONES],
-            ['POST', 'talento-humano/postulaciones/{x}/analisis', self::POSTULACIONES],
+            ['POST', 'talento-humano/postulaciones/{x}/analisis', self::POSTULACIONES_MOD],
             ['GET', 'talento-humano/postulaciones/{x}', self::FICHA_ASPIRANTE],
             ['GET', 'talento-humano/postulaciones/{x}/documentos/{x}', self::FICHA_ASPIRANTE],
 
@@ -155,16 +161,16 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
             // Selección y reubicaciones (HU-035, HU-036, HU-038)
             ['GET', 'talento-humano/seleccion', self::SELECCION],
             ['GET', 'talento-humano/seleccion/validar/{x}', self::SELECCION],
-            ['POST', 'talento-humano/seleccion/validar/{x}', self::SELECCION],
+            ['POST', 'talento-humano/seleccion/validar/{x}', self::SELECCION_MOD],
             ['GET', 'talento-humano/seleccion/reubicaciones', self::REUBICACIONES],
             ['POST', 'talento-humano/seleccion/reubicaciones', self::REUBICACIONES_MOD],
 
             // Empalmes (RF-013)
             ['GET', 'talento-humano/empalmes', self::EMPALMES],
             ['GET', 'talento-humano/empalmes/{x}', self::EMPALMES],
-            ['POST', 'talento-humano/empalmes/{x}/item/{x}/toggle', self::EMPALMES],
-            ['POST', 'talento-humano/empalmes/{x}/items', self::EMPALMES],
-            ['POST', 'talento-humano/empalmes/{x}/firmar', self::EMPALMES],
+            ['POST', 'talento-humano/empalmes/{x}/item/{x}/toggle', self::EMPALMES_MOD],
+            ['POST', 'talento-humano/empalmes/{x}/items', self::EMPALMES_MOD],
+            ['POST', 'talento-humano/empalmes/{x}/firmar', self::EMPALMES_MOD],
             // HU-030 esc. 7: el visto bueno es solo del Gestor (el controlador lo exige además de la sección)
             ['POST', 'talento-humano/empalmes/{x}/visto-bueno', ['gestor']],
 
@@ -174,13 +180,13 @@ class MatrizAccesoRutasTest extends TalentoHumanoTestCase
 
             // Pruebas psicotécnicas (HU-039)
             ['GET', 'talento-humano/pruebas-psicotecnicas', self::PRUEBAS],
-            ['GET', 'talento-humano/pruebas-psicotecnicas/crear', self::PRUEBAS],
-            ['POST', 'talento-humano/pruebas-psicotecnicas', self::PRUEBAS],
+            ['GET', 'talento-humano/pruebas-psicotecnicas/crear', self::PRUEBAS_MOD],
+            ['POST', 'talento-humano/pruebas-psicotecnicas', self::PRUEBAS_MOD],
             ['GET', 'talento-humano/pruebas-psicotecnicas/preguntas/{x}/imagen', self::PRUEBAS],
             ['GET', 'talento-humano/pruebas-psicotecnicas/{x}', self::PRUEBAS],
-            ['GET', 'talento-humano/pruebas-psicotecnicas/{x}/editar', self::PRUEBAS],
-            ['PUT', 'talento-humano/pruebas-psicotecnicas/{x}', self::PRUEBAS],
-            ['PATCH', 'talento-humano/pruebas-psicotecnicas/{x}/estado', self::PRUEBAS],
+            ['GET', 'talento-humano/pruebas-psicotecnicas/{x}/editar', self::PRUEBAS_MOD],
+            ['PUT', 'talento-humano/pruebas-psicotecnicas/{x}', self::PRUEBAS_MOD],
+            ['PATCH', 'talento-humano/pruebas-psicotecnicas/{x}/estado', self::PRUEBAS_MOD],
 
             // Formato de la entrevista psicológica (HU-040)
             ['GET', 'talento-humano/formato-entrevista', self::FORMATO_PSICO],

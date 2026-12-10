@@ -413,6 +413,6 @@ class VerificacionHuAdminTest extends TalentoHumanoTestCase
         $this->get('/talento-humano/seleccion')->assertOk();
         // Administrador puro no valida la selección (matriz 2.5: Admin = No)
         $this->comoActor('admin')->get('/talento-humano/seleccion')->assertStatus(200);
-        $this->post('/talento-humano/seleccion/validar/999999', [])->assertStatus(404);
+        $this->post('/talento-humano/seleccion/validar/999999', [])->assertForbidden();
     }
 }

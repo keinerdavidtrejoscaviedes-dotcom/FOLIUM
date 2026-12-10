@@ -88,7 +88,8 @@
             @elseif ($faltanAprendices)
                 <p class="rounded-2xl bg-slate-50 p-3 text-center text-xs text-slate-500">Podrás firmar como {{ $externos[$miRolExterno]['rol'] }} cuando firmen los aprendices del empalme.</p>
             @else
-                <form action="{{ route('talentohumano.empalmes.firmar', $empalme->id) }}" method="POST">
+                {{-- Quien solo supervisa los empalmes (Administrador designado como firmante) firma por «Actas por firmar» --}}
+                <form action="{{ \Modules\TalentoHumano\Support\AccesoTH::puedeModificar(auth()->user(), 'empalmes') ? route('talentohumano.empalmes.firmar', $empalme->id) : route('talentohumano.actas-firma.firmar', $empalme->id) }}" method="POST">
                     @csrf
                     <button type="submit"
                             class="w-full rounded-full bg-[#001A29] hover:bg-[#00131E] text-white px-4 py-3 text-xs font-extrabold shadow-md shadow-[#001A29]/20 transition flex items-center justify-center gap-2">

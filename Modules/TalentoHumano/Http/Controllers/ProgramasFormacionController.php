@@ -41,19 +41,13 @@ class ProgramasFormacionController extends Controller
 
     public function store(Request $request)
     {
-        $request->merge([
-            'name' => trim(preg_replace('/\s+/u', ' ', (string) $request->input('name'))),
-            'sofia_code' => trim((string) $request->input('sofia_code')),
-        ]);
+        // HU-059A: solo se pide el nombre
+        $request->merge(['name' => trim(preg_replace('/\s+/u', ' ', (string) $request->input('name')))]);
         $datos = $request->validateWithBag('programa', [
             'name' => ['required', 'string', 'max:255'],
-            'sofia_code' => ['required', 'integer', 'min:1', 'max:4294967295'],
         ], [
             'required' => 'Este campo es obligatorio',
             'max' => 'No puede superar :max caracteres',
-            'sofia_code.integer' => 'Escriba solo números',
-            'sofia_code.min' => 'Escriba un código mayor que cero',
-            'sofia_code.max' => 'El código es demasiado largo',
         ]);
 
         // HU-059A, esc. 3 y 4: no se repite el nombre (sin importar mayúsculas); si el que existe está inactivo se ofrece activarlo
@@ -67,13 +61,10 @@ class ProgramasFormacionController extends Controller
                 : 'Ya existe un programa de formación con ese nombre'], 'programa')
                 ->with('ofrecer_activar', $inactivo ? ['id' => $existente->id, 'nombre' => $existente->name] : null);
         }
-        if (DB::table('programs')->where('sofia_code', $datos['sofia_code'])->exists()) {
-            return back()->withInput()->withErrors(['sofia_code' => 'Ya existe un programa con ese código SOFIA'], 'programa');
-        }
 
         $programa = Program::create([
             'name' => $datos['name'],
-            'sofia_code' => (int) $datos['sofia_code'],
+            'sofia_code' => ProgramasFormacion::codigoInterno(),
             'version' => 1,
             'training_type' => 'Titulada',
             'knowledge_network_id' => DB::table('knowledge_networks')->where('id', 1)->value('id') ?? DB::table('knowledge_networks')->min('id'),
@@ -81,7 +72,7 @@ class ProgramasFormacionController extends Controller
             'maximum_duration' => 0,
             'modality' => 'Presencial',
         ]);
-        Auditoria::registrar('programa_formacion_creado', $programa, [], ['nombre' => $programa->name, 'codigo_sofia' => $programa->sofia_code]);
+        Auditoria::registrar('programa_formacion_creado', $programa, [], ['nombre' => $programa->name]);
 
         return redirect()->route('talentohumano.lider.programas.index')->with('success', "Programa de formación «{$programa->name}» guardado correctamente");
     }

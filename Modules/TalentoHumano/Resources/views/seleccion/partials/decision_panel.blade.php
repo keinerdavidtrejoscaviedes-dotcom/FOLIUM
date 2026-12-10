@@ -1,5 +1,10 @@
 {{-- Bloque: Panel de decisión y validación institucional (HU-038 · RN-021) --}}
-@if (!$esValidado)
+@if (!$esValidado && !\Modules\TalentoHumano\Support\AccesoTH::puedeModificar(auth()->user(), 'seleccion'))
+    {{-- HU-013A: el Administrador sin designación solo supervisa --}}
+    <p class="mb-6 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-200">
+        <i class="fas fa-eye mr-1" aria-hidden="true"></i> Solo consulta: la propuesta la validan el Instructor Líder o el Instructor de Talento Humano.
+    </p>
+@elseif (!$esValidado)
     <form id="form-decision"
           action="{{ route('talentohumano.seleccion.validar.guardar', $convocatoriaCargo->id) }}"
           method="POST"

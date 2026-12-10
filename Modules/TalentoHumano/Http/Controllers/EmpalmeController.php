@@ -62,7 +62,7 @@ class EmpalmeController extends Controller
         $firmas = $acta ? $acta->firmas : collect();
 
         $user = auth()->user();
-        $personId = $user->person_id ?? 1;
+        $personId = $user->person_id;
 
         // HU-057C: instructor del área y jefe inmediato que exige la plantilla; firma aquí solo quien está designado
         $externos = $acta ? ActaRecibimiento::firmantesExternos($empalme) : [];
@@ -175,7 +175,7 @@ class EmpalmeController extends Controller
         }
 
         $empalme = Empalme::with(['acta', 'participantes.asignacion'])->findOrFail($empalmeId);
-        $personId = auth()->user()->person_id ?? 1;
+        $personId = AccesoTH::personaQueRegistra();
 
         // El visto bueno se da una sola vez: no se sobrescriben quién lo dio ni la fecha
         if ($empalme->estado === 'cerrado') {

@@ -12,6 +12,20 @@ class ProgramasFormacion
 {
     public const TIPO = 'Tecnólogo';
 
+    /** Primer código de los programas agregados desde Talento Humano: lejos de los códigos reales de SOFIA Plus. */
+    public const CODIGO_INTERNO_DESDE = 900000001;
+
+    /**
+     * Código para un programa agregado desde el apartado (HU-059A solo pide el nombre). La tabla programs de SICA exige
+     * un código SOFIA único, así que se toma el siguiente libre del rango interno, contando también los programas borrados.
+     */
+    public static function codigoInterno(): int
+    {
+        $ultimo = DB::table('programs')->where('sofia_code', '>=', self::CODIGO_INTERNO_DESDE)->max('sofia_code');
+
+        return $ultimo ? (int) $ultimo + 1 : self::CODIGO_INTERNO_DESDE;
+    }
+
     /** Ids de los programas desactivados. */
     public static function inactivos(): array
     {

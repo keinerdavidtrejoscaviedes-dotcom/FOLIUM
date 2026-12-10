@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\TalentoHumano\Services\Auditoria;
 use Modules\TalentoHumano\Services\CuestionarioService;
+use Modules\TalentoHumano\Support\AccesoTH;
 
 /**
  * Pruebas psicotécnicas: el psicólogo las diseña y el Gestor de TH puede apoyarlo (HU-039, RF-007).
@@ -48,6 +49,7 @@ class PruebaPsicotecnicaController extends Controller
 
     public function create()
     {
+        $this->exigirQuePuedaModificar();
         // 'Usar plantilla de personalidad': carga las afirmaciones en el editor, sin guardar todavía
         $plantilla = request('plantilla') === 'personalidad';
 
@@ -87,6 +89,7 @@ class PruebaPsicotecnicaController extends Controller
 
     public function edit(int $prueba)
     {
+        $this->exigirQuePuedaModificar();
         $prueba = $this->buscar($prueba);
 
         if (!$this->esUltimaVersion($prueba->id)) {
@@ -189,5 +192,14 @@ class PruebaPsicotecnicaController extends Controller
         abort_unless($personaId, 403, 'Su usuario no tiene una persona asociada en el sistema.');
 
         return $personaId;
+    }
+
+    /** Los formularios de la prueba no se abren a quien solo la supervisa, como el Administrador (HU-013A). */
+    private function exigirQuePuedaModificar(): void
+    {
+        if (!AccesoTH::puedeModificar(auth()->user(), 'pruebas')) {
+            \Modules\TalentoHumano\Support\Auditoria::registrarIntentoDenegado(request());
+            abort(403, 'No tiene permisos para realizar esta acción');
+        }
     }
 }

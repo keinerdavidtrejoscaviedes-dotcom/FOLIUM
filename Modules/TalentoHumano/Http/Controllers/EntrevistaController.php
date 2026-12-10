@@ -13,6 +13,7 @@ use Modules\TalentoHumano\Entities\Cuestionario;
 use Modules\TalentoHumano\Entities\CuestionarioPregunta;
 use Modules\TalentoHumano\Entities\Postulacion;
 use Modules\SICA\Entities\Person;
+use Modules\TalentoHumano\Support\AccesoTH;
 use Modules\TalentoHumano\Support\Auditoria;
 use Modules\TalentoHumano\Support\PropuestaSeleccion;
 
@@ -24,7 +25,7 @@ class EntrevistaController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        $personId = $user->person_id ?? 1;
+        $personId = (int) $user->person_id;
 
         // Bloque 1: Entrevistas asignadas al evaluador
         $entrevistas = $this->obtenerEntrevistasEvaluador($personId);
@@ -53,7 +54,7 @@ class EntrevistaController extends Controller
      */
     public function formato(Request $request)
     {
-        $personId = auth()->user()->person_id ?? 1;
+        $personId = AccesoTH::personaQueRegistra();
 
         // Bloque: Cuestionario vigente o inicialización si es primera vez
         $cuestionario = $this->obtenerOCrearCuestionarioTecnico($personId);
@@ -96,7 +97,7 @@ class EntrevistaController extends Controller
             ]);
         }
 
-        $personId = auth()->user()->person_id ?? 1;
+        $personId = AccesoTH::personaQueRegistra();
 
         // Solo el formato técnico vigente del propio evaluador: no el de otro evaluador ni la prueba psicotécnica (HU-040A)
         $cuestionarioActual = Cuestionario::where('autor_id', $personId)->where('tipo', 'entrevista_tecnica')
@@ -121,7 +122,7 @@ class EntrevistaController extends Controller
      */
     public function calificar($entrevistaId, $postulacionId)
     {
-        $personId = auth()->user()->person_id ?? 1;
+        $personId = AccesoTH::personaQueRegistra();
         $this->verificarEvaluador((int) $entrevistaId, (int) $postulacionId, $personId);
 
         $entrevista = Entrevista::with('convocatoria')->findOrFail($entrevistaId);
@@ -190,7 +191,7 @@ class EntrevistaController extends Controller
     {
         $request->validate(['cuestionario_id' => 'required|integer']);
 
-        $personId = auth()->user()->person_id ?? 1;
+        $personId = AccesoTH::personaQueRegistra();
         $this->verificarEvaluador((int) $entrevistaId, (int) $postulacionId, $personId);
 
         $entrevista = Entrevista::with('convocatoria')->findOrFail($entrevistaId);

@@ -349,12 +349,18 @@ No quedaste seleccionado en ninguna de tus opciones de la convocatoria, "
      */
     private function ejecutarRegistroSeleccion(ConvocatoriaCargo $convocatoriaCargo, array $elegidos, object $calculo, bool $esAjuste, string $justificacion): void
     {
+        // HU-002B: se anota la persona y la designación con las que realmente valida; sin ellas no se registra
+        $designacion = AccesoTH::designacionValidadora(auth()->user());
+        if (!$designacion) {
+            Auditoria::registrarIntentoDenegado(request());
+            abort(403, 'No tiene permisos para realizar esta acción');
+        }
         $comun = [
             'convocatoria_cargo_id' => $convocatoriaCargo->id,
             'estado' => $esAjuste ? 'ajustada' : 'validada',
             'justificacion' => $justificacion ?: null,
-            'validada_por' => auth()->user()->person_id,
-            'validada_con' => AccesoTH::designacionValidadora(auth()->user()),
+            'validada_por' => AccesoTH::personaQueRegistra(),
+            'validada_con' => $designacion,
             'fecha_validacion' => now(),
         ];
 

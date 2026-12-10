@@ -52,17 +52,17 @@ class VerificacionHu058059061Test extends TalentoHumanoTestCase
 
     // ------------------------------------------------------------------ HU-059
 
-    private function crearPrograma(string $nombre = 'Tecnología de prueba automatizada', string $codigo = '987654321'): int
+    private function crearPrograma(string $nombre = 'Tecnología de prueba automatizada'): int
     {
-        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => $nombre, 'sofia_code' => $codigo])->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => $nombre])->assertSessionHasNoErrors()->assertSessionHas('success');
 
-        return (int) DB::table('programs')->where('sofia_code', $codigo)->value('id');
+        return (int) DB::table('programs')->where('name', mb_strtoupper($nombre))->where('program_type', ProgramasFormacion::TIPO)->value('id');
     }
 
     public function test_hu059a_agregar_programa_y_validaciones(): void
     {
-        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => '  ', 'sofia_code' => ''])
-            ->assertSessionHasErrorsIn('programa', ['name' => 'Este campo es obligatorio', 'sofia_code' => 'Este campo es obligatorio']);
+        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => '  '])
+            ->assertSessionHasErrorsIn('programa', ['name' => 'Este campo es obligatorio']);
 
         $id = $this->crearPrograma();
         $programa = DB::table('programs')->find($id);
@@ -73,19 +73,20 @@ class VerificacionHu058059061Test extends TalentoHumanoTestCase
         $this->comoActor('admin')->get('/talento-humano/lider/catalogo/nuevo')->assertSee('TECNOLOGÍA DE PRUEBA AUTOMATIZADA');
 
         // Esc. 3: repetido aunque cambien mayúsculas; se conserva lo escrito
-        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => 'tecnología de prueba automatizada', 'sofia_code' => '987654322'])
+        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => 'tecnología de prueba automatizada'])
             ->assertSessionHasErrorsIn('programa', ['name' => 'Ya existe un programa de formación con ese nombre'])
             ->assertSessionHasInput('name', 'tecnología de prueba automatizada');
 
         // Esc. 4: inactivo → se ofrece activarlo
         $this->comoActor('admin')->patch(self::PROGRAMAS . "/{$id}/estado", ['activo' => 0]);
-        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => 'Tecnología de prueba automatizada', 'sofia_code' => '987654322'])
+        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => 'Tecnología de prueba automatizada'])
             ->assertSessionHasErrorsIn('programa', ['name' => 'Ya existe un programa de formación con ese nombre, pero está inactivo'])
             ->assertSessionHas('ofrecer_activar');
 
-        // El código SOFIA tampoco se repite
-        $this->comoActor('admin')->post(self::PROGRAMAS, ['name' => 'Otro programa de prueba', 'sofia_code' => '987654321'])
-            ->assertSessionHasErrorsIn('programa', ['sofia_code' => 'Ya existe un programa con ese código SOFIA']);
+        // El código SOFIA lo asigna el sistema: dos programas nuevos reciben códigos internos distintos
+        $otro = $this->crearPrograma('Otro programa de prueba');
+        $this->assertGreaterThanOrEqual(ProgramasFormacion::CODIGO_INTERNO_DESDE, $programa->sofia_code);
+        $this->assertSame((int) $programa->sofia_code + 1, (int) DB::table('programs')->where('id', $otro)->value('sofia_code'));
     }
 
     public function test_hu059b_y_c_desactivar_y_activar(): void

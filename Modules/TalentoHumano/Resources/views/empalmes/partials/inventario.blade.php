@@ -1,6 +1,8 @@
 {{-- Bloque: Inventario del Cargo (Entrega y Verificación RN-061) --}}
 @php
-    $bloqueo = \Modules\TalentoHumano\Support\ActaRecibimiento::inventarioBloqueado($empalme);
+    $bloqueo = \Modules\TalentoHumano\Support\ActaRecibimiento::inventarioBloqueado($empalme)
+        // HU-013B: el Administrador supervisa el empalme sin cambiar el inventario
+        ?? (\Modules\TalentoHumano\Support\AccesoTH::puedeModificar(auth()->user(), 'empalmes') ? null : 'Solo consulta: el inventario lo registran y verifican los participantes del empalme.');
     // Estados activos de la plantilla del acta (HU-061A a HU-061C)
     $estadosInventario = \Modules\TalentoHumano\Entities\PlantillaActa::estadosInventario(\Modules\TalentoHumano\Support\ActaRecibimiento::plantilla($empalme));
     $estadoInicial = in_array('Bueno', $estadosInventario, true) ? 'Bueno' : ($estadosInventario[0] ?? null);

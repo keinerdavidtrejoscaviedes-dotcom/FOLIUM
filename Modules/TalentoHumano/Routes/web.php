@@ -35,6 +35,7 @@ use Modules\TalentoHumano\Http\Controllers\TalentoHumanoController;
 use Modules\TalentoHumano\Http\Controllers\ProgramasFormacionController;
 use Modules\TalentoHumano\Http\Controllers\UnidadesProductivasController;
 use Modules\TalentoHumano\Http\Middleware\AdministradorTH;
+use Modules\TalentoHumano\Http\Middleware\FaseDelGestor;
 use Modules\TalentoHumano\Http\Middleware\HoraColombia;
 use Modules\TalentoHumano\Http\Middleware\PermisoTH;
 use Modules\TalentoHumano\Http\Middleware\SinCache;
@@ -62,6 +63,10 @@ Route::prefix('talento-humano')
         // SinCache: tras cerrar sesión, «Atrás» no vuelve a mostrar las pantallas internas (HU-001B esc. 1)
         Route::middleware(['auth', SinCache::class])->group(function () {
             Route::get('panel', [TalentoHumanoController::class, 'panel'])->name('panel');
+
+            // Niveles y áreas en solo consulta para el Instructor de TH (HU-058D, HU-062C)
+            Route::get('niveles-areas', [ParametrosCatalogoController::class, 'index'])
+                ->middleware(PermisoTH::class . ':parametros')->name('parametros.consulta');
 
             // Submódulo "Instructor Líder de TH": Administrador y Líder de la estrategia (HU-037)
             Route::prefix('lider')->name('lider.')->middleware(SubmoduloLider::class)->group(function () {
@@ -274,7 +279,7 @@ Route::prefix('talento-humano')
             Route::prefix('fases')->name('fases.')->middleware(PermisoTH::class . ':activacion')->group(function () {
                 Route::get('/', [FaseController::class, 'index'])->name('index');
 
-                Route::prefix('{fase}')->whereNumber('fase')->group(function () {
+                Route::prefix('{fase}')->whereNumber('fase')->middleware(FaseDelGestor::class)->group(function () {
                     Route::get('/', [FaseController::class, 'show'])->name('show');
 
                     Route::put('cronograma', [CronogramaController::class, 'update'])->name('cronograma.update');
@@ -284,13 +289,13 @@ Route::prefix('talento-humano')
             });
 
             // Cronograma y convocatoria: el Gestor los elabora; el Instructor de TH los acompaña en consulta (SRS 2.5)
-            Route::prefix('fases/{fase}')->whereNumber('fase')->name('fases.')->middleware(PermisoTH::class . ':acompanamiento')->group(function () {
+            Route::prefix('fases/{fase}')->whereNumber('fase')->name('fases.')->middleware([PermisoTH::class . ':acompanamiento', FaseDelGestor::class])->group(function () {
                 Route::get('cronograma', [CronogramaController::class, 'edit'])->name('cronograma.edit');
                 Route::get('convocatoria', [ConvocatoriaController::class, 'edit'])->name('convocatoria.edit');
             });
 
             // Fichas y cargos de la fase: el Gestor, o el Instructor Líder si no hay Gestor disponible (HU-017, HU-019)
-            Route::prefix('fases/{fase}')->whereNumber('fase')->name('fases.')->middleware(PermisoTH::class . ':fichas_cargos')->group(function () {
+            Route::prefix('fases/{fase}')->whereNumber('fase')->name('fases.')->middleware([PermisoTH::class . ':fichas_cargos', FaseDelGestor::class])->group(function () {
                 Route::get('fichas', [FichaFaseController::class, 'index'])->name('fichas.index');
                 Route::put('fichas', [FichaFaseController::class, 'update'])->name('fichas.update');
                 Route::get('fichas/{ficha}/aprendices', [FichaFaseController::class, 'aprendices'])->whereNumber('ficha')->name('fichas.aprendices');
@@ -302,7 +307,7 @@ Route::prefix('talento-humano')
             });
 
             // Gestor de TH: proceso de selección después de publicar la convocatoria (HU-025, HU-027, HU-028)
-            Route::prefix('fases/{fase}')->whereNumber('fase')->name('fases.')->middleware(PermisoTH::class . ':programacion')->group(function () {
+            Route::prefix('fases/{fase}')->whereNumber('fase')->name('fases.')->middleware([PermisoTH::class . ':programacion', FaseDelGestor::class])->group(function () {
                 Route::get('prueba', [HabilitacionPruebaController::class, 'index'])->name('prueba.index');
                 Route::post('prueba', [HabilitacionPruebaController::class, 'habilitar'])->name('prueba.habilitar');
 
@@ -332,7 +337,7 @@ Route::prefix('talento-humano')
             // Evaluadores de la convocatoria: el Gestor con el Instructor de TH (HU-026A, HU-026B)
             Route::middleware(PermisoTH::class . ':evaluadores')->group(function () {
                 Route::get('evaluadores', [EvaluadoresController::class, 'actual'])->name('evaluadores.actual');
-                Route::prefix('fases/{fase}/evaluadores')->whereNumber('fase')->name('fases.evaluadores.')->controller(EvaluadoresController::class)->group(function () {
+                Route::prefix('fases/{fase}/evaluadores')->whereNumber('fase')->middleware(FaseDelGestor::class)->name('fases.evaluadores.')->controller(EvaluadoresController::class)->group(function () {
                     Route::get('/', 'index')->name('index');
                     Route::post('/', 'store')->name('store');
                     Route::delete('{evaluador}', 'destroy')->whereNumber('evaluador')->name('destroy');
