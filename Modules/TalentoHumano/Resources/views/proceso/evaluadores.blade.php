@@ -38,7 +38,8 @@
                                         {{-- HU-026A esc. 2: el Instructor Líder y los instructores de las fichas no se retiran --}}
                                         <span class="text-xs font-semibold text-slate-400">Incluido siempre</span>
                                     @elseif (!$soloConsulta)
-                                        <form method="POST" action="{{ route('talentohumano.fases.evaluadores.destroy', [$fase->id, $evaluador->id]) }}" class="flex items-center justify-end gap-2">
+                                        <form method="POST" action="{{ route('talentohumano.fases.evaluadores.destroy', [$fase->id, $evaluador->id]) }}" class="flex items-center justify-end gap-2"
+                                              onsubmit="return confirm(@js('¿Quitar a ' . trim("{$evaluador->persona?->first_name} {$evaluador->persona?->first_last_name} {$evaluador->persona?->second_last_name}") . ' como evaluador de la convocatoria?'))">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="rounded-full px-3 py-1.5 text-sm font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600">Quitar</button>
