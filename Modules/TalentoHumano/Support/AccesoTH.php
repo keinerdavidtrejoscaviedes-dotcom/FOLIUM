@@ -58,6 +58,8 @@ class AccesoTH
     public const SOLO_CONSULTA_PARA = [
         'acompanamiento' => ['instructor_th', 'instructor', 'instructor_tecnico'],
         'reubicaciones' => ['instructor_th', 'psicologo', 'instructor_tecnico'],
+        // Las pruebas psicotécnicas las diseña solo el Psicólogo: el Gestor las consulta, sin crear, editar ni inactivar
+        'pruebas' => ['gestor'],
     ];
 
     /** Formatos de entrevista propios de cada evaluador (psicólogo e instructores): el Administrador no tiene uno. */
