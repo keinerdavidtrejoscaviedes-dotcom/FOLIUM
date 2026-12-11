@@ -231,7 +231,7 @@
                         <div class="alert alert-danger border-0 rounded-3 shadow-sm mb-3 py-2 px-3 fs-7" role="alert">
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 <i class="fas fa-exclamation-triangle text-danger fs-6"></i>
-                                <strong>Error de autenticación:</strong>
+                                <strong>No se pudo iniciar sesión:</strong>
                             </div>
                             <ul class="mb-0 ps-3">
                                 @foreach($errors->all() as $error)
@@ -241,7 +241,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('login.post') }}" method="POST">
+                    <form action="{{ route('login.post') }}" method="POST" novalidate>
                         @csrf
                         <input type="hidden" name="redirect" value="{{ old('redirect', $redirect ?? request('redirect')) }}">
 
